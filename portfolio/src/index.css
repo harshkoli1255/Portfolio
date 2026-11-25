@@ -1,85 +1,100 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: abyss --default;
+  themes: false;
 }
 
-/* Custom Yugaantar-inspired Developer World Theme */
+/* Custom Minimal Dark Theme (Vercel / Linear inspired) */
 @plugin "daisyui/theme" {
-  name: "abyss-custom";
+  name: "portfolio-dark";
   default: true;
   prefersdark: true;
   color-scheme: dark;
 
-  /* Yugaantar Royal Nocturnal Palette */
-  --color-base-100: oklch(24% 0.08 250);   /* #0b1f4b Deep Royal Night Sky */
-  --color-base-200: oklch(29% 0.09 252);   /* #112a60 Night Card Surface */
-  --color-base-300: oklch(34% 0.10 254);   /* #173571 Elevated Deep Surface */
-  --color-base-content: oklch(96% 0.02 95);/* #f3f1e2 Warm Parchment / Cream */
+  --color-base-100: #09090b;       /* Dark Background */
+  --color-base-200: #111113;       /* Secondary Background */
+  --color-base-300: #18181b;       /* Surface / Cards */
+  --color-base-content: #fafafa;   /* Primary Text */
 
-  /* Pixel Game HUD Accents */
-  --color-primary: oklch(84% 0.18 135);     /* #a8e27c Vibrant Game Lime / Quest Accent */
-  --color-primary-content: oklch(14% 0.05 250);
+  --color-primary: #8b5cf6;        /* Accent Violet */
+  --color-primary-content: #ffffff;
 
-  --color-secondary: oklch(80% 0.12 210);   /* #6ad5e7 Celestial Water / Lake Cyan */
-  --color-secondary-content: oklch(14% 0.05 250);
+  --color-secondary: #a1a1aa;      /* Secondary Text */
+  --color-secondary-content: #09090b;
 
-  --color-accent: oklch(94% 0.10 105);      /* #f7facd Moonlight / Starlight Pale Gold */
-  --color-accent-content: oklch(16% 0.05 250);
+  --color-accent: #8b5cf6;
+  --color-accent-content: #ffffff;
 
-  --color-neutral: oklch(16% 0.06 250);     /* #061431 Abyssal Vault */
-  --color-neutral-content: oklch(76% 0.05 250); /* #a7b6d6 Muted Slate */
+  --color-neutral: #18181b;
+  --color-neutral-content: #a1a1aa;
 
-  --color-info: oklch(76% 0.14 225);
-  --color-info-content: oklch(14% 0.05 250);
+  --color-info: #38bdf8;
+  --color-info-content: #0c4a6e;
 
-  --color-success: oklch(82% 0.18 140);
-  --color-success-content: oklch(14% 0.05 250);
+  --color-success: #10b981;
+  --color-success-content: #064e3b;
 
-  --color-warning: oklch(82% 0.16 85);
-  --color-warning-content: oklch(16% 0.05 250);
+  --color-warning: #f59e0b;
+  --color-warning-content: #78350f;
 
-  --color-error: oklch(68% 0.22 25);
-  --color-error-content: oklch(98% 0.01 25);
+  --color-error: #ef4444;
+  --color-error-content: #7f1d1d;
 
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.35rem;
-  --border: 2px;
-  --depth: 1;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+}
+
+/* Custom Minimal Light Theme */
+@plugin "daisyui/theme" {
+  name: "portfolio-light";
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #fafafa;       /* Light Background */
+  --color-base-200: #f4f4f5;       /* Secondary Background */
+  --color-base-300: #ffffff;       /* Surface / Cards */
+  --color-base-content: #18181b;   /* Primary Text */
+
+  --color-primary: #7c3aed;        /* Accent Violet */
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #71717a;      /* Secondary Text */
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #7c3aed;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #f4f4f5;
+  --color-neutral-content: #71717a;
+
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
 }
 
 :root {
-  /* Lenis Smooth Scroll settings */
-  --dur-fast: 0.18s;
-  
-  /* Twilight Sky Realm */
-  --bg-sky-top: #0b1f4b;
-  --bg-sky-mid: #163a75;
-  --bg-sky-horizon: #4a8cae;
-  --bg-deep: #061431;
-  --bg-card: #112a60;
-  --line: #2b4c8a;
-  --text-cream: #f3f1e2;
-  --text-muted: #a7b6d6;
-  --accent-lime: #a8e27c;
-  --accent-cyan: #6ad5e7;
-  --accent-gold: #f7facd;
-  
-  /* Japanese / Adventurer Parchment Paper Realm */
-  --paper-bg: #f4f0e1;
-  --paper-card: #ebe5d0;
-  --paper-border: #cbbf9f;
-  --paper-text: #0f2753;
-  --paper-muted: #4a5d80;
-  --paper-accent: #8b3a2b;
-
-  /* Fluid Responsive Typography Scale */
-  --text-display: clamp(2.5rem, 6vw + 0.5rem, 5.5rem);
-  --text-title: clamp(1.8rem, 3.5vw + 0.5rem, 3.6rem);
-  --text-lead: clamp(1rem, 1.1vw + 0.4rem, 1.35rem);
+  color-scheme: dark;
 }
 
-/* Lenis Recommended CSS */
+[data-theme="portfolio-light"] {
+  color-scheme: light;
+}
+
+/* Lenis Smooth Scroll Recommended CSS */
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -102,134 +117,71 @@ html.lenis, html.lenis body {
 
 @layer base {
   body {
-    background-color: #0b1f4b;
-    color: #f3f1e2;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     line-height: 1.6;
-  }
-  
-  /* Typography Hierarchy */
-  .font-hud {
-    font-family: 'Jersey 10', 'JetBrains Mono', monospace;
-    letter-spacing: 0.08em;
-  }
-  
-  .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.011em;
   }
 
-  .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: -0.02em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.03em;
   }
 }
 
-/* Pixel Game Bevels & Tactile Frames */
-.pixel-bevel {
-  box-shadow: 0 0 0 2px var(--line), 4px 4px 0 0 var(--bg-deep);
+/* Custom Minimal Component Utilities */
+.surface-card {
+  background-color: var(--color-base-300);
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.pixel-bevel-sm {
-  box-shadow: 0 0 0 2px var(--line), 2px 2px 0 0 var(--bg-deep);
+.surface-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
-.pixel-bevel-primary {
-  box-shadow: 0 0 0 2px #a8e27c, 4px 4px 0 0 #061431;
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  background-color: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+  color: var(--color-secondary);
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 8%, transparent);
+  transition: all 0.15s ease;
 }
 
-.pixel-bevel-paper {
-  box-shadow: 0 0 0 2px #cbbf9f, 4px 4px 0 0 #3a3224;
+.badge-tag:hover {
+  color: var(--color-base-content);
+  background-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
 }
 
-.pixel-lift {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+/* Subtle link underline animation */
+.hover-underline-animation {
+  position: relative;
 }
 
-.pixel-lift:hover {
-  transform: translateY(-2px);
+.hover-underline-animation::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  transform: scaleX(0);
+  height: 1.5px;
+  bottom: -2px;
+  left: 0;
+  background-color: var(--color-primary);
+  transform-origin: bottom right;
+  transition: transform 0.25s ease-out;
 }
 
-.pixel-lift:active {
-  transform: translateY(1px);
-}
-
-/* World Containers */
-.game-card {
-  background-color: #112a60;
-  border: 2px solid #2b4c8a;
-  color: #f3f1e2;
-  box-shadow: 0 0 0 2px #173571, 4px 4px 0 0 #061431;
-}
-
-.game-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.game-card-hover:hover {
-  border-color: #a8e27c;
-  box-shadow: 0 0 0 2px #a8e27c, 6px 6px 0 0 #061431;
-  transform: translateY(-3px);
-}
-
-/* Yugaantar-inspired Parchment Paper Theme */
-.paper-theme {
-  background-color: #f4f0e1;
-  color: #0f2753;
-}
-
-.paper-card {
-  background-color: #ebe5d0;
-  border: 2px solid #cbbf9f;
-  color: #0f2753;
-  box-shadow: 0 0 0 2px #dfd6be, 4px 4px 0 0 #2a2216;
-}
-
-/* Organic Terrain Transition Masks */
-.terrain-slope-top {
-  clip-path: polygon(0 0, 100% 4vw, 100% 100%, 0 100%);
-}
-
-.terrain-slope-bottom {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 4vw));
-}
-
-/* Sparkle & Environmental Animations */
-@keyframes sparkleTwinkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.animate-sparkle {
-  animation: sparkleTwinkle 3s ease-in-out infinite;
-}
-
-@keyframes floatGentle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-.animate-float {
-  animation: floatGentle 5s ease-in-out infinite;
-}
-
-/* Retro Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: #061431;
-  border-left: 2px solid #2b4c8a;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2b4c8a;
-  border: 2px solid #112a60;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a8e27c;
+.hover-underline-animation:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
 }

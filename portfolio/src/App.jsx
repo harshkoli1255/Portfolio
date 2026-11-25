@@ -8,14 +8,16 @@ import OpenSourceSection from './components/OpenSourceSection';
 import SkillsRadar from './components/SkillsRadar';
 import EducationAchievements from './components/EducationAchievements';
 import ExperienceTimeline from './components/ExperienceTimeline';
-import TerminalConsole from './components/TerminalConsole';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import { getPublishedProjects, getProfileData, getOpenSourceData, getPublicContent } from './services/api';
-import { Loader2, AlertTriangle, RefreshCw, Compass } from 'lucide-react';
+import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import Lenis from 'lenis';
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('portfolio-theme') || 'portfolio-dark';
+  });
   const [projects, setProjects] = useState([]);
   const [profileData, setProfileData] = useState(null);
   const [openSourceData, setOpenSourceData] = useState(null);
@@ -23,6 +25,16 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Apply data-theme to root html element
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('portfolio-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'portfolio-dark' ? 'portfolio-light' : 'portfolio-dark'));
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -39,8 +51,8 @@ export default function App() {
       setOpenSourceData(osData);
       setContentData(contData);
     } catch (err) {
-      console.error('Failed to load portfolio world data:', err);
-      setError(err.message || 'Unable to connect to backend engine on port 5000');
+      console.error('Failed to load portfolio data:', err);
+      setError(err.message || 'Unable to connect to backend server on port 5000');
     } finally {
       setLoading(false);
     }
@@ -54,11 +66,13 @@ export default function App() {
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       smoothWheel: true,
     });
+
+    window.__lenis = lenis;
 
     let rafId;
     function raf(time) {
@@ -70,36 +84,34 @@ export default function App() {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      window.__lenis = null;
     };
   }, []);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0b1f4b] flex flex-col items-center justify-center font-hud gap-4">
-        <div className="relative">
-          <div className="w-14 h-14 border-4 border-[#2b4c8a] border-t-[#a8e27c] animate-spin shadow-[0_0_15px_#a8e27c]"></div>
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-[#a8e27c] font-bold">HK</div>
-        </div>
-        <p className="text-[#a8e27c] text-xs tracking-widest uppercase animate-pulse">
-          INITIALIZING DEVELOPER'S WORLD // NOCTURNE REALM...
-        </p>
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center gap-3">
+        <Loader2 size={32} className="animate-spin text-primary" />
+        <span className="text-xs text-secondary font-mono tracking-wider">
+          Loading portfolio...
+        </span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0b1f4b] flex flex-col items-center justify-center font-hud px-4 text-center">
-        <div className="game-card p-8 max-w-md border-2 border-red-500 shadow-[4px_4px_0_0_#061431]">
-          <AlertTriangle size={36} className="text-red-400 mx-auto mb-4" />
-          <h2 className="text-lg font-bold text-[#f3f1e2] mb-2">WORLD SERVER LINK OFFLINE</h2>
-          <p className="text-xs font-sans text-[#a7b6d6] mb-6">{error}</p>
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center px-4 text-center">
+        <div className="surface-card p-8 max-w-md space-y-4">
+          <AlertCircle size={36} className="text-rose-400 mx-auto" />
+          <h2 className="text-lg font-bold text-base-content">Server Connection Offline</h2>
+          <p className="text-xs text-secondary leading-relaxed">{error}</p>
           <button 
             type="button"
             onClick={loadData}
-            className="px-4 py-2 bg-[#a8e27c] text-[#061431] font-hud text-xs font-bold border border-[#a8e27c] shadow-[2px_2px_0_0_#061431] flex items-center gap-2 mx-auto cursor-pointer"
+            className="px-4 py-2 bg-primary text-primary-content text-xs font-semibold rounded-lg hover:opacity-90 flex items-center gap-2 mx-auto cursor-pointer"
           >
-            <RefreshCw size={14} /> RECONNECT UPLINK
+            <RefreshCw size={14} /> Retry Connection
           </button>
         </div>
       </div>
@@ -107,68 +119,69 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0b1f4b] text-[#f3f1e2] selection:bg-[#a8e27c]/30 selection:text-[#a8e27c] overflow-x-hidden">
+    <div className="min-h-screen bg-base-100 text-base-content antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       
-      {/* Navigation Bar */}
-      <Navbar profile={profileData?.profile} />
-
-      {/* Hero Section with Layered World Landscape */}
-      <Hero 
+      {/* Navigation Bar with Theme Switcher */}
+      <Navbar 
         profile={profileData?.profile} 
-        projectCount={projects.length}
-        prCount={openSourceData?.contributions?.length || 0}
+        currentTheme={theme}
+        onToggleTheme={toggleTheme}
       />
 
-      {/* About Section: Character Profile & Lore */}
-      <AboutSection 
-        profile={profileData?.profile}
-        projectCount={projects.length}
-        prCount={openSourceData?.contributions?.length || 0}
-        education={contentData?.education || []}
-      />
+      {/* Main Content Sections */}
+      <main>
+        {/* Hero Section */}
+        <Hero 
+          profile={profileData?.profile} 
+          projectCount={projects.length}
+          prCount={openSourceData?.contributions?.length || 0}
+        />
 
-      {/* Deployed Missions (Strictly Published Only) */}
-      <Projects 
-        projects={projects} 
-        onSelectProject={(p) => setSelectedProject(p)} 
-      />
+        {/* About Me Section */}
+        <AboutSection 
+          profile={profileData?.profile}
+          projectCount={projects.length}
+          prCount={openSourceData?.contributions?.length || 0}
+          education={contentData?.education || []}
+        />
 
-      {/* Contribution Headquarters: Open Source Stations */}
-      <OpenSourceSection openSourceData={openSourceData} />
+        {/* Selected Projects Showcase */}
+        <Projects 
+          projects={projects} 
+          onSelectProject={(p) => setSelectedProject(p)} 
+        />
 
-      {/* Technology Inventory: Equipped Weapons & Tools */}
-      <SkillsRadar skills={contentData?.skills || profileData?.skills || []} />
+        {/* Open-Source Upstream Contributions */}
+        <OpenSourceSection openSourceData={openSourceData} />
 
-      {/* Achievement Vault: Diplomas, Trophies, Badges, Licenses */}
-      <EducationAchievements 
-        education={contentData?.education || []}
-        achievements={contentData?.achievements || []}
-        hackathons={contentData?.hackathons || []}
-        certifications={contentData?.certifications || []}
-      />
+        {/* Skills & Technologies */}
+        <SkillsRadar skills={contentData?.skills || profileData?.skills || []} />
 
-      {/* Journey Map: Expeditions & Checkpoints */}
-      <ExperienceTimeline experiences={contentData?.experiences || profileData?.experiences || []} />
+        {/* Experience Timeline */}
+        <ExperienceTimeline experiences={profileData?.experiences || contentData?.experiences || []} />
 
-      {/* Terminal REPL: Interactive Console */}
-      <TerminalConsole 
-        profile={profileData?.profile} 
-        projectCount={projects.length} 
-      />
+        {/* Achievements, Hackathons & Certifications */}
+        <EducationAchievements 
+          achievements={contentData?.achievements || []}
+          hackathons={contentData?.hackathons || []}
+          certifications={contentData?.certifications || []}
+        />
 
-      {/* Communication Station: Transmission Uplink Form */}
-      <ContactSection profile={profileData?.profile} />
+        {/* Contact Section */}
+        <ContactSection profile={profileData?.profile} />
+      </main>
 
-      {/* Footer Horizon */}
+      {/* Footer */}
       <Footer profile={profileData?.profile} />
 
-      {/* Mission Deep Dive Modal */}
+      {/* Project Detail Modal */}
       {selectedProject && (
         <ProjectModal 
           project={selectedProject} 
           onClose={() => setSelectedProject(null)} 
         />
       )}
+
     </div>
   );
 }

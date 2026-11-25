@@ -1,165 +1,171 @@
-import React from 'react';
-import { X, ExternalLink, Sparkles, Terminal, Activity, Layers, CheckCircle2, Shield } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, ExternalLink, Star, Activity, Sparkles, Layers, CheckCircle2 } from 'lucide-react';
 import { GithubIcon } from './Icons';
-import { sound } from '../utils/audio';
-import { PixelDiamond, PixelButton, QuestBadge } from './game/PixelElements';
 
 export default function ProjectModal({ project, onClose }) {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   if (!project) return null;
 
   const metrics = project.metrics || {};
   const tags = Array.isArray(project.tags) ? project.tags : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#040c1d]/85 backdrop-blur-md">
-      <div 
-        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto game-card p-6 sm:p-8 flex flex-col border-2 border-[#2b4c8a] shadow-[0_0_0_2px_#061431,8px_8px_0_0_#061431]"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto surface-card p-6 sm:p-8 flex flex-col space-y-6 shadow-2xl animate-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Header HUD Bar */}
-        <div className="flex items-center justify-between border-b-2 border-[#2b4c8a] pb-3 mb-6">
-          <div className="flex items-center gap-2 font-hud text-xs text-[#a8e27c] uppercase">
-            <PixelDiamond size={8} color="#a8e27c" />
-            <span>MISSION SCHEMATICS // ACCESS LEVEL: VERIFIED</span>
+        {/* Top Header: Category & Close Button */}
+        <div className="flex items-center justify-between pb-2">
+          <div className="flex items-center gap-2">
+            <span className="badge-tag text-primary bg-primary/10 border-primary/20">
+              {project.category || 'Engineering'}
+            </span>
+            {project.featured && (
+              <span className="badge-tag text-amber-400 bg-amber-400/10 border-amber-400/20">
+                Featured Case Study
+              </span>
+            )}
           </div>
 
-          {/* Close Button */}
           <button
             type="button"
-            onClick={() => {
-              sound.playBlip(600);
-              onClose();
-            }}
-            className="p-1.5 bg-[#061431] border-2 border-[#2b4c8a] text-[#f3f1e2] hover:border-[#a8e27c] hover:text-[#a8e27c] transition-all cursor-pointer"
-            aria-label="Close Modal"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-base-content hover:bg-base-content/10 transition-colors focus:outline-none cursor-pointer"
+            aria-label="Close modal"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Hero Image Banner */}
-        <div className="relative h-56 sm:h-72 -mx-6 sm:-mx-8 -mt-2 mb-6 overflow-hidden bg-[#061431] border-y-2 border-[#2b4c8a]">
-          <img
-            src={project.cover_image || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-            alt={project.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#061431] via-[#061431]/40 to-transparent"></div>
+        {/* Project Cover Image */}
+        {project.cover_image && (
+          <div className="relative h-60 sm:h-72 -mx-6 sm:-mx-8 overflow-hidden bg-base-200 border-y border-base-content/10">
+            <img
+              src={project.cover_image}
+              alt={project.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
 
-          <div className="absolute bottom-4 left-6 sm:left-8 right-6 flex items-end justify-between">
-            <div>
-              <QuestBadge variant="cyan" className="mb-2">
-                {project.category || 'SYSTEMS'}
-              </QuestBadge>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#f3f1e2] tracking-tight font-sans">
-                {project.title}
-              </h2>
-            </div>
+        {/* Title & Core Overview */}
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-base-content">
+            {project.title}
+          </h2>
+          <p className="text-base text-secondary leading-relaxed">
+            {project.description}
+          </p>
+        </div>
+
+        {/* Technology Stack Tags */}
+        <div className="space-y-2">
+          <span className="text-xs font-semibold text-secondary uppercase tracking-wider font-mono block">
+            Technologies Used
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {tags.map((tag, idx) => (
+              <span key={idx} className="badge-tag font-mono text-xs">
+                {tag}
+              </span>
+            ))}
           </div>
         </div>
 
-        {/* Body Overview */}
-        <div className="space-y-6 font-sans">
-          <div>
-            <h3 className="font-hud text-xs text-[#a8e27c] uppercase tracking-wider mb-2 flex items-center gap-2">
-              <PixelDiamond size={6} color="#a8e27c" />
-              <span>MISSION OBJECTIVES & SPECIFICATIONS</span>
-            </h3>
-            <p className="text-sm sm:text-base text-[#f3f1e2]/90 leading-relaxed">
-              {project.description}
-            </p>
-          </div>
-
-          {/* Stack Chips */}
-          <div>
-            <h3 className="font-hud text-xs text-[#6ad5e7] uppercase tracking-wider mb-2">
-              DEPLOYED TECHNOLOGIES & LIBRARIES
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag, idx) => (
-                <span 
-                  key={idx} 
-                  className="px-2.5 py-1 text-xs font-mono bg-[#061431] text-[#f3f1e2] border border-[#2b4c8a]"
-                >
-                  {tag}
-                </span>
-              ))}
+        {/* Deep Dive / Architectural Content */}
+        {project.content && (
+          <div className="space-y-3 pt-2 border-t border-base-content/8">
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider font-mono block">
+              Architecture & Highlights
+            </span>
+            <div className="prose prose-sm dark:prose-invert max-w-none text-secondary text-sm leading-relaxed whitespace-pre-line">
+              {project.content}
             </div>
           </div>
+        )}
 
-          {/* Metrics Panel */}
-          {metrics && Object.keys(metrics).length > 0 && (
-            <div className="bg-[#061431] border-2 border-[#2b4c8a] p-4 font-hud">
-              <h4 className="text-xs text-[#f7facd] uppercase tracking-wider mb-3">
-                REAL-TIME TELEMETRY STATS
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                {metrics.stars !== undefined && (
-                  <div className="bg-[#112a60] p-2 border border-[#2b4c8a]/60">
-                    <span className="text-lg font-bold text-[#f7facd] block">{metrics.stars}</span>
-                    <span className="text-[10px] text-[#a7b6d6]">STARS</span>
-                  </div>
-                )}
-                {metrics.forks !== undefined && (
-                  <div className="bg-[#112a60] p-2 border border-[#2b4c8a]/60">
-                    <span className="text-lg font-bold text-[#6ad5e7] block">{metrics.forks}</span>
-                    <span className="text-[10px] text-[#a7b6d6]">FORKS</span>
-                  </div>
-                )}
-                <div className="bg-[#112a60] p-2 border border-[#2b4c8a]/60">
-                  <span className="text-lg font-bold text-[#a8e27c] block">{project.featured ? 'LEGENDARY' : 'NORMAL'}</span>
-                  <span className="text-[10px] text-[#a7b6d6]">TIER</span>
+        {/* Project Performance Metrics */}
+        {metrics && Object.keys(metrics).length > 0 && (
+          <div className="p-4 rounded-xl bg-base-200 border border-base-content/8">
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider font-mono block mb-3">
+              Operational Metrics
+            </span>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {metrics.stars !== undefined && (
+                <div className="p-2 rounded-lg bg-base-300">
+                  <span className="text-base font-bold text-base-content font-mono block">
+                    {metrics.stars}
+                  </span>
+                  <span className="text-[11px] text-secondary">GitHub Stars</span>
                 </div>
-                <div className="bg-[#112a60] p-2 border border-[#2b4c8a]/60">
-                  <span className="text-lg font-bold text-[#f3f1e2] block">ACTIVE</span>
-                  <span className="text-[10px] text-[#a7b6d6]">STATUS</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Action Links Buttons */}
-          <div className="pt-4 border-t-2 border-[#2b4c8a] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              {project.github_url && (
-                <PixelButton
-                  variant="secondary"
-                  size="md"
-                  icon={GithubIcon}
-                  href={project.github_url}
-                  target="_blank"
-                  onClick={() => sound.playBlip(700)}
-                >
-                  SOURCE REPO
-                </PixelButton>
               )}
-              {project.live_url && (
-                <PixelButton
-                  variant="primary"
-                  size="md"
-                  icon={ExternalLink}
-                  href={project.live_url}
-                  target="_blank"
-                  onClick={() => sound.playBlip(800)}
-                >
-                  LAUNCH LIVE DEMO
-                </PixelButton>
+              {metrics.status && (
+                <div className="p-2 rounded-lg bg-base-300">
+                  <span className="text-base font-bold text-primary font-mono block">
+                    {metrics.status}
+                  </span>
+                  <span className="text-[11px] text-secondary">Release Status</span>
+                </div>
+              )}
+              {metrics.performance && (
+                <div className="p-2 rounded-lg bg-base-300">
+                  <span className="text-base font-bold text-emerald-400 font-mono block">
+                    {metrics.performance}
+                  </span>
+                  <span className="text-[11px] text-secondary">Latency / Benchmark</span>
+                </div>
               )}
             </div>
+          </div>
+        )}
 
-            <PixelButton
-              variant="ghost"
-              size="md"
-              onClick={() => {
-                sound.playBlip(600);
-                onClose();
-              }}
-            >
-              CLOSE SCHEMATIC
-            </PixelButton>
+        {/* Modal Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-base-content/10">
+          <div className="flex items-center gap-3">
+            {project.live_url && (
+              <a
+                href={project.live_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-content font-medium text-xs sm:text-sm hover:opacity-90 active:scale-95 transition-all"
+              >
+                <span>Live Preview</span>
+                <ExternalLink size={14} />
+              </a>
+            )}
+
+            {project.github_url && (
+              <a
+                href={project.github_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-base-200 text-base-content border border-base-content/10 font-medium text-xs sm:text-sm hover:bg-base-100 transition-colors"
+              >
+                <GithubIcon size={15} />
+                <span>Source Code</span>
+              </a>
+            )}
           </div>
 
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg text-xs font-medium text-secondary hover:text-base-content transition-colors cursor-pointer"
+          >
+            Close
+          </button>
         </div>
-
       </div>
     </div>
   );

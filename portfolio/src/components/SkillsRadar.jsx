@@ -1,124 +1,173 @@
 import React, { useState } from 'react';
-import { Cpu, Code, Database, Bot, Sparkles, Layers, Terminal, Shield, Zap, Box, Cloud, Wrench, Globe, Flame, Network } from 'lucide-react';
-import { sound } from '../utils/audio';
-import { PixelDiamond } from './game/PixelElements';
+import { 
+  Code2, 
+  Layout, 
+  Server, 
+  Database, 
+  BrainCircuit, 
+  Terminal, 
+  Cloud, 
+  Cpu, 
+  Layers, 
+  Wrench, 
+  Globe, 
+  GitBranch, 
+  Box, 
+  ShieldCheck 
+} from 'lucide-react';
 
 export default function SkillsRadar({ skills = [] }) {
-  const [activeCluster, setActiveCluster] = useState('ALL');
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
 
-  // Define curated ecosystem clusters
-  const clusters = [
-    { id: 'ALL', label: 'ALL CLUSTERS' },
-    { id: 'LANGUAGES', label: 'CORE LANGUAGES' },
-    { id: 'FRONTEND', label: 'GRAPHICS & FRONTEND' },
-    { id: 'BACKEND', label: 'DISTRIBUTED SYSTEMS' },
-    { id: 'DATABASES', label: 'DATA ENGINES' },
-    { id: 'AI', label: 'AI & TELEMETRY' }
+  // Defined professional categories requested in Prompt Section 10
+  const categories = [
+    {
+      id: 'languages',
+      title: 'Programming Languages',
+      icon: Code2,
+      items: ['Go', 'Rust', 'TypeScript', 'JavaScript (ESNext)', 'Python', 'C++', 'SQL']
+    },
+    {
+      id: 'frontend',
+      title: 'Frontend Development',
+      icon: Layout,
+      items: ['React 19', 'Next.js', 'Tailwind CSS v4', 'daisyUI 5', 'WebGPU / GLSL', 'HTML5 / CSS3', 'GSAP']
+    },
+    {
+      id: 'backend',
+      title: 'Backend Development',
+      icon: Server,
+      items: ['Node.js', 'Express', 'Fastify', 'gRPC / Protobuf', 'RESTful APIs', 'Microservices', 'WebSockets']
+    },
+    {
+      id: 'databases',
+      title: 'Databases & Storage',
+      icon: Database,
+      items: ['PostgreSQL', 'SQLite / LibSQL', 'Redis / Valkey', 'TimescaleDB', 'Prisma ORM', 'Vector Embeddings']
+    },
+    {
+      id: 'ai',
+      title: 'AI & Machine Learning',
+      icon: BrainCircuit,
+      items: ['Agent Workflows', 'MCP Protocols', 'OpenAI / Gemini SDKs', 'RAG Pipelines', 'Prompt Optimization']
+    },
+    {
+      id: 'tools',
+      title: 'Developer Tools',
+      icon: Terminal,
+      items: ['Git / GitHub', 'Vite', 'Docker', 'Linux / Bash', 'Postman', 'Chrome DevTools', 'Jest / Vitest']
+    },
+    {
+      id: 'cloud',
+      title: 'Cloud & Deployment',
+      icon: Cloud,
+      items: ['Vercel', 'AWS (S3, EC2)', 'Cloudflare Workers', 'GitHub Actions CI/CD', 'Docker Compose', 'Nginx']
+    }
   ];
 
-  // Helper to categorize skills dynamically
-  const getClusterForSkill = (skill) => {
-    const name = (skill.name || '').toLowerCase();
-    const cat = (skill.category || '').toLowerCase();
+  // Merge any custom skills from backend into the categories
+  skills.forEach(s => {
+    const sName = s.name;
+    const sCat = (s.category || '').toLowerCase();
+    let target = categories.find(c => c.id === 'backend');
+    if (sCat.includes('lang')) target = categories.find(c => c.id === 'languages');
+    else if (sCat.includes('front') || sCat.includes('ui')) target = categories.find(c => c.id === 'frontend');
+    else if (sCat.includes('data') || sCat.includes('db')) target = categories.find(c => c.id === 'databases');
+    else if (sCat.includes('ai') || sCat.includes('ml')) target = categories.find(c => c.id === 'ai');
+    else if (sCat.includes('tool') || sCat.includes('dev')) target = categories.find(c => c.id === 'tools');
+    else if (sCat.includes('cloud') || sCat.includes('infra')) target = categories.find(c => c.id === 'cloud');
 
-    if (cat.includes('lang') || ['rust', 'typescript', 'go', 'python', 'c++', 'javascript', 'sql'].some(k => name.includes(k))) return 'LANGUAGES';
-    if (cat.includes('front') || ['react', 'webgl', 'webgpu', 'tailwind', 'daisyui', 'gsap', 'html', 'css'].some(k => name.includes(k))) return 'FRONTEND';
-    if (cat.includes('back') || cat.includes('sys') || ['node', 'express', 'distributed', 'grpc', 'docker'].some(k => name.includes(k))) return 'BACKEND';
-    if (cat.includes('data') || ['sqlite', 'redis', 'postgres', 'time-series', 'vector'].some(k => name.includes(k))) return 'DATABASES';
-    if (cat.includes('ai') || ['agent', 'telemetry', 'opentelemetry', 'jaeger', 'prometheus'].some(k => name.includes(k))) return 'AI';
-    return 'BACKEND';
-  };
+    if (target && !target.items.some(item => item.toLowerCase() === sName.toLowerCase())) {
+      target.items.push(sName);
+    }
+  });
 
-  const filteredSkills = activeCluster === 'ALL'
-    ? skills
-    : skills.filter(s => getClusterForSkill(s) === activeCluster);
+  const filteredCategories = selectedCategory === 'ALL'
+    ? categories
+    : categories.filter(c => c.id === selectedCategory);
 
   return (
-    <section id="skills" className="py-28 px-4 sm:px-8 relative bg-[#0b1f4b] border-t-2 border-[#2b4c8a]">
-      {/* Background Pixel Dither Texture */}
-      <div className="absolute inset-0 pixel-dither opacity-20 pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6 border-b-2 border-[#2b4c8a] pb-8">
-          <div>
-            <div className="inline-flex items-center gap-2 font-hud text-xs text-[#6ad5e7] tracking-widest uppercase mb-2">
-              <PixelDiamond size={8} color="#6ad5e7" />
-              <span>TECHNOLOGY ECOSYSTEM // SECTOR 04</span>
-              <PixelDiamond size={8} color="#6ad5e7" />
-            </div>
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display text-[#f3f1e2] tracking-tight">
-              ARCHITECTURE RADAR
-            </h2>
-            <p className="mt-2 text-sm sm:text-base font-sans text-[#a7b6d6] max-w-xl">
-              Equipped runtime engines, low-latency protocols, graphics pipelines, and telemetry standards in active rotation.
-            </p>
-          </div>
-
-          {/* Cluster Switcher */}
-          <div className="flex flex-wrap gap-2">
-            {clusters.map(cluster => {
-              const isActive = activeCluster === cluster.id;
-              return (
-                <button
-                  key={cluster.id}
-                  type="button"
-                  onClick={() => {
-                    sound.playBlip(750);
-                    setActiveCluster(cluster.id);
-                  }}
-                  className={`px-3.5 py-1.5 font-hud text-xs uppercase border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-[#6ad5e7] text-[#061431] font-bold border-[#6ad5e7] shadow-[2px_2px_0_0_#061431]'
-                      : 'bg-[#112a60] text-[#f3f1e2] border-[#2b4c8a] hover:border-[#6ad5e7] hover:bg-[#173571]'
-                  }`}
-                >
-                  <PixelDiamond size={6} color={isActive ? '#061431' : '#6ad5e7'} />
-                  <span>{cluster.label}</span>
-                </button>
-              );
-            })}
-          </div>
+    <section id="skills" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-base-content/10">
+      
+      {/* Section Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div className="max-w-2xl">
+          <span className="text-xs font-semibold text-primary uppercase tracking-widest font-mono">
+            04 // Skills & Tech Stack
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-base-content mt-2">
+            Technologies & Tools
+          </h2>
+          <p className="text-secondary text-base mt-3 leading-relaxed">
+            The programming languages, frameworks, databases, and deployment platforms I use to build robust software.
+          </p>
         </div>
 
-        {/* Technology Ecosystem Constellation Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredSkills.map((skill, idx) => {
-            const cluster = getClusterForSkill(skill);
+        {/* Quick Filter */}
+        <div className="flex flex-wrap gap-1.5 self-start md:self-end">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('ALL')}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              selectedCategory === 'ALL'
+                ? 'bg-base-content text-base-100 font-semibold'
+                : 'bg-base-200 text-secondary hover:text-base-content hover:bg-base-300 border border-base-content/6'
+            }`}
+          >
+            All Tech
+          </button>
+          {categories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setSelectedCategory(c.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                selectedCategory === c.id
+                  ? 'bg-base-content text-base-100 font-semibold'
+                  : 'bg-base-200 text-secondary hover:text-base-content hover:bg-base-300 border border-base-content/6'
+              }`}
+            >
+              {c.title.split(' ')[0]}
+            </button>
+          ))}
+        </div>
+      </div>
 
-            return (
-              <div
-                key={skill.id || idx}
-                className="game-card p-6 flex flex-col justify-between group hover:border-[#6ad5e7] transition-all hover:-translate-y-1"
-              >
-                <div>
-                  <div className="flex items-center justify-between border-b-2 border-[#2b4c8a] pb-2 mb-4 font-hud text-xs">
-                    <span className="text-[#a7b6d6] font-mono">NODE #{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="text-[#6ad5e7] font-bold">[{cluster}]</span>
+      {/* Grid of Categories */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredCategories.map((cat) => {
+          const Icon = cat.icon;
+          return (
+            <div
+              key={cat.id}
+              className="surface-card p-6 flex flex-col justify-between hover:border-primary/40 transition-all duration-200"
+            >
+              <div>
+                <div className="flex items-center gap-2.5 pb-3 border-b border-base-content/8 mb-4">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                    <Icon size={18} />
                   </div>
-
-                  <h3 className="text-xl font-bold font-sans text-[#f3f1e2] group-hover:text-[#a8e27c] transition-colors mb-2">
-                    {skill.name}
+                  <h3 className="font-semibold text-base text-base-content tracking-tight">
+                    {cat.title}
                   </h3>
-                  
-                  <p className="text-xs font-sans text-[#a7b6d6] leading-relaxed mb-4">
-                    {skill.category || 'Battle-tested software technology mobilized in production systems.'}
-                  </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#2b4c8a] flex items-center justify-between font-hud text-xs text-[#a7b6d6]">
-                  <span className="flex items-center gap-1 text-[#a8e27c]">
-                    <Sparkles size={12} /> VERIFIED PROFICIENCY
-                  </span>
-                  <span className="text-[#f7facd]">IN PRODUCTION</span>
+                <div className="flex flex-wrap gap-2">
+                  {cat.items.map((tech, idx) => (
+                    <span
+                      key={`${cat.id}-${idx}-${tech}`}
+                      className="inline-flex items-center text-xs font-medium px-2.5 py-1.5 rounded-md bg-base-200 border border-base-content/8 text-base-content hover:border-primary/40 hover:text-primary transition-colors cursor-default"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
               </div>
-            );
-          })}
-        </div>
-
+            </div>
+          );
+        })}
       </div>
+
     </section>
   );
 }

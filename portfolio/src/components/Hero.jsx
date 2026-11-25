@@ -1,207 +1,225 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Sparkles, Terminal, Code2, Download, ExternalLink } from 'lucide-react';
-import { sound } from '../utils/audio';
-import gsap from 'gsap';
-import { PixelDiamond, PixelButton, SparkleStar, QuestChest } from './game/PixelElements';
+import React from 'react';
+import { ArrowDown, Download, ExternalLink, Mail, MapPin, Terminal, CheckCircle2 } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from './Icons';
 
 export default function Hero({ profile, projectCount = 5, prCount = 3 }) {
-  const heroRef = useRef(null);
-  const bgRef = useRef(null);
-  const characterRef = useRef(null);
-  const titleRef = useRef(null);
-  const [chestOpened, setChestOpened] = useState(false);
-
-  // Layered Parallax with mouse movement on desktop
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const handleMouseMove = (e) => {
-      const { innerWidth, innerHeight } = window;
-      const xNorm = (e.clientX / innerWidth - 0.5) * 2;
-      const yNorm = (e.clientY / innerHeight - 0.5) * 2;
-
-      if (bgRef.current) {
-        bgRef.current.style.transform = `scale(1.05) translate(${xNorm * -10}px, ${yNorm * -6}px)`;
-      }
-      if (characterRef.current) {
-        characterRef.current.style.transform = `translate(${xNorm * 12}px, ${yNorm * 8}px)`;
-      }
-      if (titleRef.current) {
-        titleRef.current.style.transform = `translate(${xNorm * -6}px, ${yNorm * -3}px)`;
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const handleChestClick = () => {
-    sound.playSuccess();
-    setChestOpened(!chestOpened);
-  };
-
   const name = profile?.name || 'Harsh Koli';
-  const title = profile?.title || 'Senior Creative Engineer & Systems Architect';
-  const tagline = profile?.tagline || 'Pioneering interactive virtual worlds, ultra-low latency backend architectures, and high-performance game web interfaces.';
+  const title = profile?.title || 'Software Developer & Open Source Contributor';
+  const tagline = profile?.tagline || 'I build meaningful software, explore emerging technologies, and contribute to open-source systems.';
+  const bio = profile?.bio || 'Specializing in distributed systems, modern web architectures, and high-performance interactive interfaces.';
+  const location = profile?.location || 'San Francisco & Remote';
+  const status = profile?.status || 'Available for full-time roles & high-impact projects';
+  const avatarUrl = profile?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
 
   return (
-    <section 
-      ref={heroRef} 
-      id="hero" 
-      className="relative min-h-[96vh] sm:min-h-screen flex flex-col justify-between pt-24 pb-8 px-4 sm:px-8 overflow-hidden select-none"
+    <section
+      id="hero"
+      className="relative min-h-[92vh] sm:min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
-      {/* LAYER 0 & 1: High-Resolution Painted Voxel Landscape Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <img 
-          ref={bgRef}
-          src="/assets/world/hero/hero_landscape.webp" 
-          alt="Developer's World Landscape" 
-          className="w-full h-full object-cover object-center sm:object-bottom scale-105 transition-transform duration-700 ease-out brightness-95"
-        />
-        {/* Soft Vignette & Celestial Sky Atmosphere Overlay */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 80% 60% at 50% 20%, rgba(11, 31, 75, 0.1) 0%, rgba(11, 31, 75, 0.65) 100%), linear-gradient(180deg, transparent 60%, #0b1f4b 100%)'
-          }}
-        />
-
-        {/* Ambient Starlight Twinkle Nodes */}
-        <div className="absolute top-[12%] left-[18%] animate-sparkle" style={{ animationDelay: '0.3s' }}>
-          <SparkleStar size={16} color="#f7facd" />
-        </div>
-        <div className="absolute top-[8%] left-[48%] animate-sparkle" style={{ animationDelay: '1.2s' }}>
-          <SparkleStar size={20} color="#f7facd" />
-        </div>
-        <div className="absolute top-[16%] right-[22%] animate-sparkle" style={{ animationDelay: '2.1s' }}>
-          <SparkleStar size={18} color="#a8e27c" />
-        </div>
-      </div>
-
-      {/* LAYER 2: Foreground Illustrated Developer Character (Prominent on Cliff Edge) */}
-      <div 
-        ref={characterRef}
-        className="absolute bottom-4 sm:bottom-10 left-2 sm:left-12 lg:left-24 z-10 pointer-events-none transition-transform duration-500 ease-out w-[180px] sm:w-[360px] lg:w-[440px] opacity-40 sm:opacity-100 drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)]"
-      >
-        <img 
-          src="/assets/world/characters/developer_hero.webp" 
-          alt="Developer Character"
-          className="w-full h-auto object-contain filter contrast-105"
-        />
-      </div>
-
-      {/* LAYER 3: Hero World Title & Integrated Sky Typography */}
-      <div 
-        ref={titleRef}
-        className="relative z-20 max-w-7xl mx-auto w-full pt-6 sm:pt-16 pb-12 flex flex-col items-start sm:items-end text-left sm:text-right transition-transform duration-500 ease-out"
-      >
-        <div className="max-w-2xl flex flex-col items-start sm:items-end">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center w-full">
+        
+        {/* Left Column (7 cols): Editorial Developer Introduction */}
+        <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6">
           
-          {/* Subtle Sector Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#061431]/80 border border-[#2b4c8a] text-xs font-hud text-[#6ad5e7] tracking-widest uppercase mb-3 backdrop-blur-sm shadow-[2px_2px_0_0_#061431]">
-            <PixelDiamond size={8} color="#a8e27c" />
-            <span>NOCTURNE SECTOR // DEVELOPER'S REALM</span>
-            <PixelDiamond size={8} color="#6ad5e7" />
-          </div>
-
-          {/* Large Expressive Name Typography (Integrated into sky, not inside a dashboard box!) */}
-          <h1 
-            className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-display text-[#f3f1e2] tracking-tight leading-[1.05] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] mb-3"
-            style={{ textShadow: '0 4px 30px rgba(6, 20, 49, 0.9), 0 0 40px rgba(106, 213, 231, 0.25)' }}
-          >
-            {name}
-          </h1>
-
-          {/* Professional Developer Title */}
-          <div className="mb-4">
-            <span className="font-hud text-lg sm:text-2xl text-[#a8e27c] tracking-wide uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-              {title}
+          {/* Availability Pill */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
+            <span>{status}</span>
           </div>
 
-          {/* Short Professional Introduction */}
-          <p className="text-sm sm:text-base text-[#f3f1e2]/90 font-sans max-w-lg leading-relaxed mb-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            {tagline}
+          {/* Heading with Name & Title */}
+          <div className="space-y-3">
+            <span className="text-sm sm:text-base font-medium text-secondary">
+              Hey, I'm
+            </span>
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-base-content leading-[1.08]">
+              {name}
+            </h1>
+            <p className="text-xl sm:text-2xl font-semibold text-primary">
+              {title}
+            </p>
+          </div>
+
+          {/* Concise Bio / Technical Statement */}
+          <p className="text-base sm:text-lg text-secondary max-w-xl leading-relaxed">
+            {tagline} {bio}
           </p>
 
-          {/* Action Buttons & Secret Quest Chest */}
-          <div className="flex flex-wrap items-center justify-start sm:justify-end gap-3 mb-6">
-            <PixelButton 
-              variant="primary" 
-              size="lg"
-              href="#projects"
-              onClick={() => sound.playBlip(750)}
-            >
-              EXPLORE MISSIONS
-            </PixelButton>
+          {/* Location & Meta info */}
+          <div className="flex items-center gap-4 text-xs sm:text-sm text-secondary font-mono">
+            <span className="flex items-center gap-1.5">
+              <MapPin size={15} className="text-primary" />
+              {location}
+            </span>
+            <span className="text-base-content/20">•</span>
+            <span>{projectCount} Projects</span>
+            <span className="text-base-content/20">•</span>
+            <span>{prCount} Open Source PRs</span>
+          </div>
 
-            <PixelButton 
-              variant="secondary" 
-              size="lg"
-              href="#about"
-              onClick={() => sound.playBlip(650)}
+          {/* Call-to-Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-base-content text-base-100 font-medium text-sm hover:opacity-90 active:scale-95 transition-all shadow-sm"
             >
-              CHARACTER DOSSIER
-            </PixelButton>
+              <span>View My Work</span>
+              <ArrowDown size={15} />
+            </a>
 
             {profile?.resume_url && (
-              <PixelButton 
-                variant="paper" 
-                size="lg"
-                icon={Download}
+              <a
                 href={profile.resume_url}
-                download="CV.pdf"
                 target="_blank"
-                onClick={() => sound.playBlip(800)}
+                rel="noreferrer"
+                download="CV.pdf"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-base-300 text-base-content border border-base-content/10 font-medium text-sm hover:border-primary/40 hover:bg-base-200 active:scale-95 transition-all"
               >
-                RESUME (PDF)
-              </PixelButton>
+                <Download size={15} />
+                <span>Resume (PDF)</span>
+              </a>
+            )}
+
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20 font-medium text-sm hover:bg-primary/20 active:scale-95 transition-all"
+            >
+              <Mail size={15} />
+              <span>Get in Touch</span>
+            </a>
+          </div>
+
+          {/* Clean Social Relays */}
+          <div className="flex items-center gap-4 pt-2 text-secondary">
+            <span className="text-xs uppercase tracking-wider text-secondary/60 font-mono">
+              Find me on:
+            </span>
+            {profile?.github && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-base-content transition-colors"
+                title="GitHub"
+              >
+                <GithubIcon size={18} />
+              </a>
+            )}
+            {profile?.linkedin && (
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-base-content transition-colors"
+                title="LinkedIn"
+              >
+                <LinkedinIcon size={18} />
+              </a>
+            )}
+            {profile?.email && (
+              <a
+                href={`mailto:${profile.email}`}
+                className="hover:text-base-content transition-colors"
+                title="Email"
+              >
+                <Mail size={18} />
+              </a>
             )}
           </div>
 
-          {/* Interactive Quest Chest Secret Lore */}
-          <div className="flex items-center gap-3 bg-[#061431]/85 border border-[#2b4c8a] p-2.5 px-4 shadow-[3px_3px_0_0_#061431] backdrop-blur-sm">
-            <button 
-              type="button" 
-              onClick={handleChestClick}
-              className="cursor-pointer hover:scale-105 active:scale-95 transition-transform"
-              title="Open Secret Quest Chest"
-            >
-              <QuestChest size={32} isOpen={chestOpened} />
-            </button>
-            <div className="text-left font-hud text-xs">
-              {chestOpened ? (
-                <span className="text-[#a8e27c] font-bold">
-                  [DISCOVERED]: 7+ YRS ENGINEERING // DISTRIBUTED SYSTEMS & WEBGPU ARCHITECT
-                </span>
-              ) : (
-                <span className="text-[#f7facd]">
-                  CLICK CHEST TO UNLOCK ADVENTURER'S CODEX
-                </span>
-              )}
-            </div>
-          </div>
-
         </div>
-      </div>
 
-      {/* LAYER 4: Bottom Scroll Indicator */}
-      <div className="relative z-20 flex flex-col items-center justify-center pointer-events-auto">
-        <a 
-          href="#about" 
-          onClick={() => sound.playBlip(500)}
-          className="group flex flex-col items-center gap-1.5 text-xs font-hud text-[#f7facd] hover:text-[#a8e27c] transition-colors"
-        >
-          <div className="flex items-center gap-1">
-            <PixelDiamond size={8} color="#f7facd" />
-            <span className="tracking-widest uppercase">DESCEND INTO DEVELOPER WORLD</span>
-            <PixelDiamond size={8} color="#f7facd" />
+        {/* Right Column (5 cols): Refined Developer Profile & System Overview Card */}
+        <div className="lg:col-span-5 flex justify-center">
+          <div className="relative w-full max-w-md">
+            
+            {/* Ambient subtle glow background */}
+            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent blur-xl pointer-events-none"></div>
+
+            {/* Clean Developer Surface Card */}
+            <div className="relative surface-card p-6 sm:p-7 space-y-6">
+              
+              {/* Card Header: Avatar & Quick Status */}
+              <div className="flex items-center gap-4">
+                <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-primary/30 flex-shrink-0">
+                  <img
+                    src={avatarUrl}
+                    alt={name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-semibold text-base text-base-content">
+                    {name}
+                  </span>
+                  <span className="text-xs text-secondary font-mono">
+                    @saadeghi / github
+                  </span>
+                  <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-400 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>Ready for hire</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Code/Architecture Focus Highlight */}
+              <div className="p-3.5 rounded-lg bg-base-200 border border-base-content/6 font-mono text-xs space-y-2">
+                <div className="text-secondary/70 flex items-center justify-between pb-1 border-b border-base-content/6">
+                  <span>// ACTIVE FOCUS</span>
+                  <span className="text-primary font-semibold">2026</span>
+                </div>
+                <div className="space-y-1 text-base-content/90">
+                  <div className="flex justify-between">
+                    <span className="text-secondary">Core Stack:</span>
+                    <span className="font-medium">React 19, TypeScript, Go</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-secondary">Architecture:</span>
+                    <span className="font-medium">Distributed Backends</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-secondary">Open Source:</span>
+                    <span className="font-medium text-emerald-400">Active Upstream</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Key Verified Stats Bar */}
+              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                <div className="p-2.5 rounded-lg bg-base-200/60 border border-base-content/6">
+                  <span className="block text-lg font-bold text-base-content font-mono">
+                    {projectCount}
+                  </span>
+                  <span className="text-[11px] text-secondary font-medium">
+                    Projects
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-base-200/60 border border-base-content/6">
+                  <span className="block text-lg font-bold text-primary font-mono">
+                    {prCount}
+                  </span>
+                  <span className="text-[11px] text-secondary font-medium">
+                    Merged PRs
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-base-200/60 border border-base-content/6">
+                  <span className="block text-lg font-bold text-base-content font-mono">
+                    7+
+                  </span>
+                  <span className="text-[11px] text-secondary font-medium">
+                    Years Exp
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
           </div>
-          <div className="w-6 h-6 border-2 border-[#2b4c8a] bg-[#061431] flex items-center justify-center group-hover:border-[#a8e27c] animate-bounce shadow-[2px_2px_0_0_#061431]">
-            <ArrowDown size={14} className="text-[#a8e27c]" />
-          </div>
-        </a>
+        </div>
+
       </div>
     </section>
   );
