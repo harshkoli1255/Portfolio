@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: abyss --default;
+}
+
+/* Custom Yugaantar-inspired Developer World Theme */
+@plugin "daisyui/theme" {
+  name: "abyss-custom";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  /* Yugaantar Royal Nocturnal Palette */
+  --color-base-100: oklch(24% 0.08 250);   /* #0b1f4b Deep Royal Night Sky */
+  --color-base-200: oklch(29% 0.09 252);   /* #112a60 Night Card Surface */
+  --color-base-300: oklch(34% 0.10 254);   /* #173571 Elevated Deep Surface */
+  --color-base-content: oklch(96% 0.02 95);/* #f3f1e2 Warm Parchment / Cream */
+
+  /* Pixel Game HUD Accents */
+  --color-primary: oklch(84% 0.18 135);     /* #a8e27c Vibrant Game Lime / Quest Accent */
+  --color-primary-content: oklch(14% 0.05 250);
+
+  --color-secondary: oklch(80% 0.12 210);   /* #6ad5e7 Celestial Water / Lake Cyan */
+  --color-secondary-content: oklch(14% 0.05 250);
+
+  --color-accent: oklch(94% 0.10 105);      /* #f7facd Moonlight / Starlight Pale Gold */
+  --color-accent-content: oklch(16% 0.05 250);
+
+  --color-neutral: oklch(16% 0.06 250);     /* #061431 Abyssal Vault */
+  --color-neutral-content: oklch(76% 0.05 250); /* #a7b6d6 Muted Slate */
+
+  --color-info: oklch(76% 0.14 225);
+  --color-info-content: oklch(14% 0.05 250);
+
+  --color-success: oklch(82% 0.18 140);
+  --color-success-content: oklch(14% 0.05 250);
+
+  --color-warning: oklch(82% 0.16 85);
+  --color-warning-content: oklch(16% 0.05 250);
+
+  --color-error: oklch(68% 0.22 25);
+  --color-error-content: oklch(98% 0.01 25);
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.35rem;
+  --border: 2px;
+  --depth: 1;
+}
+
+:root {
+  --bg-sky-top: #123b7c;
+  --bg-sky-mid: #1f6ca7;
+  --bg-sky-horizon: #6aa9c2;
+  --bg-deep: #061431;
+  --bg-card: #112a60;
+  --line: #2b4c8a;
+  --text-cream: #f3f1e2;
+  --text-muted: #a7b6d6;
+  --accent-lime: #a8e27c;
+  --accent-cyan: #6ad5e7;
+  --accent-gold: #f7facd;
+  
+  /* Paper / Scroll Theme */
+  --paper-bg: #f4f0e1;
+  --paper-card: #ebe5d0;
+  --paper-border: #cbbf9f;
+  --paper-text: #0f2753;
+  --paper-muted: #4a5d80;
+}
+
+@layer base {
+  body {
+    background-color: #0b1f4b;
+    color: #f3f1e2;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  
+  /* Pixel and HUD Typography */
+  .font-hud {
+    font-family: 'Jersey 10', 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+  
+  .font-arcade {
+    font-family: 'Press Start 2P', monospace;
+  }
+  
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Pixel Game Bevels and Borders */
+.pixel-bevel {
+  box-shadow: 0 0 0 2px var(--line), 4px 4px 0 0 var(--bg-deep);
+}
+
+.pixel-bevel-sm {
+  box-shadow: 0 0 0 2px var(--line), 2px 2px 0 0 var(--bg-deep);
+}
+
+.pixel-bevel-primary {
+  box-shadow: 0 0 0 2px #a8e27c, 4px 4px 0 0 #061431;
+}
+
+.pixel-bevel-cyan {
+  box-shadow: 0 0 0 2px #6ad5e7, 4px 4px 0 0 #061431;
+}
+
+.pixel-bevel-paper {
+  box-shadow: 0 0 0 2px #cbbf9f, 4px 4px 0 0 #2a2216;
+}
+
+.pixel-lift {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pixel-lift:hover {
+  transform: translateY(-2px);
+}
+
+.pixel-lift:active {
+  transform: translateY(1px);
+}
+
+/* Game Card & Paper Card Classes */
+.game-card {
+  background-color: #112a60;
+  border: 2px solid #2b4c8a;
+  color: #f3f1e2;
+  box-shadow: 0 0 0 2px #173571, 4px 4px 0 0 #061431;
+}
+
+.game-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.game-card-hover:hover {
+  border-color: #a8e27c;
+  box-shadow: 0 0 0 2px #a8e27c, 6px 6px 0 0 #061431;
+  transform: translateY(-3px);
+}
+
+.paper-card {
+  background-color: #f4f0e1;
+  border: 2px solid #cbbf9f;
+  color: #0f2753;
+  box-shadow: 0 0 0 2px #ebe5d0, 4px 4px 0 0 #2c2518;
+}
+
+/* Scanline and Pixel Dither */
+.pixel-dither {
+  background-image: radial-gradient(rgba(247, 250, 205, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Sparkle twinkle animation */
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.animate-sparkle {
+  animation: sparkleTwinkle 3s ease-in-out infinite;
+}
+
+/* Drifting clouds animation */
+@keyframes cloudDriftSlow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-cloud-drift {
+  animation: cloudDriftSlow 90s linear infinite;
+}
+
+/* Gentle water bobbing */
+@keyframes waterBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-bob {
+  animation: waterBob 4s ease-in-out infinite;
+}
+
+/* Custom scrollbar matching retro game aesthetic */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #061431;
+  border-left: 2px solid #2b4c8a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b4c8a;
+  border: 2px solid #112a60;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8e27c;
+}
