@@ -1,223 +1,205 @@
-import React, { useState } from 'react';
-import { User, Shield, Terminal, Zap, Sparkles, MapPin, Award, BookOpen, Compass, Code2 } from 'lucide-react';
-import { PixelDiamond, PixelButton, QuestBadge } from './game/PixelElements';
-import DeveloperCharacter from './game/DeveloperCharacter';
+import React from 'react';
+import { User, Shield, Terminal, MapPin, Award, BookOpen, Compass, Code2, Sparkles, GraduationCap, Target } from 'lucide-react';
+import { PixelDiamond, PixelButton } from './game/PixelElements';
 import { sound } from '../utils/audio';
 
 export default function AboutSection({ profile, projectCount = 5, prCount = 3, education = [] }) {
-  const [activeTab, setActiveTab] = useState('profile'); // 'profile' | 'stats' | 'lore'
-
   const name = profile?.name || 'Harsh Koli';
   const title = profile?.title || 'Senior Creative Engineer & Systems Architect';
   const bio = profile?.bio || 'Passionate software craftsman bridging systems engineering and high-end interactive visual design. Focused on building zero-compromise digital experiences, distributed backends, and creative interfaces.';
 
   return (
-    <section id="about" className="relative py-20 px-4 sm:px-8 border-t-2 border-[#2b4c8a]/60 bg-[#061431]">
-      {/* Background Pixel Dither Texture */}
-      <div className="absolute inset-0 pixel-dither opacity-30 pointer-events-none"></div>
+    <section 
+      id="about" 
+      className="relative py-24 sm:py-32 px-4 sm:px-8 paper-theme overflow-hidden"
+      style={{
+        backgroundImage: 'url(/assets/world/environments/paper_texture.webp)',
+        backgroundRepeat: 'repeat',
+        backgroundSize: '800px auto'
+      }}
+    >
+      {/* Organic Terrain Divider at Top Transitioning from Night Sky */}
+      <div className="absolute top-0 left-0 right-0 h-12 overflow-hidden pointer-events-none -translate-y-[98%]">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="w-full h-full fill-[#0b1f4b]">
+          <polygon points="0,0 360,40 720,15 1080,50 1440,20 1440,0 0,0" />
+        </svg>
+      </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 font-hud text-xs text-[#a8e27c] tracking-widest uppercase mb-2">
-            <PixelDiamond size={8} color="#a8e27c" />
-            <span>CHARACTER DOSSIER // SECTOR 02</span>
-            <PixelDiamond size={8} color="#a8e27c" />
+      <div className="relative z-10 max-w-7xl mx-auto">
+        
+        {/* Editorial Section Header */}
+        <div className="mb-14 text-center sm:text-left">
+          <div className="inline-flex items-center gap-2 font-hud text-xs text-[#8b3a2b] uppercase tracking-widest mb-2 px-2.5 py-0.5 bg-[#ebe5d0] border border-[#cbbf9f]">
+            <PixelDiamond size={8} color="#8b3a2b" />
+            <span>FIELD GUIDE // CHARACTER DOSSIER</span>
+            <PixelDiamond size={8} color="#8b3a2b" />
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#f3f1e2] tracking-tight font-sans">
-            DEVELOPER PROFILE
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display text-[#0f2753] tracking-tight mb-3">
+            THE ARTISAN'S CODEX
           </h2>
-          <p className="mt-2 text-sm sm:text-base font-sans text-[#a7b6d6] max-w-xl mx-auto">
-            Character traits, attributes, engineering lore, and active quests.
+          <p className="text-sm sm:text-base font-sans text-[#4a5d80] max-w-2xl leading-relaxed">
+            An editorial introduction to architectural principles, academic pedigree, and active engineering pursuits.
           </p>
         </div>
 
-        {/* Character Card Main Frame (RPG Character Sheet) */}
-        <div className="game-card p-6 sm:p-8 relative">
+        {/* Asymmetrical Editorial Composition */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* Top Status Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#2b4c8a] pb-4 mb-6">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 bg-[#a8e27c] rotate-45 inline-block"></span>
-              <span className="font-hud text-lg text-[#f3f1e2] uppercase tracking-wide">
-                IDENT: {name}
-              </span>
-              <span className="font-hud text-xs text-[#6ad5e7] px-2 py-0.5 bg-[#173571] border border-[#2b4c8a]">
-                CLASS: CREATIVE SYSTEMS ARCHITECT
-              </span>
+          {/* Left Column (5 Cols): Large Illustrated Character Showcase & Genuine Verified Stats */}
+          <div className="lg:col-span-5 flex flex-col items-center">
+            
+            {/* Illustrated Character Frame on Parchment Paper Card */}
+            <div className="w-full paper-card p-6 border-2 border-[#cbbf9f] relative overflow-hidden group">
+              {/* Paper Stamp Accent */}
+              <div className="absolute top-3 right-3 px-2 py-0.5 bg-[#dfd6be] border border-[#cbbf9f] font-hud text-[11px] text-[#8b3a2b] uppercase tracking-wider">
+                VERIFIED ARCHITECT
+              </div>
+
+              {/* Character Image */}
+              <div className="relative w-full flex items-center justify-center py-4 bg-[#f4f0e1] border border-[#cbbf9f]">
+                <img 
+                  src="/assets/world/characters/developer_hero.webp" 
+                  alt="Developer Character Portrait"
+                  className="w-[260px] sm:w-[320px] h-auto object-contain filter drop-shadow-md"
+                />
+              </div>
+
+              {/* Character Identity Caption */}
+              <div className="mt-4 pt-3 border-t border-[#cbbf9f] flex items-center justify-between font-hud text-xs text-[#0f2753]">
+                <span className="font-bold uppercase">{name}</span>
+                <span className="text-[#4a5d80]">{profile?.location || 'Worldwide / Remote'}</span>
+              </div>
             </div>
 
-            {/* Sub-tab Navigation */}
-            <div className="flex items-center gap-1">
-              {[
-                { id: 'profile', label: 'CHARACTER ATTRIBUTES' },
-                { id: 'stats', label: 'VERIFIED METRICS' },
-                { id: 'lore', label: 'DEVELOPER LORE' }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    sound.playBlip(600);
-                    setActiveTab(tab.id);
-                  }}
-                  className={`px-3 py-1 text-xs font-hud uppercase border transition-all cursor-pointer ${
-                    activeTab === tab.id
-                      ? 'bg-[#a8e27c] text-[#061431] font-bold border-[#a8e27c]'
-                      : 'bg-[#112a60] text-[#a7b6d6] border-[#2b4c8a] hover:text-[#f3f1e2]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* Genuine Verified Statistics Strip (No fictional HP/MP) */}
+            <div className="w-full mt-4 grid grid-cols-3 gap-2 text-center font-hud">
+              <div className="paper-card p-3">
+                <span className="block text-2xl font-bold text-[#0f2753]">{projectCount}</span>
+                <span className="text-[10px] text-[#4a5d80] uppercase tracking-wider">MISSIONS</span>
+              </div>
+              <div className="paper-card p-3">
+                <span className="block text-2xl font-bold text-[#0f2753]">{prCount}</span>
+                <span className="text-[10px] text-[#4a5d80] uppercase tracking-wider">MERGED PRS</span>
+              </div>
+              <div className="paper-card p-3">
+                <span className="block text-2xl font-bold text-[#8b3a2b]">7+</span>
+                <span className="text-[10px] text-[#4a5d80] uppercase tracking-wider">YEARS EXP</span>
+              </div>
             </div>
+
           </div>
 
-          {/* TAB 1: Character Attributes & Core Bio */}
-          {activeTab === 'profile' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Character Illustration Portrait Frame */}
-              <div className="lg:col-span-5 flex flex-col items-center justify-center p-6 bg-[#061431] border-2 border-[#2b4c8a] relative">
-                <div className="relative w-full flex items-center justify-center py-4">
-                  <DeveloperCharacter />
-                </div>
-                
-                {/* RPG Stat Bars (HP, MP, Stamina) */}
-                <div className="w-full mt-4 space-y-2 font-hud text-xs">
-                  <div>
-                    <div className="flex justify-between text-[#f3f1e2] mb-1">
-                      <span className="flex items-center gap-1 text-[#6ad5e7]">
-                        <Zap size={12} /> ARCHITECTURE FIDELITY (HP)
-                      </span>
-                      <span>100 / 100</span>
-                    </div>
-                    <div className="w-full h-3 bg-[#112a60] border border-[#2b4c8a] p-[1px]">
-                      <div className="h-full bg-gradient-to-r from-[#1f6ca7] to-[#6ad5e7] w-full"></div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[#f3f1e2] mb-1">
-                      <span className="flex items-center gap-1 text-[#a8e27c]">
-                        <Code2 size={12} /> ALGORITHMIC RESOLVE (MP)
-                      </span>
-                      <span>99 / 99</span>
-                    </div>
-                    <div className="w-full h-3 bg-[#112a60] border border-[#2b4c8a] p-[1px]">
-                      <div className="h-full bg-gradient-to-r from-[#2d6a4f] to-[#a8e27c] w-full"></div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Level & Rank Pill */}
-                <div className="mt-4 pt-3 border-t border-[#2b4c8a]/60 w-full flex items-center justify-between text-xs font-hud text-[#a7b6d6]">
-                  <span>RANK: PRINCIPAL</span>
-                  <span className="text-[#f7facd]">EXP: 7+ YRS ACTIVE CODE</span>
-                </div>
-              </div>
-
-              {/* Character Biography & Attribute Grid */}
-              <div className="lg:col-span-7 flex flex-col justify-between h-full">
-                {/* Biography Narrative */}
-                <div className="mb-6">
-                  <h3 className="font-hud text-sm text-[#a8e27c] uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <PixelDiamond size={8} color="#a8e27c" />
-                    <span>ORIGIN NARRATIVE</span>
-                  </h3>
-                  <p className="text-base text-[#f3f1e2]/90 font-sans leading-relaxed">
-                    {bio}
-                  </p>
-                </div>
-
-                {/* Attributes Grid (RPG Specs) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 font-hud text-xs">
-                  <div className="bg-[#0b1f4b] p-3 border border-[#2b4c8a]">
-                    <span className="text-[#a7b6d6] block mb-1">REALM / LOCATION</span>
-                    <span className="text-[#f3f1e2] font-bold flex items-center gap-1.5">
-                      <MapPin size={14} className="text-[#a8e27c]" />
-                      {profile?.location || 'Worldwide / Remote'}
-                    </span>
-                  </div>
-
-                  <div className="bg-[#0b1f4b] p-3 border border-[#2b4c8a]">
-                    <span className="text-[#a7b6d6] block mb-1">SPECIALIZATION</span>
-                    <span className="text-[#6ad5e7] font-bold">
-                      Distributed Systems & WebGL/WebGPU
-                    </span>
-                  </div>
-
-                  <div className="bg-[#0b1f4b] p-3 border border-[#2b4c8a]">
-                    <span className="text-[#a7b6d6] block mb-1">PRIMARY WEAPONS</span>
-                    <span className="text-[#f3f1e2] font-bold">
-                      Rust, TypeScript, React 19, Go, Node.js
-                    </span>
-                  </div>
-
-                  <div className="bg-[#0b1f4b] p-3 border border-[#2b4c8a]">
-                    <span className="text-[#a7b6d6] block mb-1">ACTIVE MISSION FOCUS</span>
-                    <span className="text-[#a8e27c] font-bold">
-                      Multi-Agent AI & Open-Source Telemetry
-                    </span>
-                  </div>
-                </div>
-
-                {/* Quest Badges */}
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <QuestBadge variant="lime">CLEAN CODE PATTERNS</QuestBadge>
-                  <QuestBadge variant="cyan">DISTRIBUTED CONSENSUS</QuestBadge>
-                  <QuestBadge variant="gold">INTERACTIVE REALMS</QuestBadge>
-                  <QuestBadge variant="night">OPEN SOURCE ADVOCATE</QuestBadge>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: Verified Professional Metrics */}
-          {activeTab === 'stats' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-4">
-              <div className="bg-[#061431] p-5 border-2 border-[#2b4c8a] text-center font-hud">
-                <span className="block text-4xl font-extrabold text-[#a8e27c] mb-1">{projectCount}</span>
-                <span className="text-sm text-[#f3f1e2] font-bold uppercase block mb-1">PUBLISHED MISSIONS</span>
-                <span className="text-xs text-[#a7b6d6]">Production-grade software systems and interactive applications</span>
-              </div>
-
-              <div className="bg-[#061431] p-5 border-2 border-[#2b4c8a] text-center font-hud">
-                <span className="block text-4xl font-extrabold text-[#6ad5e7] mb-1">{prCount}</span>
-                <span className="text-sm text-[#f3f1e2] font-bold uppercase block mb-1">OPEN SOURCE CONTRIBUTIONS</span>
-                <span className="text-xs text-[#a7b6d6]">Verified pull requests merged across global repositories</span>
-              </div>
-
-              <div className="bg-[#061431] p-5 border-2 border-[#2b4c8a] text-center font-hud">
-                <span className="block text-4xl font-extrabold text-[#f7facd] mb-1">7+</span>
-                <span className="text-sm text-[#f3f1e2] font-bold uppercase block mb-1">YEARS JOURNEY</span>
-                <span className="text-xs text-[#a7b6d6]">Continuously evolving full-stack engineering expertise</span>
-              </div>
-
-              <div className="bg-[#061431] p-5 border-2 border-[#2b4c8a] text-center font-hud">
-                <span className="block text-4xl font-extrabold text-[#a8e27c] mb-1">100%</span>
-                <span className="text-sm text-[#f3f1e2] font-bold uppercase block mb-1">SYSTEM PERSISTENCE</span>
-                <span className="text-xs text-[#a7b6d6]">Zero hardcoded data; backed by SQLite WAL engine</span>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Developer Lore / Philosophy */}
-          {activeTab === 'lore' && (
-            <div className="p-6 bg-[#061431] border-2 border-[#2b4c8a] space-y-4 font-sans text-sm sm:text-base leading-relaxed text-[#f3f1e2]/90">
-              <div className="flex items-center gap-2 font-hud text-xs text-[#a8e27c] uppercase">
-                <Compass size={14} />
-                <span>CODEBOOK CODEX // GUILD CREED</span>
-              </div>
-              <p>
-                In the digital universe, code is more than logic: it is world-building. Great software must not only operate with mathematical precision under heavy load, but it must also communicate elegance, clarity, and intentionality to the humans who interact with it.
+          {/* Right Column (7 Cols): Editorial Narrative, Technical Interests, Education, Goals */}
+          <div className="lg:col-span-7 space-y-8">
+            
+            {/* Story / Biography */}
+            <div className="paper-card p-6 sm:p-8">
+              <h3 className="font-hud text-xs text-[#8b3a2b] uppercase tracking-wider mb-2 flex items-center gap-2">
+                <PixelDiamond size={8} color="#8b3a2b" />
+                <span>ORIGIN NARRATIVE & CRAFT</span>
+              </h3>
+              <p className="text-base sm:text-lg text-[#0f2753] font-sans leading-relaxed mb-4">
+                {bio}
               </p>
-              <p>
-                From low-level memory layout and zero-allocation database engines to responsive 120 FPS creative visual surfaces, every layer should be crafted with mastery. No shortcuts, no fabricated credentials, and no compromise on user experience.
+              <p className="text-sm text-[#4a5d80] font-sans leading-relaxed">
+                Specialized in the convergence of high-throughput distributed backends and zero-compromise interactive visual rendering. Dedicated to writing clean, maintainable systems that scale seamlessly without operational friction.
               </p>
             </div>
-          )}
+
+            {/* Technical Interests & Current Goals Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              
+              {/* Technical Interests */}
+              <div className="paper-card p-5">
+                <div className="flex items-center gap-2 font-hud text-xs text-[#0f2753] font-bold uppercase mb-3">
+                  <Code2 size={16} className="text-[#8b3a2b]" />
+                  <span>TECHNICAL INTERESTS</span>
+                </div>
+                <ul className="space-y-1.5 text-xs text-[#4a5d80] font-sans">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Distributed Consensus & Memory-Mapped Storage</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>WebGPU Shaders & Procedural Geometry</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Autonomous Multi-Agent AI Frameworks</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Sub-Millisecond Query Optimization in Rust & Go</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Active Pursuits & Goals */}
+              <div className="paper-card p-5">
+                <div className="flex items-center gap-2 font-hud text-xs text-[#0f2753] font-bold uppercase mb-3">
+                  <Target size={16} className="text-[#8b3a2b]" />
+                  <span>CURRENT ENGINEERING PURSUITS</span>
+                </div>
+                <ul className="space-y-1.5 text-xs text-[#4a5d80] font-sans">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Contributing upstream to OpenTelemetry & Cloud Native standards</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Architecting production-ready AI decision engines</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Mentoring engineers on robust software patterns</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#8b3a2b] rotate-45"></span>
+                    <span>Available for strategic principal architect roles</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+
+            {/* Verified Education Chronicle (Dynamic from Backend) */}
+            {education.length > 0 && (
+              <div className="paper-card p-5">
+                <div className="flex items-center justify-between border-b border-[#cbbf9f] pb-2 mb-3">
+                  <span className="font-hud text-xs text-[#0f2753] font-bold uppercase flex items-center gap-2">
+                    <GraduationCap size={16} className="text-[#8b3a2b]" />
+                    <span>ACADEMIC FOUNDATION</span>
+                  </span>
+                  <span className="font-hud text-xs text-[#8b3a2b]">VERIFIED SCROLLS</span>
+                </div>
+                <div className="space-y-3">
+                  {education.map((edu, idx) => (
+                    <div key={edu.id || idx} className="flex flex-col sm:flex-row sm:items-center justify-between text-xs">
+                      <div>
+                        <span className="font-bold text-[#0f2753] block">{edu.degree}</span>
+                        <span className="text-[#4a5d80]">{edu.institution} {edu.field && `// ${edu.field}`}</span>
+                      </div>
+                      <span className="font-hud text-[#8b3a2b] text-[11px] whitespace-nowrap mt-1 sm:mt-0">
+                        CLASS OF {edu.year} {edu.grade && `[${edu.grade}]`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          </div>
 
         </div>
+
+      </div>
+
+      {/* Organic Bottom Terrain Transition into Mission Archive */}
+      <div className="absolute bottom-0 left-0 right-0 h-12 overflow-hidden pointer-events-none translate-y-[98%] z-20">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="w-full h-full fill-[#f4f0e1]">
+          <polygon points="0,0 280,45 680,15 1100,50 1440,25 1440,0 0,0" />
+        </svg>
       </div>
     </section>
   );

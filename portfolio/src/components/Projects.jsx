@@ -1,21 +1,31 @@
 import React, { useState } from 'react';
-import { ExternalLink, Sparkles, Star, GitFork, ArrowUpRight, Code, Eye, Compass } from 'lucide-react';
+import { ExternalLink, Sparkles, Star, GitFork, ArrowUpRight, Code, Eye, Compass, Layers } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { sound } from '../utils/audio';
-import { PixelDiamond, PixelButton, QuestBadge } from './game/PixelElements';
+import { PixelDiamond, PixelButton } from './game/PixelElements';
 
 export default function Projects({ projects, onSelectProject }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
 
-  // Extract unique categories from published projects
+  // Map category to our rendered isometric voxel artwork fallbacks
+  const getCategoryFallbackImage = (category = '') => {
+    const c = category.toLowerCase();
+    if (c.includes('ai') || c.includes('agent')) return '/assets/world/projects/project_ai_nexus.webp';
+    if (c.includes('creative') || c.includes('shader') || c.includes('gpu')) return '/assets/world/projects/project_creative_shaders.webp';
+    if (c.includes('fintech') || c.includes('settle')) return '/assets/world/projects/project_fintech_gateway.webp';
+    return '/assets/world/projects/project_timeseries_db.webp';
+  };
+
   const categories = ['ALL', ...new Set(projects.map(p => p.category).filter(Boolean))];
 
   const filteredProjects = selectedCategory === 'ALL'
     ? projects
     : projects.filter(p => p.category === selectedCategory);
 
+  const featuredProjects = projects.filter(p => p.featured);
+
   return (
-    <section id="projects" className="py-24 px-4 sm:px-8 relative bg-[#0b1f4b] border-t-2 border-[#2b4c8a]">
+    <section id="projects" className="py-28 px-4 sm:px-8 relative bg-[#091834] overflow-hidden">
       {/* Background Pixel Dither Texture */}
       <div className="absolute inset-0 pixel-dither opacity-20 pointer-events-none"></div>
 
@@ -29,10 +39,10 @@ export default function Projects({ projects, onSelectProject }) {
               <span>MISSION ARCHIVE // SECTOR 03</span>
               <PixelDiamond size={8} color="#a8e27c" />
             </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#f3f1e2] tracking-tight font-sans">
+            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display text-[#f3f1e2] tracking-tight">
               DEPLOYED MISSIONS
             </h2>
-            <p className="mt-2 text-sm sm:text-base font-sans text-[#a7b6d6]">
+            <p className="mt-2 text-sm sm:text-base font-sans text-[#a7b6d6] max-w-xl">
               Architectural artifacts, autonomous agents, embedded databases, and interactive graphics engines.
             </p>
           </div>
@@ -63,11 +73,101 @@ export default function Projects({ projects, onSelectProject }) {
           </div>
         </div>
 
+        {/* FEATURED MISSION SPOTLIGHT BANNER (If featured projects exist) */}
+        {featuredProjects.length > 0 && selectedCategory === 'ALL' && (
+          <div className="mb-14">
+            <div className="inline-flex items-center gap-2 font-hud text-xs text-[#f7facd] uppercase tracking-wider mb-4">
+              <Sparkles size={14} className="text-[#f7facd]" />
+              <span>PRIMARY MISSION SPOTLIGHT</span>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-12 game-card border-2 border-[#a8e27c] shadow-[0_0_0_2px_#061431,6px_6px_0_0_#061431] overflow-hidden">
+              {/* Left Column: Big Artwork Showcase */}
+              <div 
+                className="lg:col-span-7 relative h-72 sm:h-96 bg-[#061431] overflow-hidden cursor-pointer group"
+                onClick={() => onSelectProject(featuredProjects[0])}
+              >
+                <img 
+                  src={featuredProjects[0].cover_image || getCategoryFallbackImage(featuredProjects[0].category)}
+                  alt={featuredProjects[0].title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-95"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#091834] via-transparent to-transparent"></div>
+                <div className="absolute top-4 left-4 px-3 py-1 bg-[#a8e27c] text-[#061431] font-hud text-xs font-bold border border-[#061431] shadow-[2px_2px_0_0_#061431]">
+                  PRIMARY MISSION FOCUS
+                </div>
+              </div>
+
+              {/* Right Column: Mission Briefing */}
+              <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-[#0b1f4b]">
+                <div>
+                  <span className="font-hud text-xs text-[#6ad5e7] tracking-wider uppercase block mb-1">
+                    {featuredProjects[0].category}
+                  </span>
+                  <h3 
+                    onClick={() => onSelectProject(featuredProjects[0])}
+                    className="text-2xl sm:text-3xl font-display text-[#f3f1e2] hover:text-[#a8e27c] transition-colors cursor-pointer mb-3"
+                  >
+                    {featuredProjects[0].title}
+                  </h3>
+                  <p className="text-sm text-[#a7b6d6] font-sans leading-relaxed mb-6">
+                    {featuredProjects[0].description}
+                  </p>
+                  
+                  {/* Tech Stack Pills */}
+                  <div className="flex flex-wrap gap-1.5 mb-6">
+                    {(featuredProjects[0].tags || []).map((t, idx) => (
+                      <span key={idx} className="px-2.5 py-1 text-xs font-mono bg-[#061431] text-[#a8e27c] border border-[#2b4c8a]">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="pt-4 border-t border-[#2b4c8a] flex items-center justify-between">
+                  <div className="flex items-center gap-3 font-hud text-xs text-[#f7facd]">
+                    {featuredProjects[0].metrics?.stars !== undefined && (
+                      <span className="flex items-center gap-1">
+                        <Star size={13} className="text-[#f7facd]" />
+                        {featuredProjects[0].metrics.stars} STARS
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {featuredProjects[0].live_url && (
+                      <PixelButton
+                        variant="primary"
+                        size="sm"
+                        icon={ExternalLink}
+                        href={featuredProjects[0].live_url}
+                        target="_blank"
+                      >
+                        LIVE DEMO
+                      </PixelButton>
+                    )}
+                    <PixelButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onSelectProject(featuredProjects[0])}
+                    >
+                      SCHEMATICS
+                    </PixelButton>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Mission Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredProjects.map((project, idx) => {
             const metrics = project.metrics || {};
             const tags = Array.isArray(project.tags) ? project.tags : [];
+            const coverImg = project.cover_image || getCategoryFallbackImage(project.category);
 
             return (
               <div
@@ -84,7 +184,7 @@ export default function Projects({ projects, onSelectProject }) {
                   {project.featured ? (
                     <span className="text-[#f7facd] flex items-center gap-1">
                       <Sparkles size={11} className="text-[#f7facd]" />
-                      LEGENDARY QUEST
+                      FEATURED
                     </span>
                   ) : (
                     <span className="text-[#6ad5e7]">
@@ -93,7 +193,7 @@ export default function Projects({ projects, onSelectProject }) {
                   )}
                 </div>
 
-                {/* Project Cover Artwork with subtle retro scanline overlay */}
+                {/* Project Cover Artwork */}
                 <div 
                   className="relative h-48 sm:h-52 bg-[#061431] overflow-hidden cursor-pointer"
                   onClick={() => {
@@ -102,12 +202,11 @@ export default function Projects({ projects, onSelectProject }) {
                   }}
                 >
                   <img
-                    src={project.cover_image || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
+                    src={coverImg}
                     alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85 group-hover:opacity-100"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
                     loading="lazy"
                   />
-                  {/* Vignette Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#112a60] via-transparent to-transparent"></div>
                   
                   {/* Inspect Overlay Trigger */}
@@ -121,7 +220,6 @@ export default function Projects({ projects, onSelectProject }) {
                 {/* Content Body */}
                 <div className="p-5 flex-1 flex flex-col justify-between bg-[#112a60]">
                   <div>
-                    {/* Title */}
                     <h3 
                       onClick={() => onSelectProject(project)}
                       className="text-lg sm:text-xl font-bold font-sans text-[#f3f1e2] group-hover:text-[#a8e27c] transition-colors cursor-pointer mb-2 line-clamp-1"
@@ -129,7 +227,6 @@ export default function Projects({ projects, onSelectProject }) {
                       {project.title}
                     </h3>
 
-                    {/* Description */}
                     <p className="text-xs sm:text-sm text-[#a7b6d6] font-sans leading-relaxed mb-4 line-clamp-2">
                       {project.description}
                     </p>
@@ -155,7 +252,7 @@ export default function Projects({ projects, onSelectProject }) {
 
                     {/* Bottom Action Footer */}
                     <div className="pt-3 border-t border-[#2b4c8a] flex items-center justify-between">
-                      {/* GitHub Stats or Info */}
+                      {/* GitHub Stats */}
                       <div className="flex items-center gap-3 font-hud text-xs text-[#a7b6d6]">
                         {metrics.stars !== undefined && metrics.stars > 0 && (
                           <span className="flex items-center gap-1 hover:text-[#f7facd]">
@@ -225,15 +322,6 @@ export default function Projects({ projects, onSelectProject }) {
             );
           })}
         </div>
-
-        {/* Empty State */}
-        {filteredProjects.length === 0 && (
-          <div className="game-card p-12 text-center my-8">
-            <Compass size={36} className="text-[#a7b6d6] mx-auto mb-3" />
-            <h3 className="font-hud text-lg text-[#f3f1e2] uppercase">NO MISSIONS FOUND IN THIS SECTOR</h3>
-            <p className="text-xs font-sans text-[#a7b6d6] mt-1">Select another domain filter or check back as new systems deploy.</p>
-          </div>
-        )}
 
       </div>
     </section>

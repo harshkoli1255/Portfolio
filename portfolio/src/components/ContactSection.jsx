@@ -215,10 +215,12 @@ export default function ContactSection({ profile }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Operator Name */}
                   <div>
-                    <label className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
+                    <label htmlFor="sender-name" className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
                       OPERATOR / SENDER NAME *
                     </label>
                     <input
+                      id="sender-name"
+                      name="name"
                       type="text"
                       required
                       placeholder="e.g. Satoshi Nakamoto"
@@ -230,10 +232,12 @@ export default function ContactSection({ profile }) {
 
                   {/* Operator Email */}
                   <div>
-                    <label className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
+                    <label htmlFor="sender-email" className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
                       RETURN FREQUENCY (EMAIL) *
                     </label>
                     <input
+                      id="sender-email"
+                      name="email"
                       type="email"
                       required
                       placeholder="e.g. operator@guild.org"
@@ -246,10 +250,12 @@ export default function ContactSection({ profile }) {
 
                 {/* Mission Subject */}
                 <div>
-                  <label className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
+                  <label htmlFor="sender-subject" className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
                     TRANSMISSION TOPIC / SUBJECT *
                   </label>
                   <input
+                    id="sender-subject"
+                    name="subject"
                     type="text"
                     required
                     placeholder="e.g. Architecture Exploration // Role Opportunity"
@@ -261,10 +267,12 @@ export default function ContactSection({ profile }) {
 
                 {/* Packet Message */}
                 <div>
-                  <label className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
+                  <label htmlFor="sender-message" className="block font-hud text-xs text-[#a7b6d6] uppercase tracking-wider mb-1">
                     PACKET PAYLOAD / MESSAGE *
                   </label>
                   <textarea
+                    id="sender-message"
+                    name="message"
                     required
                     rows={5}
                     placeholder="Provide your mission briefing, architecture requirements, or project vision..."

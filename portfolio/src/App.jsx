@@ -13,6 +13,7 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import { getPublishedProjects, getProfileData, getOpenSourceData, getPublicContent } from './services/api';
 import { Loader2, AlertTriangle, RefreshCw, Compass } from 'lucide-react';
+import Lenis from 'lenis';
 
 export default function App() {
   const [projects, setProjects] = useState([]);
@@ -47,6 +48,29 @@ export default function App() {
 
   useEffect(() => {
     loadData();
+
+    // Initialize Lenis smooth scroll
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      smoothWheel: true,
+    });
+
+    let rafId;
+    function raf(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
   }, []);
 
   if (loading) {

@@ -49,9 +49,13 @@
 }
 
 :root {
-  --bg-sky-top: #123b7c;
-  --bg-sky-mid: #1f6ca7;
-  --bg-sky-horizon: #6aa9c2;
+  /* Lenis Smooth Scroll settings */
+  --dur-fast: 0.18s;
+  
+  /* Twilight Sky Realm */
+  --bg-sky-top: #0b1f4b;
+  --bg-sky-mid: #163a75;
+  --bg-sky-horizon: #4a8cae;
   --bg-deep: #061431;
   --bg-card: #112a60;
   --line: #2b4c8a;
@@ -61,12 +65,39 @@
   --accent-cyan: #6ad5e7;
   --accent-gold: #f7facd;
   
-  /* Paper / Scroll Theme */
+  /* Japanese / Adventurer Parchment Paper Realm */
   --paper-bg: #f4f0e1;
   --paper-card: #ebe5d0;
   --paper-border: #cbbf9f;
   --paper-text: #0f2753;
   --paper-muted: #4a5d80;
+  --paper-accent: #8b3a2b;
+
+  /* Fluid Responsive Typography Scale */
+  --text-display: clamp(2.5rem, 6vw + 0.5rem, 5.5rem);
+  --text-title: clamp(1.8rem, 3.5vw + 0.5rem, 3.6rem);
+  --text-lead: clamp(1rem, 1.1vw + 0.4rem, 1.35rem);
+}
+
+/* Lenis Recommended CSS */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
 }
 
 @layer base {
@@ -75,24 +106,27 @@
     color: #f3f1e2;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    line-height: 1.6;
   }
   
-  /* Pixel and HUD Typography */
+  /* Typography Hierarchy */
   .font-hud {
     font-family: 'Jersey 10', 'JetBrains Mono', monospace;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
   
-  .font-arcade {
-    font-family: 'Press Start 2P', monospace;
+  .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.025em;
   }
-  
+
   .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
 }
 
-/* Pixel Game Bevels and Borders */
+/* Pixel Game Bevels & Tactile Frames */
 .pixel-bevel {
   box-shadow: 0 0 0 2px var(--line), 4px 4px 0 0 var(--bg-deep);
 }
@@ -105,12 +139,8 @@
   box-shadow: 0 0 0 2px #a8e27c, 4px 4px 0 0 #061431;
 }
 
-.pixel-bevel-cyan {
-  box-shadow: 0 0 0 2px #6ad5e7, 4px 4px 0 0 #061431;
-}
-
 .pixel-bevel-paper {
-  box-shadow: 0 0 0 2px #cbbf9f, 4px 4px 0 0 #2a2216;
+  box-shadow: 0 0 0 2px #cbbf9f, 4px 4px 0 0 #3a3224;
 }
 
 .pixel-lift {
@@ -125,7 +155,7 @@
   transform: translateY(1px);
 }
 
-/* Game Card & Paper Card Classes */
+/* World Containers */
 .game-card {
   background-color: #112a60;
   border: 2px solid #2b4c8a;
@@ -143,20 +173,29 @@
   transform: translateY(-3px);
 }
 
-.paper-card {
+/* Yugaantar-inspired Parchment Paper Theme */
+.paper-theme {
   background-color: #f4f0e1;
+  color: #0f2753;
+}
+
+.paper-card {
+  background-color: #ebe5d0;
   border: 2px solid #cbbf9f;
   color: #0f2753;
-  box-shadow: 0 0 0 2px #ebe5d0, 4px 4px 0 0 #2c2518;
+  box-shadow: 0 0 0 2px #dfd6be, 4px 4px 0 0 #2a2216;
 }
 
-/* Scanline and Pixel Dither */
-.pixel-dither {
-  background-image: radial-gradient(rgba(247, 250, 205, 0.12) 1px, transparent 1px);
-  background-size: 16px 16px;
+/* Organic Terrain Transition Masks */
+.terrain-slope-top {
+  clip-path: polygon(0 0, 100% 4vw, 100% 100%, 0 100%);
 }
 
-/* Sparkle twinkle animation */
+.terrain-slope-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 4vw));
+}
+
+/* Sparkle & Environmental Animations */
 @keyframes sparkleTwinkle {
   0%, 100% { opacity: 0.3; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.15); }
@@ -166,27 +205,16 @@
   animation: sparkleTwinkle 3s ease-in-out infinite;
 }
 
-/* Drifting clouds animation */
-@keyframes cloudDriftSlow {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-cloud-drift {
-  animation: cloudDriftSlow 90s linear infinite;
-}
-
-/* Gentle water bobbing */
-@keyframes waterBob {
+@keyframes floatGentle {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-8px); }
 }
 
-.animate-bob {
-  animation: waterBob 4s ease-in-out infinite;
+.animate-float {
+  animation: floatGentle 5s ease-in-out infinite;
 }
 
-/* Custom scrollbar matching retro game aesthetic */
+/* Retro Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
