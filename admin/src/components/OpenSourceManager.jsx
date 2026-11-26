@@ -9,7 +9,7 @@ import {
   reorderOpenSource, deleteOpenSourceContribution 
 } from '../services/api';
 
-export default function OpenSourceManager({ contributions = [], onRefresh, defaultUsername = 'saadeghi' }) {
+export default function OpenSourceManager({ contributions = [], onRefresh, defaultUsername = 'harshkoli1255' }) {
   const [activeSubTab, setActiveSubTab] = useState('inventory'); // 'inventory' | 'import'
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');

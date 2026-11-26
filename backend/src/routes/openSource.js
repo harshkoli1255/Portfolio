@@ -65,29 +65,39 @@ router.get('/github-prs/:username', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'GitHub username is required' });
     }
 
-    // GitHub Search Issues API allows querying all PRs created by this user across all orgs!
-    const query = `author:${encodeURIComponent(username)}+type:pr`;
-    const response = await fetch(`https://api.github.com/search/issues?q=${query}&sort=created&order=desc&per_page=40`, {
-      headers: {
-        'User-Agent': 'Mirai-Portfolio-Admin',
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      return res.status(response.status).json({
-        error: `GitHub API error: ${response.statusText}`,
-        details: errText
-      });
-    }
-
-    const data = await response.json();
+    const usernames = username.split(',').map(u => u.trim()).filter(Boolean);
     const existingPrIds = new Set(
       db.prepare('SELECT github_pr_id FROM open_source_contributions WHERE github_pr_id IS NOT NULL').all().map(r => r.github_pr_id)
     );
 
-    const formattedPrs = (data.items || []).map(item => {
+    const allItems = [];
+    const seenIds = new Set();
+
+    for (const user of usernames) {
+      try {
+        const query = `author:${encodeURIComponent(user)}+type:pr`;
+        const response = await fetch(`https://api.github.com/search/issues?q=${query}&sort=created&order=desc&per_page=40`, {
+          headers: {
+            'User-Agent': 'Mirai-Portfolio-Admin',
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          for (const item of (data.items || [])) {
+            if (!seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              allItems.push(item);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn(`Failed searching PRs for ${user}:`, e.message);
+      }
+    }
+
+    const formattedPrs = allItems.map(item => {
       // Extract owner and repo from html_url e.g. https://github.com/facebook/react/pull/1234
       const parts = item.html_url.split('/');
       const org = parts[3] || 'organization';

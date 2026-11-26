@@ -79,6 +79,74 @@ router.get('/repos/:username', requireAuth, async (req, res) => {
   }
 });
 
+// GET /api/github/multi-repos - ADMIN PROTECTED: Fetch repositories from multiple accounts (e.g. harshkoli1255 & harshkolicool)
+router.get('/multi-repos', requireAuth, async (req, res) => {
+  try {
+    const rawUsernames = req.query.usernames || 'harshkoli1255,harshkolicool';
+    const usernames = rawUsernames.split(',').map(u => u.trim()).filter(Boolean);
+
+    if (usernames.length === 0) {
+      return res.status(400).json({ error: 'At least one username is required' });
+    }
+
+    const existingGithubIds = new Set(
+      db.prepare('SELECT github_id FROM projects WHERE github_id IS NOT NULL').all().map(r => r.github_id)
+    );
+
+    const allRepos = [];
+    const seenRepoIds = new Set();
+
+    for (const username of usernames) {
+      try {
+        const apiUrl = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`;
+        const response = await fetch(apiUrl, {
+          headers: {
+            'User-Agent': 'Mirai-Portfolio-Admin',
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (response.ok) {
+          const repos = await response.json();
+          for (const repo of repos) {
+            if (!seenRepoIds.has(repo.id)) {
+              seenRepoIds.add(repo.id);
+              allRepos.push({
+                github_id: repo.id,
+                account_owner: username,
+                name: repo.name,
+                full_name: repo.full_name,
+                title: repo.name.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                description: repo.description || 'Open-source software project engineered with clean architecture.',
+                html_url: repo.html_url,
+                homepage: repo.homepage || '',
+                stars: repo.stargazers_count,
+                forks: repo.forks_count,
+                language: repo.language || 'TypeScript',
+                topics: repo.topics || (repo.language ? [repo.language] : []),
+                updated_at: repo.updated_at,
+                is_fork: repo.fork,
+                is_archived: repo.archived,
+                already_imported: existingGithubIds.has(repo.id)
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.warn(`Failed to fetch repos for ${username}:`, err.message);
+      }
+    }
+
+    // Sort by updated_at desc
+    allRepos.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+
+    res.json(allRepos);
+  } catch (err) {
+    console.error('Error fetching multi GitHub repos:', err);
+    res.status(500).json({ error: err.message || 'Failed to fetch repositories from GitHub' });
+  }
+});
+
 // POST /api/github/import - ADMIN PROTECTED: Batch import selected GitHub repos into projects database
 router.post('/import', requireAuth, (req, res) => {
   try {

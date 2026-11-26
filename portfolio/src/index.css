@@ -3,95 +3,83 @@
   themes: false;
 }
 
-/* Custom Minimal Dark Theme (Vercel / Linear inspired) */
+/* Custom Colorful Pastel Theme (Inspired by Visual Reference Screenshot) */
 @plugin "daisyui/theme" {
-  name: "portfolio-dark";
+  name: "portfolio-pastel";
   default: true;
-  prefersdark: true;
-  color-scheme: dark;
-
-  --color-base-100: #09090b;       /* Dark Background */
-  --color-base-200: #111113;       /* Secondary Background */
-  --color-base-300: #18181b;       /* Surface / Cards */
-  --color-base-content: #fafafa;   /* Primary Text */
-
-  --color-primary: #8b5cf6;        /* Accent Violet */
-  --color-primary-content: #ffffff;
-
-  --color-secondary: #a1a1aa;      /* Secondary Text */
-  --color-secondary-content: #09090b;
-
-  --color-accent: #8b5cf6;
-  --color-accent-content: #ffffff;
-
-  --color-neutral: #18181b;
-  --color-neutral-content: #a1a1aa;
-
-  --color-info: #38bdf8;
-  --color-info-content: #0c4a6e;
-
-  --color-success: #10b981;
-  --color-success-content: #064e3b;
-
-  --color-warning: #f59e0b;
-  --color-warning-content: #78350f;
-
-  --color-error: #ef4444;
-  --color-error-content: #7f1d1d;
-
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --border: 1px;
-}
-
-/* Custom Minimal Light Theme */
-@plugin "daisyui/theme" {
-  name: "portfolio-light";
   prefersdark: false;
   color-scheme: light;
 
-  --color-base-100: #fafafa;       /* Light Background */
-  --color-base-200: #f4f4f5;       /* Secondary Background */
-  --color-base-300: #ffffff;       /* Surface / Cards */
-  --color-base-content: #18181b;   /* Primary Text */
+  --color-base-100: #E4B2AD;       /* Dusty Pink Hero Foundation */
+  --color-base-200: #F3C9C5;       /* Lighter Dusty Pink */
+  --color-base-300: #FFFFFF;       /* Clean Card Surface */
+  --color-base-content: #0F172A;   /* Crisp Dark Slate Content */
 
-  --color-primary: #7c3aed;        /* Accent Violet */
-  --color-primary-content: #ffffff;
+  --color-primary: #4930CE;        /* Electric Purple Accent */
+  --color-primary-content: #FFFFFF;
 
-  --color-secondary: #71717a;      /* Secondary Text */
-  --color-secondary-content: #ffffff;
+  --color-secondary: #475569;      /* Slate Secondary Text */
+  --color-secondary-content: #FFFFFF;
 
-  --color-accent: #7c3aed;
-  --color-accent-content: #ffffff;
+  --color-accent: #EE4B61;         /* Coral Red Accent */
+  --color-accent-content: #FFFFFF;
 
-  --color-neutral: #f4f4f5;
-  --color-neutral-content: #71717a;
+  --color-neutral: #1E1B4B;
+  --color-neutral-content: #F8FAFC;
 
-  --color-info: #0284c7;
-  --color-info-content: #ffffff;
+  --color-info: #0284C7;
+  --color-info-content: #FFFFFF;
 
-  --color-success: #059669;
-  --color-success-content: #ffffff;
+  --color-success: #10B981;
+  --color-success-content: #FFFFFF;
 
-  --color-warning: #d97706;
-  --color-warning-content: #ffffff;
+  --color-warning: #F59E0B;
+  --color-warning-content: #FFFFFF;
 
-  --color-error: #dc2626;
-  --color-error-content: #ffffff;
+  --color-error: #EF4444;
+  --color-error-content: #FFFFFF;
 
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --border: 1px;
+}
+
+/* Custom Minimal Dark Theme Alternative */
+@plugin "daisyui/theme" {
+  name: "portfolio-dark";
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #0B0F19;       /* Deep Space Navy */
+  --color-base-200: #111827;       /* Secondary Surface */
+  --color-base-300: #1F2937;       /* Card Surface */
+  --color-base-content: #F8FAFC;   /* Crisp Light Text */
+
+  --color-primary: #818CF8;        /* Soft Indigo */
+  --color-primary-content: #0F172A;
+
+  --color-secondary: #94A3B8;      /* Light Slate */
+  --color-secondary-content: #0F172A;
+
+  --color-accent: #F43F5E;         /* Rose Coral */
+  --color-accent-content: #FFFFFF;
+
+  --color-neutral: #1E293B;
+  --color-neutral-content: #F8FAFC;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --border: 1px;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme="portfolio-light"] {
-  color-scheme: light;
+[data-theme="portfolio-dark"] {
+  color-scheme: dark;
 }
 
 /* Lenis Smooth Scroll Recommended CSS */
@@ -111,15 +99,11 @@ html.lenis, html.lenis body {
   overflow: hidden;
 }
 
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.6;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.015em;
   }
 
   code, pre, .font-mono {
@@ -128,60 +112,63 @@ html.lenis, html.lenis body {
   }
 
   h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
     letter-spacing: -0.03em;
   }
 }
 
-/* Custom Minimal Component Utilities */
+/* Tactile Glass & Editorial Card Classes */
 .surface-card {
-  background-color: var(--color-base-300);
-  border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
-  border-radius: 0.75rem;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  border-radius: 1.25rem;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 
 .surface-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  transform: translateY(-3px);
+  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+  border-color: rgba(73, 48, 206, 0.25);
 }
 
+[data-theme="portfolio-dark"] .surface-card {
+  background-color: rgba(30, 41, 59, 0.75);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="portfolio-dark"] .surface-card:hover {
+  border-color: rgba(129, 140, 248, 0.4);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* Colorful Playful Badges */
 .badge-tag {
   display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
   font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 500;
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.375rem;
-  background-color: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-  color: var(--color-secondary);
-  border: 1px solid color-mix(in srgb, var(--color-base-content) 8%, transparent);
-  transition: all 0.15s ease;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  color: #1E1B4B;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
 }
 
 .badge-tag:hover {
-  color: var(--color-base-content);
-  background-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  transform: scale(1.04);
 }
 
-/* Subtle link underline animation */
-.hover-underline-animation {
-  position: relative;
-}
-
-.hover-underline-animation::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  transform: scaleX(0);
-  height: 1.5px;
-  bottom: -2px;
-  left: 0;
-  background-color: var(--color-primary);
-  transform-origin: bottom right;
-  transition: transform 0.25s ease-out;
-}
-
-.hover-underline-animation:hover::after {
-  transform: scaleX(1);
-  transform-origin: bottom left;
+[data-theme="portfolio-dark"] .badge-tag {
+  background-color: rgba(15, 23, 42, 0.8);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.12);
 }

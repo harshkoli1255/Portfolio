@@ -113,6 +113,10 @@ export async function fetchGitHubRepos(username, page = 1) {
   return fetchWithAuth(`${API_BASE}/github/repos/${encodeURIComponent(username)}?page=${page}&per_page=50`);
 }
 
+export async function fetchMultiGitHubRepos(usernames = 'harshkoli1255,harshkolicool') {
+  return fetchWithAuth(`${API_BASE}/github/multi-repos?usernames=${encodeURIComponent(usernames)}`);
+}
+
 export async function importGitHubRepos(repos, publishImmediately = false) {
   return fetchWithAuth(`${API_BASE}/github/import`, {
     method: 'POST',

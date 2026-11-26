@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { 
   DownloadCloud, Star, GitFork, ExternalLink, CheckSquare, Square, 
-  FileJson, Sparkles, AlertCircle, CheckCircle2, Search, Filter, Layers, GitBranch 
+  FileJson, Sparkles, AlertCircle, CheckCircle2, Search, Filter, Layers, GitBranch, User 
 } from 'lucide-react';
 import { GithubIcon } from './Icons';
-import { fetchGitHubRepos, importGitHubRepos, importManualProjects } from '../services/api';
+import { fetchGitHubRepos, fetchMultiGitHubRepos, importGitHubRepos, importManualProjects } from '../services/api';
 
-export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saadeghi' }) {
+export default function GitHubImporter({ onImportSuccess, defaultUsername = 'harshkoli1255' }) {
   const [activeTab, setActiveTab] = useState('github');
+  const [accountMode, setAccountMode] = useState('BOTH'); // BOTH, harshkoli1255, harshkolicool, CUSTOM
   const [username, setUsername] = useState(defaultUsername);
   const [loading, setLoading] = useState(false);
   const [repos, setRepos] = useState([]);
@@ -20,6 +21,7 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saa
   const [repoSearch, setRepoSearch] = useState('');
   const [languageFilter, setLanguageFilter] = useState('ALL');
   const [forkFilter, setForkFilter] = useState('ALL'); // ALL, SOURCES_ONLY, FORKS_ONLY
+  const [accountFilter, setAccountFilter] = useState('ALL'); // ALL, harshkoli1255, harshkolicool
 
   // Manual JSON state
   const [jsonText, setJsonText] = useState(`[
@@ -36,20 +38,35 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saa
 ]`);
 
   const handleFetchRepos = async (e) => {
-    e.preventDefault();
-    if (!username.trim()) return;
+    if (e && e.preventDefault) e.preventDefault();
 
     setLoading(true);
     setStatus(null);
     try {
-      const data = await fetchGitHubRepos(username.trim());
+      let data = [];
+      let accountLabel = '';
+      if (accountMode === 'BOTH') {
+        data = await fetchMultiGitHubRepos('harshkoli1255,harshkolicool');
+        accountLabel = '@harshkoli1255 & @harshkolicool';
+      } else if (accountMode === 'harshkoli1255') {
+        data = await fetchGitHubRepos('harshkoli1255');
+        accountLabel = '@harshkoli1255';
+      } else if (accountMode === 'harshkolicool') {
+        data = await fetchGitHubRepos('harshkolicool');
+        accountLabel = '@harshkolicool';
+      } else {
+        if (!username.trim()) return;
+        data = await fetchGitHubRepos(username.trim());
+        accountLabel = `@${username}`;
+      }
+
       setRepos(data);
       // Preselect unimported repositories
       const unimported = data.filter(r => !r.already_imported);
       setSelectedIds(new Set(unimported.slice(0, 3).map(r => r.github_id)));
       setStatus({ 
         success: true, 
-        msg: `Retrieved ${data.length} repositories from GitHub @${username}. Ready for inspection & import.` 
+        msg: `Retrieved ${data.length} repositories from GitHub ${accountLabel}. Ready for inspection & import.` 
       });
     } catch (err) {
       setStatus({ success: false, msg: err.message || 'Failed to fetch repositories' });
@@ -68,8 +85,9 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saa
 
   // Extract distinct languages from repos
   const languages = ['ALL', ...new Set(repos.map(r => r.language).filter(Boolean))];
+  const accounts = ['ALL', ...new Set(repos.map(r => r.account_owner || r.full_name?.split('/')[0]).filter(Boolean))];
 
-  // Filtered repositories based on search, language, and forks
+  // Filtered repositories based on search, language, forks, and account
   const filteredRepos = repos.filter(repo => {
     const matchesSearch = 
       repo.name.toLowerCase().includes(repoSearch.toLowerCase()) ||
@@ -83,7 +101,11 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saa
       (forkFilter === 'SOURCES_ONLY' && !repo.is_fork) ||
       (forkFilter === 'FORKS_ONLY' && repo.is_fork);
 
-    return matchesSearch && matchesLang && matchesFork;
+    const repoOwner = repo.account_owner || repo.full_name?.split('/')[0];
+    const matchesAccount = 
+      accountFilter === 'ALL' || repoOwner === accountFilter;
+
+    return matchesSearch && matchesLang && matchesFork && matchesAccount;
   });
 
   const toggleSelectAll = () => {
@@ -174,39 +196,87 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'saa
 
       {activeTab === 'github' && (
         <div className="space-y-6">
-          {/* Username Fetch Form */}
-          <form onSubmit={handleFetchRepos} className="admin-card p-6 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
-            <div className="flex-1">
+          {/* Username Fetch Form with Account Mode Selector */}
+          <form onSubmit={handleFetchRepos} className="admin-card p-6 space-y-4">
+            <div>
               <label className="label text-xs font-mono text-base-content/70 pb-1">
-                GITHUB USERNAME / REPOSITORY OWNER
+                SELECT GITHUB ACCOUNT SOURCE
               </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-base-content/40">@</span>
-                <input
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="saadeghi"
-                  className="input input-bordered w-full pl-8 text-sm font-mono bg-base-100"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAccountMode('BOTH')}
+                  className={`btn btn-sm text-xs font-mono justify-start ${
+                    accountMode === 'BOTH' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
+                  }`}
+                >
+                  <span>✨ Both Accounts</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountMode('harshkoli1255')}
+                  className={`btn btn-sm text-xs font-mono justify-start ${
+                    accountMode === 'harshkoli1255' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
+                  }`}
+                >
+                  <span>@harshkoli1255 (Primary)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountMode('harshkolicool')}
+                  className={`btn btn-sm text-xs font-mono justify-start ${
+                    accountMode === 'harshkolicool' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
+                  }`}
+                >
+                  <span>@harshkolicool</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountMode('CUSTOM')}
+                  className={`btn btn-sm text-xs font-mono justify-start ${
+                    accountMode === 'CUSTOM' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
+                  }`}
+                >
+                  <span>Custom Username...</span>
+                </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary text-black font-semibold text-xs gap-2 font-mono"
-            >
-              {loading ? (
-                <span className="loading loading-spinner loading-xs"></span>
-              ) : (
-                <>
-                  <Search size={14} />
-                  <span>Fetch Repositories</span>
-                </>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-4 pt-1">
+              {accountMode === 'CUSTOM' && (
+                <div className="flex-1">
+                  <label className="label text-xs font-mono text-base-content/70 pb-1">
+                    CUSTOM GITHUB USERNAME
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-base-content/40">@</span>
+                    <input
+                      type="text"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="e.g. octocat"
+                      className="input input-bordered w-full pl-8 text-sm font-mono bg-base-100"
+                    />
+                  </div>
+                </div>
               )}
-            </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn btn-primary text-black font-semibold text-xs gap-2 font-mono w-full sm:w-auto"
+              >
+                {loading ? (
+                  <span className="loading loading-spinner loading-xs"></span>
+                ) : (
+                  <>
+                    <Search size={14} />
+                    <span>Fetch Repositories</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
 
           {/* Filtering & Action Bar for Fetched Repositories */}

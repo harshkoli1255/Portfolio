@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUp, Mail, Heart } from 'lucide-react';
-import { GithubIcon, LinkedinIcon, TwitterIcon } from './Icons';
+import { GithubIcon, LinkedinIcon } from './Icons';
 
 export default function Footer({ profile }) {
   const name = profile?.name || 'Harsh Koli';
@@ -15,16 +15,16 @@ export default function Footer({ profile }) {
   };
 
   return (
-    <footer className="border-t border-base-content/10 bg-base-200/50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+    <footer className="border-t border-slate-300/40 bg-white/40 backdrop-blur-md py-12 px-4 sm:px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         
         {/* Left: Name and Copyright */}
-        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-xs text-secondary">
-          <span className="font-semibold text-sm text-base-content tracking-tight">
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-xs text-slate-600">
+          <span className="font-bold text-sm text-slate-900 tracking-tight">
             {name}
           </span>
-          <span className="hidden sm:inline text-base-content/20">•</span>
-          <span>© {year} All rights reserved. Handcrafted with React & Tailwind CSS.</span>
+          <span className="hidden sm:inline text-slate-300">•</span>
+          <span>© {year} All rights reserved. Handcrafted 3D Creative Portfolio.</span>
         </div>
 
         {/* Right: Social Links & Back to Top */}
@@ -34,7 +34,7 @@ export default function Footer({ profile }) {
               href={profile.github}
               target="_blank"
               rel="noreferrer"
-              className="text-secondary hover:text-base-content transition-colors p-1"
+              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
               title="GitHub"
             >
               <GithubIcon size={17} />
@@ -45,7 +45,7 @@ export default function Footer({ profile }) {
               href={profile.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="text-secondary hover:text-base-content transition-colors p-1"
+              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
               title="LinkedIn"
             >
               <LinkedinIcon size={17} />
@@ -54,23 +54,21 @@ export default function Footer({ profile }) {
           {profile?.email && (
             <a
               href={`mailto:${profile.email}`}
-              className="text-secondary hover:text-base-content transition-colors p-1"
+              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
               title="Email"
             >
               <Mail size={17} />
             </a>
           )}
 
-          <div className="h-4 w-px bg-base-content/10 mx-1"></div>
-
-          {/* Back to Top */}
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-base-content transition-colors focus:outline-none cursor-pointer"
+            className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center hover:bg-slate-800 transition-colors shadow-sm cursor-pointer ml-2"
+            title="Back to Top"
+            aria-label="Back to top"
           >
-            <span>Back to top</span>
-            <ArrowUp size={14} />
+            <ArrowUp size={16} />
           </button>
         </div>
 
