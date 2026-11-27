@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Heart, Compass, Shield, Terminal, Volume2, VolumeX, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
+import { sound } from '../utils/audio';
 
 export default function MinecraftHUD({ profile, currentChapter = 0, prCount = 3, projectCount = 6 }) {
   const name = profile?.name || 'Harsh Koli';
   const repoCount = 35; // Harsh Koli's genuine GitHub repository count
+  const [soundEnabled, setSoundEnabled] = useState(sound.isEnabled());
+
+  const handleToggleSound = () => {
+    const nextState = sound.toggle();
+    setSoundEnabled(nextState);
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-2 sm:px-6 pt-2 sm:pt-3 pointer-events-none">
@@ -105,6 +112,21 @@ export default function MinecraftHUD({ profile, currentChapter = 0, prCount = 3,
               <span className="font-pixel">CV.pdf</span>
             </a>
           )}
+
+          {/* Minecraft SFX Toggle Button */}
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className="mc-button py-2 px-2 text-xs"
+            title={soundEnabled ? 'Mute Minecraft SFX' : 'Enable Minecraft SFX'}
+            aria-label="Toggle Sound Effects"
+          >
+            {soundEnabled ? (
+              <Volume2 size={14} className="text-[#84CC16]" />
+            ) : (
+              <VolumeX size={14} className="text-zinc-500" />
+            )}
+          </button>
         </div>
 
       </div>

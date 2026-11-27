@@ -124,7 +124,8 @@ export default function App() {
       { id: 'opensource', index: 3, color: BIOME_COLORS.opensource },
       { id: 'skills', index: 4, color: BIOME_COLORS.skills },
       { id: 'experience', index: 5, color: BIOME_COLORS.experience },
-      { id: 'contact', index: 6, color: BIOME_COLORS.contact },
+      { id: 'achievements', index: 6, color: '#161426' },
+      { id: 'contact', index: 7, color: BIOME_COLORS.contact },
     ];
 
     const triggers = chapters.map((ch) => {
@@ -227,7 +228,7 @@ export default function App() {
       />
 
       {/* ================= EDITORIAL SECTIONS (DOM OVERLAY) ================= */}
-      <main className="relative z-10 pb-28">
+      <main className="relative z-10 pb-36 sm:pb-44">
         
         {/* Chapter 0: Hero Section (Overworld Voxel Showcase) */}
         <Hero 
@@ -275,6 +276,7 @@ export default function App() {
       <MinecraftHotbar 
         activeChapter={activeChapter}
         onSelectChapter={(idx) => setActiveChapter(idx)}
+        resumeUrl={profileData?.profile?.resume_url}
       />
 
       {/* Bedrock Layer Footer */}

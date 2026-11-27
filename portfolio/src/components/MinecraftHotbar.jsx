@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { sound } from '../utils/audio';
 
 const HOTBAR_ITEMS = [
   { id: 'hero', key: '1', name: 'Overworld (Home)', icon: '🌲', target: '#hero' },
@@ -12,7 +13,7 @@ const HOTBAR_ITEMS = [
   { id: 'resume', key: '9', name: 'Enchanted Book (Resume)', icon: '📖', target: '#contact' },
 ];
 
-export default function MinecraftHotbar({ activeChapter = 0, onSelectChapter }) {
+export default function MinecraftHotbar({ activeChapter = 0, onSelectChapter, resumeUrl }) {
   const [selectedSlot, setSelectedSlot] = useState(activeChapter);
   const [hoveredItem, setHoveredItem] = useState(null);
 
@@ -30,8 +31,15 @@ export default function MinecraftHotbar({ activeChapter = 0, onSelectChapter }) 
       if (num >= 1 && num <= 9) {
         const item = HOTBAR_ITEMS[num - 1];
         if (item) {
+          sound.playClick();
           setSelectedSlot(num - 1);
           if (onSelectChapter) onSelectChapter(num - 1);
+
+          if (item.id === 'resume' && resumeUrl) {
+            window.open(resumeUrl, '_blank');
+            return;
+          }
+
           const el = document.querySelector(item.target);
           if (el) {
             el.scrollIntoView({ behavior: 'smooth' });
@@ -42,40 +50,47 @@ export default function MinecraftHotbar({ activeChapter = 0, onSelectChapter }) 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onSelectChapter]);
+  }, [onSelectChapter, resumeUrl]);
 
   const handleSlotClick = (index, item) => {
+    sound.playClick();
     setSelectedSlot(index);
     if (onSelectChapter) onSelectChapter(index);
+
+    if (item.id === 'resume' && resumeUrl) {
+      window.open(resumeUrl, '_blank');
+      return;
+    }
+
     const el = document.querySelector(item.target);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const activeItem = hoveredItem || HOTBAR_ITEMS[selectedSlot] || HOTBAR_ITEMS[0];
-
   return (
     <nav 
       aria-label="Minecraft Hotbar"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-auto select-none"
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-auto select-none"
     >
       
-      {/* Tooltip hovering above the hotbar showing current selected item */}
-      <div className="mb-2 transition-all duration-150">
-        <div className="mc-tooltip flex items-center gap-2">
-          <span className="text-base">{activeItem.icon}</span>
-          <span className="text-xs font-bold font-pixel tracking-wider text-white">
-            {activeItem.name}
-          </span>
-          <span className="text-[10px] font-mono text-[#FBBF24] bg-[#291F05] px-1 border border-[#FBBF24]/30">
-            [{activeItem.key}]
-          </span>
+      {/* Tooltip hovering above the hotbar ONLY when hovering an item */}
+      {hoveredItem && (
+        <div className="mb-2 transition-all duration-150 animate-in fade-in zoom-in-95">
+          <div className="mc-tooltip flex items-center gap-2">
+            <span className="text-base">{hoveredItem.icon}</span>
+            <span className="text-xs font-bold font-pixel tracking-wider text-white">
+              {hoveredItem.name}
+            </span>
+            <span className="text-[10px] font-mono text-[#FBBF24] bg-[#291F05] px-1 border border-[#FBBF24]/30">
+              [{hoveredItem.key}]
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 9-Slot Hotbar Container */}
-      <div className="bg-[#1C1E2A]/90 backdrop-blur-md p-1.5 border-2 border-black shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center gap-1 sm:gap-1.5">
+      <div className="bg-[#1C1E2A]/90 backdrop-blur-md p-1 sm:p-1.5 border-2 border-black shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center gap-1 sm:gap-1.5">
         {HOTBAR_ITEMS.map((item, idx) => {
           const isSelected = selectedSlot === idx;
 

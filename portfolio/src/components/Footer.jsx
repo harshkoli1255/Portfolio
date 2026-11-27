@@ -15,7 +15,7 @@ export default function Footer({ profile }) {
   };
 
   return (
-    <footer className="border-t-2 border-black bg-[#0E0F16] py-12 px-4 sm:px-6 lg:px-12 relative z-20">
+    <footer className="border-t-2 border-black bg-[#0E0F16] pt-12 pb-28 sm:pb-32 px-4 sm:px-6 lg:px-12 relative z-20">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         
         {/* Left: Name and Minecraft World Coordinates */}

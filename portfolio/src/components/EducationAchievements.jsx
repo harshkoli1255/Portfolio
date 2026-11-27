@@ -16,7 +16,7 @@ export default function EducationAchievements({ achievements = [], hackathons = 
       {/* Section Header */}
       <div className="max-w-2xl mb-14">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#261E08] border border-[#F59E0B]/40 text-xs font-pixel text-[#F59E0B]">
-          <span>🏆 Advancements & Credentials</span>
+          <span>🏆 Chapter 06 // Advancements & Credentials</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
           Recognitions, hackathons & credentials

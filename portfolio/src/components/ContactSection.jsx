@@ -42,7 +42,7 @@ export default function ContactSection({ profile }) {
         <div className="lg:col-span-5 space-y-6">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-pixel text-[#EF4444]">
-              <span>✉️ Chapter 06 // Redstone Signal Transmission</span>
+              <span>✉️ Chapter 07 // Redstone Signal Transmission</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
               Let's craft something remarkable.
