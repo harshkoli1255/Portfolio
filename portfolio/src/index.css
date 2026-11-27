@@ -99,7 +99,12 @@ html.lenis, html.lenis body {
   }
 }
 
-/* ================= MINECRAFT TYPOGRAPHY UTILITIES ================= */
+/* ================= TYPOGRAPHY UTILITIES ================= */
+.font-jersey {
+  font-family: 'Jersey 10', 'Pixelify Sans', monospace;
+  letter-spacing: 0.03em;
+}
+
 .font-pixel {
   font-family: 'Pixelify Sans', 'Silkscreen', 'Press Start 2P', monospace;
   letter-spacing: 0.04em;
@@ -108,6 +113,101 @@ html.lenis, html.lenis body {
 .font-silkscreen {
   font-family: 'Silkscreen', 'Pixelify Sans', monospace;
   letter-spacing: 0.05em;
+}
+
+/* ================= YUGAANTAR AESTHETIC DESIGN SYSTEM ================= */
+
+/* 1. 3D Stepped Pixel Title (Mint / Emerald Gradient with 3D Voxel Drop Shadow) */
+.yugaantar-title {
+  font-family: 'Jersey 10', 'Pixelify Sans', monospace;
+  background: linear-gradient(180deg, #FFFFFF 0%, #D1FAE5 25%, #6EE7B7 65%, #10B981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0px 3px 0px #064E3B) drop-shadow(0px 6px 0px #022C22) drop-shadow(0px 10px 18px rgba(0, 0, 0, 0.75));
+  text-transform: uppercase;
+}
+
+/* 2. Yugaantar Primary Mint Button */
+.yugaantar-btn-primary {
+  background-color: #BEF264;
+  color: #0F2753;
+  font-family: 'Jersey 10', 'Pixelify Sans', monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 1.4rem;
+  border: 2px solid #0F2753;
+  box-shadow: 2px 2px 0px #0F2753;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+.yugaantar-btn-primary:hover {
+  background-color: #D9F99D;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #0F2753;
+}
+.yugaantar-btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #0F2753;
+}
+
+/* 3. Yugaantar Secondary Translucent Navy Button */
+.yugaantar-btn-secondary {
+  background-color: rgba(15, 39, 83, 0.75);
+  backdrop-filter: blur(8px);
+  color: #F8FAFC;
+  font-family: 'Jersey 10', 'Pixelify Sans', monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 1.4rem;
+  border: 2px solid #38BDF8;
+  box-shadow: 2px 2px 0px #0284C7;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+.yugaantar-btn-secondary:hover {
+  background-color: rgba(14, 165, 233, 0.25);
+  color: #38BDF8;
+  border-color: #00F0FF;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #00F0FF;
+}
+
+/* 4. Checkerboard Pixel Stepped Section Divider */
+.pixel-divider {
+  height: 16px;
+  background-image: 
+    linear-gradient(45deg, #0F2753 25%, transparent 25%),
+    linear-gradient(-45deg, #0F2753 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #0F2753 75%),
+    linear-gradient(-45deg, transparent 75%, #0F2753 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  opacity: 0.75;
+}
+
+/* 5. Yugaantar Parchment Card (About Section) */
+.paper-card {
+  background-color: #FAF6EE;
+  border: 2px solid #CBD5E1;
+  box-shadow: inset 0 0 0 2px #D4AF37, 0 8px 24px rgba(0, 0, 0, 0.12);
+  color: #1E293B;
+}
+
+/* 6. 45-degree Chamfered Voxel Card */
+.chamfer-card {
+  clip-path: polygon(
+    14px 0, 100% 0,
+    100% calc(100% - 14px), calc(100% - 14px) 100%,
+    0 100%, 0 14px
+  );
 }
 
 /* ================= AUTHENTIC MINECRAFT GUI DESIGN SYSTEM ================= */

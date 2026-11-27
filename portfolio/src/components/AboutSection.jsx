@@ -30,13 +30,16 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
   return (
     <section id="about" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
       
+      {/* Yugaantar Checkerboard Stepped Divider */}
+      <div className="pixel-divider w-full mb-12" />
+
       {/* Section Header */}
-      <div className="max-w-2xl mb-14">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1829] border border-[#A855F7]/30 text-xs font-pixel text-[#C084FC]">
+      <div className="max-w-3xl mb-14">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#0F2753] border border-[#38BDF8]/40 text-xs font-jersey text-[#A7F3D0] tracking-wider">
           <span>📜 Chapter 01 // The Architect's Lore</span>
         </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
-          Precision, craftsmanship & open-source passion
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-jersey text-white mt-3 leading-tight tracking-wide">
+          Harsh Koli is an upstream systems architect.
         </h2>
         <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
           Bridging system internals, distributed data pipelines, and delightful interactive software.
@@ -48,11 +51,23 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
         {/* Left Column (7 cols): Narrative & Education */}
         <div className="lg:col-span-7 space-y-8">
           
-          {/* Main Lore Card */}
-          <div className="surface-card p-6 sm:p-8 space-y-4">
-            <h3 className="text-lg sm:text-xl font-pixel font-bold text-white flex items-center gap-2">
-              <span>📖 Background & Philosophy</span>
-            </h3>
+          {/* Main Lore Card (Yugaantar Quest Style) */}
+          <div className="surface-card p-6 sm:p-8 space-y-5 border-2 border-[#1E3A8A] bg-[#0E1729]/90">
+            {/* Guide Avatar Header */}
+            <div className="flex items-center gap-3 pb-3 border-b border-black/40">
+              <div className="w-12 h-12 bg-[#172554] border-2 border-[#BEF264] flex items-center justify-center text-2xl shadow-sm">
+                👨‍💻
+              </div>
+              <div>
+                <div className="text-xs font-jersey text-[#BEF264] tracking-widest uppercase">
+                  THE ARCHITECT'S CODEX
+                </div>
+                <div className="text-sm font-jersey text-white tracking-wide">
+                  Your quest through distributed systems starts here.
+                </div>
+              </div>
+            </div>
+
             <div className="space-y-4 text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
               <p>
                 {bio}
@@ -70,7 +85,7 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
           <div className="surface-card p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5 text-base sm:text-lg font-pixel font-bold text-white">
               <span className="text-xl">📘</span>
-              <span>Academic Pedigree (Enchanted Codex)</span>
+              <span className="font-jersey text-lg tracking-wide">Academic Pedigree (Enchanted Codex)</span>
             </div>
             
             <div className="space-y-4">
@@ -95,12 +110,12 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
           <div className="surface-card p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5 text-base sm:text-lg font-pixel font-bold text-white">
               <span className="text-xl">⚔️</span>
-              <span>Active Quests & Technical Focus</span>
+              <span className="font-jersey text-lg tracking-wide">Active Quests & Technical Focus</span>
             </div>
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-300 font-sans">
               {currentGoals.map((goal, idx) => (
                 <li key={idx} className="flex items-start gap-3">
-                  <span className="text-[#84CC16] font-pixel mt-0.5">✔</span>
+                  <span className="text-[#BEF264] font-pixel mt-0.5">✔</span>
                   <span>{goal}</span>
                 </li>
               ))}
@@ -112,56 +127,56 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
         {/* Right Column (5 cols): Metrics & Interest Pillars */}
         <div className="lg:col-span-5 space-y-6">
           
-          {/* Quick Metrics Grid (Minecraft Inventory Slots) */}
+          {/* Quick Metrics Grid styled as Yugaantar Big Pixel Counters */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="surface-card p-5 text-center">
-              <div className="text-2xl sm:text-3xl font-pixel font-extrabold text-[#00F0FF]">
+            <div className="surface-card p-5 text-center border-2 border-[#1E3A8A] bg-[#0D1829]/90">
+              <div className="text-3xl sm:text-5xl font-jersey text-[#38BDF8] tracking-wider">
                 35+
               </div>
-              <div className="text-[11px] font-pixel text-zinc-400 mt-1 uppercase tracking-wider">
-                📦 Repos in Chest
+              <div className="text-[11px] font-jersey text-zinc-400 mt-1 uppercase tracking-widest">
+                REPOSITORIES
               </div>
             </div>
 
-            <div className="surface-card p-5 text-center">
-              <div className="text-2xl sm:text-3xl font-pixel font-extrabold text-[#84CC16]">
+            <div className="surface-card p-5 text-center border-2 border-[#1E3A8A] bg-[#0D1829]/90">
+              <div className="text-3xl sm:text-5xl font-jersey text-[#BEF264] tracking-wider">
                 {prCount || 3}
               </div>
-              <div className="text-[11px] font-pixel text-zinc-400 mt-1 uppercase tracking-wider">
-                💎 CNCF PRs
+              <div className="text-[11px] font-jersey text-zinc-400 mt-1 uppercase tracking-widest">
+                CNCF PULL REQUESTS
               </div>
             </div>
 
-            <div className="surface-card p-5 text-center">
-              <div className="text-2xl sm:text-3xl font-pixel font-extrabold text-[#F59E0B]">
+            <div className="surface-card p-5 text-center border-2 border-[#1E3A8A] bg-[#0D1829]/90">
+              <div className="text-3xl sm:text-5xl font-jersey text-[#F59E0B] tracking-wider">
                 {projectCount || 6}
               </div>
-              <div className="text-[11px] font-pixel text-zinc-400 mt-1 uppercase tracking-wider">
-                🛠️ Crafted Systems
+              <div className="text-[11px] font-jersey text-zinc-400 mt-1 uppercase tracking-widest">
+                CRAFTED SYSTEMS
               </div>
             </div>
 
-            <div className="surface-card p-5 text-center">
-              <div className="text-2xl sm:text-3xl font-pixel font-extrabold text-[#EF4444]">
+            <div className="surface-card p-5 text-center border-2 border-[#1E3A8A] bg-[#0D1829]/90">
+              <div className="text-3xl sm:text-5xl font-jersey text-[#F43F5E] tracking-wider">
                 100%
               </div>
-              <div className="text-[11px] font-pixel text-zinc-400 mt-1 uppercase tracking-wider">
-                ⚡ Real Code
+              <div className="text-[11px] font-jersey text-zinc-400 mt-1 uppercase tracking-widest">
+                VERIFIED CODE
               </div>
             </div>
           </div>
 
           {/* Technical Interest Pillars */}
-          <div className="surface-card p-6 sm:p-8 space-y-4">
-            <h3 className="text-xs font-pixel font-bold text-white uppercase tracking-wider">
-              ✦ Core Engineering Pillars
+          <div className="surface-card p-6 sm:p-8 space-y-4 border-2 border-[#1E3A8A]">
+            <h3 className="text-sm font-jersey text-[#BEF264] uppercase tracking-widest">
+              ✦ CORE ENGINEERING PILLARS
             </h3>
             
             <div className="space-y-4">
               {technicalInterests.map((interest, idx) => (
                 <div key={idx} className="space-y-1">
                   <h4 className="text-xs font-pixel font-bold text-white flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-[#00F0FF]" />
+                    <span className="w-1.5 h-1.5 bg-[#38BDF8]" />
                     <span>{interest.title}</span>
                   </h4>
                   <p className="text-xs text-zinc-400 leading-relaxed font-sans pl-3.5">
@@ -175,6 +190,9 @@ export default function AboutSection({ profile, projectCount = 6, prCount = 3, e
         </div>
 
       </div>
+
+      {/* Bottom Checkerboard Stepped Divider */}
+      <div className="pixel-divider w-full mt-16" />
     </section>
   );
 }

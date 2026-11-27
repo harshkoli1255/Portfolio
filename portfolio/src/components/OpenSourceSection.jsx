@@ -42,10 +42,10 @@ export default function OpenSourceSection({ openSourceData }) {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-pixel text-[#EF4444]">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-jersey text-[#EF4444] tracking-wider">
             <span>💎 Chapter 03 // Upstream Realm & CNCF Contributions</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-jersey text-white mt-3 leading-tight tracking-wide">
             Upstream contributions to core ecosystems
           </h2>
           <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">

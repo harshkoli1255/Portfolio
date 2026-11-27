@@ -9,10 +9,10 @@ export default function ExperienceTimeline({ experiences = [] }) {
       
       {/* Section Header */}
       <div className="max-w-2xl mb-14">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1829] border border-[#38BDF8]/30 text-xs font-pixel text-[#38BDF8]">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1829] border border-[#38BDF8]/30 text-xs font-jersey text-[#38BDF8] tracking-wider">
           <span>🧭 Chapter 05 // Experience & Milestones</span>
         </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
+        <h2 className="text-3xl sm:text-5xl font-jersey text-white mt-3 leading-tight tracking-wide">
           Work history & engineering roles
         </h2>
         <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
