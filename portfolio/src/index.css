@@ -3,82 +3,49 @@
   themes: false;
 }
 
-/* Custom Colorful Pastel Theme (Inspired by Visual Reference Screenshot) */
+/* Professional Minecraft Voxel Theme */
 @plugin "daisyui/theme" {
-  name: "portfolio-pastel";
+  name: "portfolio-minecraft";
   default: true;
-  prefersdark: false;
-  color-scheme: light;
-
-  --color-base-100: #E4B2AD;       /* Dusty Pink Hero Foundation */
-  --color-base-200: #F3C9C5;       /* Lighter Dusty Pink */
-  --color-base-300: #FFFFFF;       /* Clean Card Surface */
-  --color-base-content: #0F172A;   /* Crisp Dark Slate Content */
-
-  --color-primary: #4930CE;        /* Electric Purple Accent */
-  --color-primary-content: #FFFFFF;
-
-  --color-secondary: #475569;      /* Slate Secondary Text */
-  --color-secondary-content: #FFFFFF;
-
-  --color-accent: #EE4B61;         /* Coral Red Accent */
-  --color-accent-content: #FFFFFF;
-
-  --color-neutral: #1E1B4B;
-  --color-neutral-content: #F8FAFC;
-
-  --color-info: #0284C7;
-  --color-info-content: #FFFFFF;
-
-  --color-success: #10B981;
-  --color-success-content: #FFFFFF;
-
-  --color-warning: #F59E0B;
-  --color-warning-content: #FFFFFF;
-
-  --color-error: #EF4444;
-  --color-error-content: #FFFFFF;
-
-  --radius-selector: 0.75rem;
-  --radius-field: 0.75rem;
-  --radius-box: 1.25rem;
-  --border: 1px;
-}
-
-/* Custom Minimal Dark Theme Alternative */
-@plugin "daisyui/theme" {
-  name: "portfolio-dark";
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-100: #0B0F19;       /* Deep Space Navy */
-  --color-base-200: #111827;       /* Secondary Surface */
-  --color-base-300: #1F2937;       /* Card Surface */
-  --color-base-content: #F8FAFC;   /* Crisp Light Text */
+  --color-base-100: #12131A;       /* Deepslate Night Sky */
+  --color-base-200: #1A1C26;       /* Cobblestone / Deepslate Surface */
+  --color-base-300: #242736;       /* Minecraft GUI Panel */
+  --color-base-content: #F8FAFC;   /* Crisp White */
 
-  --color-primary: #818CF8;        /* Soft Indigo */
-  --color-primary-content: #0F172A;
+  --color-primary: #00F0FF;        /* Diamond Cyan */
+  --color-primary-content: #0B101B;
 
-  --color-secondary: #94A3B8;      /* Light Slate */
-  --color-secondary-content: #0F172A;
+  --color-secondary: #A1A1AA;      /* Stone Gray */
+  --color-secondary-content: #FFFFFF;
 
-  --color-accent: #F43F5E;         /* Rose Coral */
+  --color-accent: #EF4444;         /* Redstone Crimson */
   --color-accent-content: #FFFFFF;
 
-  --color-neutral: #1E293B;
+  --color-neutral: #1E202C;
   --color-neutral-content: #F8FAFC;
 
-  --radius-selector: 0.75rem;
-  --radius-field: 0.75rem;
-  --radius-box: 1.25rem;
-  --border: 1px;
+  --color-info: #38BDF8;           /* Water / Lapis */
+  --color-info-content: #FFFFFF;
+
+  --color-success: #10B981;        /* Emerald Green */
+  --color-success-content: #FFFFFF;
+
+  --color-warning: #F59E0B;        /* Gold Ingot */
+  --color-warning-content: #000000;
+
+  --color-error: #DC2626;          /* Redstone Active */
+  --color-error-content: #FFFFFF;
+
+  --radius-selector: 0px;          /* Minecraft Pixel Sharp Borders */
+  --radius-field: 0px;
+  --radius-box: 0px;
+  --border: 2px;
 }
 
 :root {
-  color-scheme: light;
-}
-
-[data-theme="portfolio-dark"] {
   color-scheme: dark;
 }
 
@@ -101,74 +68,240 @@ html.lenis, html.lenis body {
 
 @layer base {
   body {
-    font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.6;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
+    background-color: #12131A;
+    color: #F8FAFC;
+    image-rendering: pixelated;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing: -0.02em;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    letter-spacing: -0.03em;
   }
 }
 
-/* Tactile Glass & Editorial Card Classes */
+/* ================= MINECRAFT TYPOGRAPHY UTILITIES ================= */
+.font-pixel {
+  font-family: 'Pixelify Sans', 'Silkscreen', 'Press Start 2P', monospace;
+  letter-spacing: 0.04em;
+}
+
+.font-silkscreen {
+  font-family: 'Silkscreen', 'Pixelify Sans', monospace;
+  letter-spacing: 0.05em;
+}
+
+/* ================= AUTHENTIC MINECRAFT GUI DESIGN SYSTEM ================= */
+
+/* 1. Minecraft Classic GUI Panel */
+.mc-panel {
+  background-color: rgba(30, 32, 44, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid #0E0F14;
+  box-shadow: 
+    inset 2px 2px 0px rgba(255, 255, 255, 0.18),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.6),
+    0 8px 24px -4px rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+
+/* 2. Minecraft Interactive Button */
+.mc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #2D3042;
+  color: #F8FAFC;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-shadow: 1px 1px 0px #0A0B0E;
+  padding: 0.55rem 1.15rem;
+  border: 2px solid #0A0B0E;
+  box-shadow: 
+    inset 2px 2px 0px rgba(255, 255, 255, 0.28),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.65);
+  transition: all 0.1s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mc-button:hover {
+  background-color: #3B3F56;
+  color: #FFF066; /* Minecraft gold yellow hover */
+  text-shadow: 1px 1px 0px #2D2006;
+}
+
+.mc-button:active {
+  box-shadow: 
+    inset 2px 2px 0px rgba(0, 0, 0, 0.65),
+    inset -2px -2px 0px rgba(255, 255, 255, 0.28);
+  transform: translateY(1px);
+}
+
+.mc-button-primary {
+  background-color: #0E7490;
+  color: #FFFFFF;
+}
+
+.mc-button-primary:hover {
+  background-color: #06B6D4;
+  color: #ECFEFF;
+}
+
+.mc-button-emerald {
+  background-color: #047857;
+  color: #FFFFFF;
+}
+
+.mc-button-emerald:hover {
+  background-color: #059669;
+  color: #ECFDF5;
+}
+
+/* 3. Minecraft Hotbar Inset Slot */
+.mc-slot {
+  width: 34px;
+  height: 34px;
+  background-color: #1A1C26;
+  border: 2px solid #000000;
+  box-shadow: 
+    inset 2px 2px 0px #0A0B0E,
+    inset -2px -2px 0px rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .mc-slot {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+.mc-slot:hover {
+  transform: translateY(-2px);
+}
+
+/* Active Slot 4px White Selection Box */
+.mc-slot-active {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 1px;
+  background-color: #282C3D;
+  box-shadow: 
+    inset 2px 2px 0px rgba(255, 255, 255, 0.3),
+    inset -2px -2px 0px #0A0B0E,
+    0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+/* 4. Minecraft Item Tooltip Box */
+.mc-tooltip {
+  background: rgba(16, 0, 16, 0.95);
+  border: 2px solid #25015B;
+  box-shadow: 
+    inset 1px 1px 0px #5000FF,
+    inset -1px -1px 0px #25015B,
+    0 6px 20px rgba(0, 0, 0, 0.8);
+  padding: 0.5rem 0.75rem;
+  color: #FFFFFF;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+/* 5. Minecraft Advancement Banner */
+.mc-advancement {
+  background-color: #1C1E2A;
+  border: 2px solid #000000;
+  box-shadow: 
+    inset 2px 2px 0px #40445C,
+    inset -2px -2px 0px #0A0B0E,
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 6. Minecraft Experience Bar */
+.mc-xp-container {
+  height: 8px;
+  background-color: #0A0B0E;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0px #000000;
+  position: relative;
+  overflow: hidden;
+}
+
+.mc-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #70E000 0%, #AACC00 50%, #70E000 100%);
+  box-shadow: 0 0 8px #70E000;
+  transition: width 0.4s ease;
+}
+
+/* 7. Minecraft Stepped Card */
 .surface-card {
-  background-color: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-  border-radius: 1.25rem;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  background-color: rgba(26, 28, 38, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid #0D0E14;
+  box-shadow: 
+    inset 2px 2px 0px rgba(255, 255, 255, 0.14),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.65),
+    0 12px 32px -6px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .surface-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
-  border-color: rgba(73, 48, 206, 0.25);
+  box-shadow: 
+    inset 2px 2px 0px rgba(0, 240, 255, 0.4),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.7),
+    0 16px 40px -8px rgba(0, 240, 255, 0.15);
+  border-color: #00F0FF;
 }
 
-[data-theme="portfolio-dark"] .surface-card {
-  background-color: rgba(30, 41, 59, 0.75);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.4);
-}
-
-[data-theme="portfolio-dark"] .surface-card:hover {
-  border-color: rgba(129, 140, 248, 0.4);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
-}
-
-/* Colorful Playful Badges */
+/* Badge Tags with Pixel Stepped Border */
 .badge-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  font-family: 'Pixelify Sans', monospace;
   font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 600;
-  padding: 0.3rem 0.75rem;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  color: #1E1B4B;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
-}
-
-.badge-tag:hover {
-  transform: scale(1.04);
-}
-
-[data-theme="portfolio-dark"] .badge-tag {
-  background-color: rgba(15, 23, 42, 0.8);
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  background-color: #1A1C26;
   color: #F8FAFC;
-  border-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid #0E0F14;
+  box-shadow: 
+    inset 1px 1px 0px rgba(255, 255, 255, 0.15),
+    inset -1px -1px 0px rgba(0, 0, 0, 0.5);
+}
+
+/* Minecraft Yellow Splash Text Animation */
+@keyframes splashWiggle {
+  0%, 100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(-4deg) scale(1.08);
+  }
+}
+
+.mc-splash {
+  display: inline-block;
+  color: #FFF066;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 700;
+  text-shadow: 2px 2px 0px #3F3A08;
+  animation: splashWiggle 1.4s ease-in-out infinite;
+  transform-origin: center;
 }

@@ -1,52 +1,48 @@
 import React from 'react';
-import { ArrowDown, Download, ExternalLink, Mail, MapPin, Sparkles, ChevronDown } from 'lucide-react';
+import { ArrowDown, Download, Mail, ChevronDown } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 
 export default function Hero({ profile, projectCount = 6, prCount = 3, scrollProgress = 0 }) {
   const name = profile?.name || 'Harsh Koli';
-  const title = profile?.title || 'Systems & Full-Stack Developer';
-  const tagline = profile?.tagline || 'Crafting robust distributed systems, upstream open-source code, and interactive web experiences.';
-  const location = profile?.location || 'San Francisco & Remote';
-  const status = profile?.status || 'Available for full-time roles & high-impact engineering';
+  const title = profile?.title || 'Systems Architect & Open-Source Contributor';
+  const tagline = profile?.tagline || 'Crafting robust distributed systems, upstream open-source code, and interactive voxel web experiences.';
+  const location = profile?.location || 'San Francisco & Mumbai';
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto pointer-events-none"
+      className="relative min-h-screen flex flex-col justify-between pt-28 pb-8 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto pointer-events-none"
     >
-      {/* ================= TOP EDITORIAL HEADER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pointer-events-auto w-full">
-        {/* Availability Pill */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-white/60 shadow-sm text-xs font-semibold text-slate-800 self-start">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      {/* ================= TOP STATUS BAR & SPLASH TEXT ================= */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pointer-events-auto w-full">
+        {/* Seed & Realm Coordinates Badge */}
+        <div className="mc-panel px-3.5 py-1.5 flex items-center gap-2 self-start">
+          <span className="w-2 h-2 bg-emerald-400 border border-black animate-ping" />
+          <span className="font-pixel text-xs text-white">
+            Overworld Biome // Seed: 1255-HARSH-KOLI
           </span>
-          <span>{status}</span>
         </div>
 
-        {/* Minimal Monogram & Coordinates */}
-        <div className="hidden sm:flex items-center gap-3 text-xs font-mono text-slate-700 bg-white/60 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/40">
-          <MapPin size={13} className="text-purple-600" />
-          <span>{location}</span>
-          <span className="text-slate-400">•</span>
-          <span>35+ Repos</span>
-          <span className="text-slate-400">•</span>
-          <span className="text-emerald-700 font-semibold">CNCF OpenTelemetry Contributor</span>
+        {/* Iconic Minecraft Yellow Splash Text */}
+        <div className="self-start sm:self-auto py-1 px-3">
+          <span className="mc-splash text-xs sm:text-sm">
+            ★ 100% Verified CNCF OpenTelemetry Code! ★
+          </span>
         </div>
       </div>
 
       {/* ================= CENTER VIEWPORT WINDOW ================= */}
-      {/* This area gives full visibility to the 3D Character & 3D Typography */}
+      {/* Gives unobstructed visibility to the 3D Voxel Developer & 3D Typography */}
       <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-12 pointer-events-none select-none">
-        {/* Subtle decorative guide label */}
         <div 
           className="transition-opacity duration-300"
           style={{ opacity: Math.max(0, 1 - scrollProgress * 2.5) }}
         >
-          <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-800/80 font-bold px-3 py-1 rounded-full bg-white/40 backdrop-blur-sm border border-white/30">
-            Interactive 3D Experience // Scroll to Orbit
-          </span>
+          <div className="mc-panel px-4 py-1 inline-block border-2 border-black">
+            <span className="font-pixel text-[11px] text-[#00F0FF] uppercase tracking-wider font-bold">
+              ✦ 3D Voxel Engine // Scroll to Navigate Realms ✦
+            </span>
+          </div>
         </div>
       </div>
 
@@ -54,29 +50,43 @@ export default function Hero({ profile, projectCount = 6, prCount = 3, scrollPro
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end pointer-events-auto w-full mt-auto">
         
         {/* Left (5 cols): Name & Headline */}
-        <div className="md:col-span-5 space-y-1.5 text-center sm:text-left">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-none">
-            {name}
-          </h1>
-          <p className="text-sm sm:text-base font-semibold text-purple-800">
+        <div className="md:col-span-5 space-y-2 text-center sm:text-left mc-panel p-5">
+          <div className="flex items-center gap-2 justify-center sm:justify-start">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-pixel leading-none">
+              {name}
+            </h1>
+            <span className="text-[10px] font-pixel text-[#84CC16] bg-[#14290A] px-2 py-0.5 border border-[#84CC16]/40">
+              Lv.35
+            </span>
+          </div>
+
+          <p className="text-xs sm:text-sm font-pixel font-bold text-[#00F0FF]">
             {title}
           </p>
-          <p className="text-xs sm:text-sm text-slate-700 max-w-md leading-relaxed mx-auto sm:mx-0">
+          <p className="text-xs text-zinc-300 leading-relaxed font-sans max-w-md mx-auto sm:mx-0">
             {tagline}
           </p>
+
+          <div className="text-[11px] font-mono text-zinc-400 pt-1 flex items-center justify-center sm:justify-start gap-2">
+            <span>📍 {location}</span>
+            <span>•</span>
+            <span className="text-emerald-400 font-pixel">35+ Repos</span>
+            <span>•</span>
+            <span className="text-[#00F0FF] font-pixel">CNCF Contributor</span>
+          </div>
         </div>
 
         {/* Center (3 cols): Scroll Cue */}
         <div className="hidden md:flex md:col-span-3 flex-col items-center justify-center text-center">
           <a
             href="#about"
-            className="group flex flex-col items-center gap-1.5 text-slate-700 hover:text-slate-950 transition-colors"
+            className="group flex flex-col items-center gap-2 text-zinc-400 hover:text-white transition-colors"
           >
-            <span className="text-[11px] font-mono uppercase tracking-widest font-semibold">
-              Explore Chapters
+            <span className="text-[11px] font-pixel text-zinc-300 tracking-wider">
+              [ Scroll to Explore ]
             </span>
-            <div className="w-8 h-8 rounded-full bg-white/80 backdrop-blur-md border border-white/60 shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
-              <ChevronDown size={16} className="text-purple-600 animate-bounce" />
+            <div className="w-8 h-8 mc-slot flex items-center justify-center group-hover:scale-110 transition-transform">
+              <ChevronDown size={16} className="text-[#00F0FF] animate-bounce" />
             </div>
           </a>
         </div>
@@ -86,10 +96,17 @@ export default function Hero({ profile, projectCount = 6, prCount = 3, scrollPro
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 active:scale-95 transition-all shadow-md"
+              className="mc-button mc-button-primary text-xs"
             >
-              <span>Selected Work ({projectCount})</span>
-              <ArrowDown size={14} />
+              <span>🛠️ Crafted Work ({projectCount})</span>
+              <ArrowDown size={13} />
+            </a>
+
+            <a
+              href="#opensource"
+              className="mc-button text-xs"
+            >
+              <span>💎 CNCF PRs ({prCount})</span>
             </a>
 
             {profile?.resume_url && (
@@ -98,33 +115,33 @@ export default function Hero({ profile, projectCount = 6, prCount = 3, scrollPro
                 target="_blank"
                 rel="noreferrer"
                 download="Harsh_Koli_CV.pdf"
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/85 text-slate-800 border border-white/60 font-semibold text-xs hover:bg-white active:scale-95 transition-all shadow-sm"
+                className="mc-button mc-button-emerald text-xs"
               >
-                <Download size={14} className="text-purple-600" />
-                <span>Resume</span>
+                <Download size={13} />
+                <span>CV.pdf</span>
               </a>
             )}
 
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 active:scale-95 transition-all shadow-md"
+              className="mc-button text-xs"
             >
-              <Mail size={14} />
+              <Mail size={13} />
               <span>Contact</span>
             </a>
           </div>
 
-          {/* Social Icons */}
-          <div className="flex items-center gap-2 text-slate-700">
+          {/* Social Links */}
+          <div className="flex items-center gap-2 text-zinc-400">
             {profile?.github && (
               <a
                 href={profile.github}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm border border-white/60 flex items-center justify-center hover:text-slate-950 hover:scale-105 transition-all shadow-sm"
+                className="mc-button py-1.5 px-2 text-xs"
                 title="GitHub"
               >
-                <GithubIcon size={15} />
+                <GithubIcon size={14} />
               </a>
             )}
             {profile?.linkedin && (
@@ -132,10 +149,10 @@ export default function Hero({ profile, projectCount = 6, prCount = 3, scrollPro
                 href={profile.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm border border-white/60 flex items-center justify-center hover:text-slate-950 hover:scale-105 transition-all shadow-sm"
+                className="mc-button py-1.5 px-2 text-xs"
                 title="LinkedIn"
               >
-                <LinkedinIcon size={15} />
+                <LinkedinIcon size={14} />
               </a>
             )}
           </div>

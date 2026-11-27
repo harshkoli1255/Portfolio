@@ -4,26 +4,26 @@ import { Text3D, Center } from '@react-three/drei';
 import * as THREE from 'three';
 
 const ROW1 = [
-  { char: 'C', color: '#4930CE', rot: -0.06, depth: 0.32, size: 0.95, xOffset: -4.3 },
-  { char: 'R', color: '#FFAA42', rot: 0.05, depth: 0.28, size: 0.92, xOffset: -3.1 },
-  { char: 'E', color: '#71DC93', rot: -0.04, depth: 0.30, size: 0.94, xOffset: -1.9 },
-  { char: 'A', color: '#EE4B61', rot: 0.06, depth: 0.34, size: 0.96, xOffset: -0.7 },
-  { char: 'T', color: '#087EB5', rot: -0.05, depth: 0.29, size: 0.93, xOffset: 0.6 },
-  { char: 'I', color: '#FFD166', rot: 0.04, depth: 0.33, size: 0.95, xOffset: 1.7 },
-  { char: 'V', color: '#B5A0E8', rot: -0.07, depth: 0.31, size: 0.94, xOffset: 2.5 },
-  { char: 'E', color: '#FF758F', rot: 0.05, depth: 0.30, size: 0.92, xOffset: 3.7 },
+  { char: 'C', color: '#00F0FF', rot: -0.04, depth: 0.36, size: 0.95, xOffset: -4.3 }, // Diamond
+  { char: 'R', color: '#EF4444', rot: 0.04, depth: 0.32, size: 0.92, xOffset: -3.1 },  // Redstone
+  { char: 'E', color: '#10B981', rot: -0.03, depth: 0.34, size: 0.94, xOffset: -1.9 }, // Emerald
+  { char: 'A', color: '#F59E0B', rot: 0.04, depth: 0.38, size: 0.96, xOffset: -0.7 },  // Gold
+  { char: 'T', color: '#3B82F6', rot: -0.04, depth: 0.32, size: 0.93, xOffset: 0.6 },  // Lapis
+  { char: 'I', color: '#A855F7', rot: 0.03, depth: 0.35, size: 0.95, xOffset: 1.7 },  // Amethyst
+  { char: 'V', color: '#F97316', rot: -0.05, depth: 0.33, size: 0.94, xOffset: 2.5 },  // Copper
+  { char: 'E', color: '#06B6D4', rot: 0.04, depth: 0.34, size: 0.92, xOffset: 3.7 },  // Prismarine
 ];
 
 const ROW2 = [
-  { char: 'D', color: '#EE4B61', rot: 0.06, depth: 0.34, size: 0.96, xOffset: -4.8 },
-  { char: 'E', color: '#4930CE', rot: -0.05, depth: 0.28, size: 0.92, xOffset: -3.6 },
-  { char: 'V', color: '#FFAA42', rot: 0.04, depth: 0.31, size: 0.93, xOffset: -2.4 },
-  { char: 'E', color: '#71DC93', rot: -0.06, depth: 0.30, size: 0.94, xOffset: -1.2 },
-  { char: 'L', color: '#087EB5', rot: 0.05, depth: 0.29, size: 0.92, xOffset: 0.0 },
-  { char: 'O', color: '#FFD166', rot: -0.04, depth: 0.35, size: 0.95, xOffset: 1.2 },
-  { char: 'P', color: '#B5A0E8', rot: 0.07, depth: 0.30, size: 0.94, xOffset: 2.4 },
-  { char: 'E', color: '#38BDF8', rot: -0.05, depth: 0.28, size: 0.92, xOffset: 3.6 },
-  { char: 'R', color: '#F43F5E', rot: 0.06, depth: 0.33, size: 0.95, xOffset: 4.8 },
+  { char: 'D', color: '#DC2626', rot: 0.04, depth: 0.38, size: 0.96, xOffset: -4.8 }, // Redstone
+  { char: 'E', color: '#7C3AED', rot: -0.04, depth: 0.32, size: 0.92, xOffset: -3.6 }, // Obsidian
+  { char: 'V', color: '#EAB308', rot: 0.03, depth: 0.35, size: 0.93, xOffset: -2.4 }, // Gold
+  { char: 'E', color: '#059669', rot: -0.05, depth: 0.34, size: 0.94, xOffset: -1.2 }, // Emerald
+  { char: 'L', color: '#2563EB', rot: 0.04, depth: 0.32, size: 0.92, xOffset: 0.0 },  // Lapis
+  { char: 'O', color: '#FBBF24', rot: -0.03, depth: 0.38, size: 0.95, xOffset: 1.2 }, // Glowstone
+  { char: 'P', color: '#C084FC', rot: 0.05, depth: 0.34, size: 0.94, xOffset: 2.4 },  // Amethyst
+  { char: 'E', color: '#22D3EE', rot: -0.04, depth: 0.32, size: 0.92, xOffset: 3.6 }, // Diamond
+  { char: 'R', color: '#F43F5E', rot: 0.05, depth: 0.36, size: 0.95, xOffset: 4.8 },  // Redstone
 ];
 
 function LetterItem({ letter, index, row, scrollProgress, mousePos }) {

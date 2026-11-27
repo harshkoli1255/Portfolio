@@ -3,192 +3,304 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
- * Playful 3D Floating Sculptures
- * - Rounded capsule (Pastel Yellow)
- * - Torus knot (Electric Purple)
- * - Stylized 3D Code Brackets { } and Chevrons < >
- * - Planet with orbital ring (Mint Green)
- * - Dodecahedron crystal (Pastel Rose)
+ * Procedural Minecraft Voxel Block Component
+ * Renders authentic cubic blocks with pixelated stepped details
  */
-export default function FloatingSculptures({ scrollProgress = 0, mousePos = { x: 0, y: 0 } }) {
-  const capsuleRef = useRef();
-  const torusKnotRef = useRef();
-  const planetRef = useRef();
-  const ringRef = useRef();
-  const crystalRef = useRef();
-  const bracketLeftRef = useRef();
-  const bracketRightRef = useRef();
-  const chevronRef = useRef();
+function VoxelGrassBlock({ position, scale = 1, rotationSpeed = 0.5 }) {
+  const meshRef = useRef();
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-
-    // 1. Rounded Capsule (Top Left)
-    if (capsuleRef.current) {
-      capsuleRef.current.rotation.x = t * 0.4;
-      capsuleRef.current.rotation.y = t * 0.6;
-      capsuleRef.current.position.y = 2.8 + Math.sin(t * 1.6) * 0.2 - scrollProgress * 2.0;
-      capsuleRef.current.position.x = -5.2 + Math.cos(t * 0.9) * 0.15 - scrollProgress * 1.5;
-    }
-
-    // 2. Torus Knot (Top Right)
-    if (torusKnotRef.current) {
-      torusKnotRef.current.rotation.x = t * 0.5;
-      torusKnotRef.current.rotation.z = t * 0.3;
-      torusKnotRef.current.position.y = 2.6 + Math.cos(t * 1.4) * 0.22 - scrollProgress * 1.8;
-      torusKnotRef.current.position.x = 5.3 + Math.sin(t * 1.1) * 0.15 + scrollProgress * 1.2;
-    }
-
-    // 3. Planet with Ring (Bottom Left)
-    if (planetRef.current) {
-      planetRef.current.rotation.y = t * 0.8;
-      planetRef.current.position.y = -2.6 + Math.sin(t * 1.3) * 0.18 + scrollProgress * 1.5;
-      planetRef.current.position.x = -5.0 + Math.sin(t * 0.7) * 0.2 - scrollProgress * 2.0;
-    }
-    if (ringRef.current) {
-      ringRef.current.rotation.z = t * 0.25;
-      ringRef.current.rotation.x = Math.PI * 0.35 + Math.sin(t * 0.5) * 0.08;
-    }
-
-    // 4. Crystal / Dodecahedron (Bottom Right)
-    if (crystalRef.current) {
-      crystalRef.current.rotation.y = t * 0.45;
-      crystalRef.current.rotation.x = t * 0.35;
-      crystalRef.current.position.y = -2.5 + Math.cos(t * 1.5) * 0.2 + scrollProgress * 1.2;
-      crystalRef.current.position.x = 5.2 + Math.cos(t * 0.8) * 0.15 + scrollProgress * 2.0;
-    }
-
-    // 5. Stylized Code Chevron < (Mid Left)
-    if (chevronRef.current) {
-      chevronRef.current.rotation.z = Math.sin(t * 1.2) * 0.15;
-      chevronRef.current.rotation.y = Math.cos(t * 0.9) * 0.2;
-      chevronRef.current.position.y = 0.2 + Math.sin(t * 1.8) * 0.15;
-      chevronRef.current.position.x = -5.8 - scrollProgress * 2.5;
-    }
-
-    // 6. Code Brackets { }
-    if (bracketLeftRef.current) {
-      bracketLeftRef.current.rotation.y = Math.sin(t * 1.1) * 0.2;
-      bracketLeftRef.current.position.y = -0.4 + Math.sin(t * 1.4) * 0.12;
-      bracketLeftRef.current.position.x = -2.8 - scrollProgress * 3.0;
-    }
-    if (bracketRightRef.current) {
-      bracketRightRef.current.rotation.y = -Math.sin(t * 1.1) * 0.2;
-      bracketRightRef.current.position.y = -0.4 + Math.sin(t * 1.4) * 0.12;
-      bracketRightRef.current.position.x = 2.8 + scrollProgress * 3.0;
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.rotation.x = t * rotationSpeed * 0.4;
+      meshRef.current.rotation.y = t * rotationSpeed;
     }
   });
 
   return (
+    <group ref={meshRef} position={position} scale={scale}>
+      {/* Dirt Base Cube */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#866043" roughness={0.9} />
+      </mesh>
+      {/* Grass Top Layer */}
+      <mesh position={[0, 0.49, 0]}>
+        <boxGeometry args={[1.02, 0.08, 1.02]} />
+        <meshStandardMaterial color="#5B8E32" roughness={0.8} />
+      </mesh>
+      {/* Stepped Grass Side Drops */}
+      <mesh position={[0, 0.38, 0.51]}>
+        <boxGeometry args={[0.7, 0.18, 0.02]} />
+        <meshStandardMaterial color="#5B8E32" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.38, -0.51]}>
+        <boxGeometry args={[0.7, 0.18, 0.02]} />
+        <meshStandardMaterial color="#5B8E32" roughness={0.8} />
+      </mesh>
+      <mesh position={[0.51, 0.38, 0]}>
+        <boxGeometry args={[0.02, 0.18, 0.7]} />
+        <meshStandardMaterial color="#5B8E32" roughness={0.8} />
+      </mesh>
+      <mesh position={[-0.51, 0.38, 0]}>
+        <boxGeometry args={[0.02, 0.18, 0.7]} />
+        <meshStandardMaterial color="#5B8E32" roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+function VoxelDiamondOreBlock({ position, scale = 1, rotationSpeed = 0.4 }) {
+  const meshRef = useRef();
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.rotation.y = t * rotationSpeed;
+      meshRef.current.rotation.z = Math.sin(t * 0.8) * 0.1;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position} scale={scale}>
+      {/* Stone Base */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#737373" roughness={0.9} />
+      </mesh>
+      {/* Diamond Gem Insets */}
+      <mesh position={[0.18, 0.18, 0.51]}>
+        <boxGeometry args={[0.22, 0.22, 0.03]} />
+        <meshStandardMaterial color="#00F0FF" emissive="#00F0FF" emissiveIntensity={0.6} roughness={0.2} />
+      </mesh>
+      <mesh position={[-0.2, -0.15, 0.51]}>
+        <boxGeometry args={[0.18, 0.18, 0.03]} />
+        <meshStandardMaterial color="#00F0FF" emissive="#00F0FF" emissiveIntensity={0.6} roughness={0.2} />
+      </mesh>
+      <mesh position={[0.51, 0.15, -0.18]}>
+        <boxGeometry args={[0.03, 0.22, 0.22]} />
+        <meshStandardMaterial color="#00F0FF" emissive="#00F0FF" emissiveIntensity={0.6} roughness={0.2} />
+      </mesh>
+      <mesh position={[-0.51, -0.1, 0.1]}>
+        <boxGeometry args={[0.03, 0.2, 0.2]} />
+        <meshStandardMaterial color="#00F0FF" emissive="#00F0FF" emissiveIntensity={0.6} roughness={0.2} />
+      </mesh>
+      <mesh position={[0.12, 0.51, -0.12]}>
+        <boxGeometry args={[0.22, 0.03, 0.22]} />
+        <meshStandardMaterial color="#00F0FF" emissive="#00F0FF" emissiveIntensity={0.6} roughness={0.2} />
+      </mesh>
+    </group>
+  );
+}
+
+function VoxelRedstoneOreBlock({ position, scale = 1, rotationSpeed = 0.45 }) {
+  const meshRef = useRef();
+  const lightRef = useRef();
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    if (meshRef.current) {
+      meshRef.current.rotation.x = t * rotationSpeed * 0.5;
+      meshRef.current.rotation.y = t * rotationSpeed;
+    }
+    if (lightRef.current) {
+      lightRef.current.intensity = 1.0 + Math.sin(t * 6.0) * 0.4;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position} scale={scale}>
+      {/* Dark Stone Base */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#525252" roughness={0.9} />
+      </mesh>
+      {/* Glowing Redstone Insets */}
+      <mesh position={[0.15, -0.12, 0.51]}>
+        <boxGeometry args={[0.25, 0.25, 0.03]} />
+        <meshStandardMaterial color="#EF4444" emissive="#DC2626" emissiveIntensity={0.8} />
+      </mesh>
+      <mesh position={[-0.18, 0.18, 0.51]}>
+        <boxGeometry args={[0.2, 0.2, 0.03]} />
+        <meshStandardMaterial color="#EF4444" emissive="#DC2626" emissiveIntensity={0.8} />
+      </mesh>
+      <mesh position={[0.51, -0.1, 0.15]}>
+        <boxGeometry args={[0.03, 0.25, 0.25]} />
+        <meshStandardMaterial color="#EF4444" emissive="#DC2626" emissiveIntensity={0.8} />
+      </mesh>
+      <pointLight ref={lightRef} color="#EF4444" distance={3.5} intensity={1.2} />
+    </group>
+  );
+}
+
+function VoxelCraftingTable({ position, scale = 1, rotationSpeed = 0.35 }) {
+  const meshRef = useRef();
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.rotation.y = t * rotationSpeed;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position} scale={scale}>
+      {/* Oak Plank Base */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#A1744B" roughness={0.8} />
+      </mesh>
+      {/* Dark Border Frame */}
+      <mesh position={[0, 0.49, 0]}>
+        <boxGeometry args={[0.96, 0.04, 0.96]} />
+        <meshStandardMaterial color="#6E4A28" roughness={0.85} />
+      </mesh>
+      {/* Grid pattern on top (3x3 craft grid) */}
+      <mesh position={[0, 0.51, 0]}>
+        <boxGeometry args={[0.78, 0.02, 0.78]} />
+        <meshStandardMaterial color="#B88A58" roughness={0.7} />
+      </mesh>
+      {/* Front Tool Insets (Saw & Hammer silhouette) */}
+      <mesh position={[0, 0, 0.51]}>
+        <boxGeometry args={[0.5, 0.4, 0.02]} />
+        <meshStandardMaterial color="#4A341E" roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
+function VoxelBookshelf({ position, scale = 1, rotationSpeed = 0.3 }) {
+  const meshRef = useRef();
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.rotation.y = t * rotationSpeed;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position} scale={scale}>
+      {/* Wood Frame */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#A1744B" roughness={0.8} />
+      </mesh>
+      {/* Front Shelf Recess */}
+      <mesh position={[0, 0, 0.48]}>
+        <boxGeometry args={[0.86, 0.86, 0.08]} />
+        <meshStandardMaterial color="#3E2723" roughness={0.9} />
+      </mesh>
+      {/* Top Row of Books (Red, Blue, Green, Gold) */}
+      <mesh position={[-0.28, 0.22, 0.5]}>
+        <boxGeometry args={[0.18, 0.32, 0.08]} />
+        <meshStandardMaterial color="#DC2626" roughness={0.6} />
+      </mesh>
+      <mesh position={[-0.08, 0.22, 0.5]}>
+        <boxGeometry args={[0.16, 0.30, 0.08]} />
+        <meshStandardMaterial color="#2563EB" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.12, 0.22, 0.5]}>
+        <boxGeometry args={[0.18, 0.32, 0.08]} />
+        <meshStandardMaterial color="#059669" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.30, 0.22, 0.5]}>
+        <boxGeometry args={[0.14, 0.28, 0.08]} />
+        <meshStandardMaterial color="#D97706" roughness={0.6} />
+      </mesh>
+      {/* Bottom Row of Books */}
+      <mesh position={[-0.24, -0.22, 0.5]}>
+        <boxGeometry args={[0.22, 0.32, 0.08]} />
+        <meshStandardMaterial color="#7C3AED" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.02, -0.22, 0.5]}>
+        <boxGeometry args={[0.22, 0.30, 0.08]} />
+        <meshStandardMaterial color="#E11D48" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.26, -0.22, 0.5]}>
+        <boxGeometry args={[0.20, 0.32, 0.08]} />
+        <meshStandardMaterial color="#0891B2" roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+function FloatingXPOrb({ position, speed = 1.5, offset = 0 }) {
+  const meshRef = useRef();
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      const t = state.clock.getElapsedTime();
+      meshRef.current.position.y = position[1] + Math.sin(t * speed + offset) * 0.25;
+      meshRef.current.rotation.x = t * 2.0;
+      meshRef.current.rotation.y = t * 2.5;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position}>
+      {/* Small glowing diamond prism */}
+      <mesh>
+        <octahedronGeometry args={[0.14, 0]} />
+        <meshStandardMaterial 
+          color="#A3E635" 
+          emissive="#84CC16" 
+          emissiveIntensity={0.9} 
+          roughness={0.2} 
+        />
+      </mesh>
+      <mesh scale={0.7}>
+        <octahedronGeometry args={[0.14, 0]} />
+        <meshBasicMaterial color="#FEF08A" />
+      </mesh>
+    </group>
+  );
+}
+
+export default function FloatingSculptures({ scrollProgress = 0, mousePos = { x: 0, y: 0 } }) {
+  return (
     <group position={[0, 0, 0]}>
-      {/* 1. Yellow Tactile Capsule */}
-      <mesh ref={capsuleRef} position={[-5.2, 2.8, -1]} castShadow>
-        <capsuleGeometry args={[0.32, 0.7, 16, 24]} />
-        <meshStandardMaterial 
-          color="#FFD166" 
-          roughness={0.25} 
-          metalness={0.05} 
-        />
-      </mesh>
+      {/* 1. Grass Block (Top Left) */}
+      <VoxelGrassBlock
+        position={[-5.3 - scrollProgress * 1.5, 2.7 - scrollProgress * 1.8, -0.8]}
+        scale={0.8}
+        rotationSpeed={0.5}
+      />
 
-      {/* 2. Electric Purple Torus Knot */}
-      <mesh ref={torusKnotRef} position={[5.3, 2.6, -1]} castShadow>
-        <torusKnotGeometry args={[0.38, 0.12, 64, 16]} />
-        <meshStandardMaterial 
-          color="#4930CE" 
-          roughness={0.2} 
-          metalness={0.15} 
-        />
-      </mesh>
+      {/* 2. Diamond Ore Block (Top Right) */}
+      <VoxelDiamondOreBlock
+        position={[5.4 + scrollProgress * 1.2, 2.5 - scrollProgress * 1.6, -0.8]}
+        scale={0.85}
+        rotationSpeed={0.4}
+      />
 
-      {/* 3. Mint Planet with Orbital Ring */}
-      <group ref={planetRef} position={[-5.0, -2.6, -0.5]}>
-        <mesh castShadow>
-          <sphereGeometry args={[0.42, 24, 24]} />
-          <meshStandardMaterial color="#71DC93" roughness={0.28} />
-        </mesh>
-        <mesh ref={ringRef}>
-          <ringGeometry args={[0.56, 0.74, 32]} />
-          <meshStandardMaterial 
-            color="#A7F3D0" 
-            side={THREE.DoubleSide} 
-            transparent 
-            opacity={0.85} 
-          />
-        </mesh>
-      </group>
+      {/* 3. Redstone Ore Block with dynamic light (Bottom Left) */}
+      <VoxelRedstoneOreBlock
+        position={[-5.2 - scrollProgress * 2.0, -2.5 + scrollProgress * 1.5, -0.5]}
+        scale={0.8}
+        rotationSpeed={0.45}
+      />
 
-      {/* 4. Pastel Rose Dodecahedron */}
-      <mesh ref={crystalRef} position={[5.2, -2.5, -0.5]} castShadow>
-        <dodecahedronGeometry args={[0.42, 0]} />
-        <meshStandardMaterial 
-          color="#FB7185" 
-          roughness={0.2} 
-          metalness={0.1} 
-        />
-      </mesh>
+      {/* 4. Crafting Table (Bottom Right) */}
+      <VoxelCraftingTable
+        position={[5.3 + scrollProgress * 2.0, -2.4 + scrollProgress * 1.4, -0.5]}
+        scale={0.82}
+        rotationSpeed={0.35}
+      />
 
-      {/* 5. Coral Chevron < */}
-      <group ref={chevronRef} position={[-5.8, 0.2, 0]}>
-        <mesh position={[0, 0.18, 0]} rotation={[0, 0, 0.75]}>
-          <boxGeometry args={[0.08, 0.45, 0.08]} />
-          <meshStandardMaterial color="#EE4B61" roughness={0.3} />
-        </mesh>
-        <mesh position={[0, -0.18, 0]} rotation={[0, 0, -0.75]}>
-          <boxGeometry args={[0.08, 0.45, 0.08]} />
-          <meshStandardMaterial color="#EE4B61" roughness={0.3} />
-        </mesh>
-      </group>
+      {/* 5. Bookshelf Block (Mid Left) */}
+      <VoxelBookshelf
+        position={[-5.8 - scrollProgress * 2.5, 0.1, 0.2]}
+        scale={0.75}
+        rotationSpeed={0.3}
+      />
 
-      {/* 6. Cyan Left Bracket { */}
-      <group ref={bracketLeftRef} position={[-2.8, -0.4, 0.2]}>
-        <mesh position={[0, 0.22, 0]} rotation={[0, 0, 0.2]}>
-          <boxGeometry args={[0.06, 0.36, 0.06]} />
-          <meshStandardMaterial color="#0EA5E9" roughness={0.3} />
-        </mesh>
-        <mesh position={[-0.06, 0, 0]}>
-          <boxGeometry args={[0.12, 0.06, 0.06]} />
-          <meshStandardMaterial color="#0EA5E9" roughness={0.3} />
-        </mesh>
-        <mesh position={[0, -0.22, 0]} rotation={[0, 0, -0.2]}>
-          <boxGeometry args={[0.06, 0.36, 0.06]} />
-          <meshStandardMaterial color="#0EA5E9" roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* 7. Lavender Right Bracket } */}
-      <group ref={bracketRightRef} position={[2.8, -0.4, 0.2]}>
-        <mesh position={[0, 0.22, 0]} rotation={[0, 0, -0.2]}>
-          <boxGeometry args={[0.06, 0.36, 0.06]} />
-          <meshStandardMaterial color="#B5A0E8" roughness={0.3} />
-        </mesh>
-        <mesh position={[0.06, 0, 0]}>
-          <boxGeometry args={[0.12, 0.06, 0.06]} />
-          <meshStandardMaterial color="#B5A0E8" roughness={0.3} />
-        </mesh>
-        <mesh position={[0, -0.22, 0]} rotation={[0, 0, 0.2]}>
-          <boxGeometry args={[0.06, 0.36, 0.06]} />
-          <meshStandardMaterial color="#B5A0E8" roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* Tiny floating playful beads */}
-      <mesh position={[-3.6, 2.1, -1.5]}>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshStandardMaterial color="#F43F5E" roughness={0.2} />
-      </mesh>
-      <mesh position={[3.8, 1.9, -1.5]}>
-        <sphereGeometry args={[0.14, 16, 16]} />
-        <meshStandardMaterial color="#10B981" roughness={0.2} />
-      </mesh>
-      <mesh position={[-2.2, -2.8, -1.2]}>
-        <sphereGeometry args={[0.1, 16, 16]} />
-        <meshStandardMaterial color="#8B5CF6" roughness={0.2} />
-      </mesh>
-      <mesh position={[2.4, -2.7, -1.2]}>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshStandardMaterial color="#F59E0B" roughness={0.2} />
-      </mesh>
+      {/* 6. Floating Minecraft XP Orbs */}
+      <FloatingXPOrb position={[-3.8, 1.8, -1.2]} speed={2.0} offset={0} />
+      <FloatingXPOrb position={[3.9, 1.6, -1.2]} speed={1.8} offset={1.5} />
+      <FloatingXPOrb position={[-2.4, -2.7, -1.0]} speed={2.2} offset={2.8} />
+      <FloatingXPOrb position={[2.6, -2.6, -1.0]} speed={1.9} offset={4.1} />
+      <FloatingXPOrb position={[4.6, 0.2, -0.6]} speed={2.4} offset={5.2} />
     </group>
   );
 }

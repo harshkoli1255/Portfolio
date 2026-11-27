@@ -1,11 +1,11 @@
 import React from 'react';
-import { Award, Trophy, BookmarkCheck, ExternalLink, Calendar } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 export default function EducationAchievements({ achievements = [], hackathons = [], certifications = [] }) {
   const allItems = [
-    ...achievements.map(a => ({ ...a, type: 'Achievement' })),
-    ...hackathons.map(h => ({ ...h, type: 'Hackathon' })),
-    ...certifications.map(c => ({ ...c, type: 'Certification' }))
+    ...achievements.map(a => ({ ...a, type: 'Advancement' })),
+    ...hackathons.map(h => ({ ...h, type: 'Tournament' })),
+    ...certifications.map(c => ({ ...c, type: 'Credential' }))
   ];
 
   if (allItems.length === 0) return null;
@@ -15,13 +15,13 @@ export default function EducationAchievements({ achievements = [], hackathons = 
       
       {/* Section Header */}
       <div className="max-w-2xl mb-14">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-purple-600/10 text-purple-800 border border-purple-600/20">
-          Honors & Credentials
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mt-3 leading-tight">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#261E08] border border-[#F59E0B]/40 text-xs font-pixel text-[#F59E0B]">
+          <span>🏆 Advancements & Credentials</span>
+        </div>
+        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
           Recognitions, hackathons & credentials
         </h2>
-        <p className="text-slate-700 text-base sm:text-lg mt-3 leading-relaxed">
+        <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
           Verified certifications, competitive hackathon placements, and technical honors.
         </p>
       </div>
@@ -35,28 +35,28 @@ export default function EducationAchievements({ achievements = [], hackathons = 
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                  {item.type}
+                <span className="badge-tag text-[10px] font-pixel text-[#F59E0B] bg-[#2E2007]">
+                  ★ {item.type}
                 </span>
                 {item.date && (
-                  <span className="text-xs font-mono text-slate-500 font-semibold">
+                  <span className="text-[11px] font-mono text-zinc-400">
                     {item.date}
                   </span>
                 )}
               </div>
 
-              <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+              <h3 className="font-pixel text-sm sm:text-base font-bold text-white leading-snug">
                 {item.title || item.name}
               </h3>
 
               {item.issuer && (
-                <p className="text-xs text-purple-700 font-semibold font-mono">
+                <p className="text-xs text-[#00F0FF] font-pixel">
                   {item.issuer}
                 </p>
               )}
 
               {item.description && (
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                <p className="text-xs text-zinc-300 leading-relaxed font-sans line-clamp-3">
                   {item.description}
                 </p>
               )}
@@ -67,10 +67,10 @@ export default function EducationAchievements({ achievements = [], hackathons = 
                 href={item.credential_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 transition-colors pt-3 border-t border-slate-200/60"
+                className="mc-button text-xs py-1 px-3 self-start"
               >
                 <span>Verify Credential</span>
-                <ExternalLink size={13} />
+                <ExternalLink size={12} />
               </a>
             )}
           </div>

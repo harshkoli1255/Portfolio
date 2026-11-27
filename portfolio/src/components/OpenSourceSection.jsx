@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
-import { GitPullRequest, GitMerge, GitCommit, ExternalLink, CheckCircle2, ShieldCheck, Building2, Calendar, GitBranch } from 'lucide-react';
+import { GitPullRequest, GitMerge, GitCommit, ExternalLink, Building2, GitBranch } from 'lucide-react';
 
 export default function OpenSourceSection({ openSourceData }) {
   const contributions = openSourceData?.contributions || [];
-  const stats = openSourceData?.stats || {
-    totalContributions: contributions.length,
-    uniqueOrganizations: new Set(contributions.map((c) => c.org?.toLowerCase())).size,
-    mergedCount: contributions.filter((c) => c.status === 'merged').length,
-    mergeRate: 100,
-  };
-
   const [activeOrg, setActiveOrg] = useState('ALL');
 
   const orgs = ['ALL', ...new Set(contributions.map((c) => c.org).filter(Boolean))];
@@ -24,30 +17,20 @@ export default function OpenSourceSection({ openSourceData }) {
     switch (status?.toLowerCase()) {
       case 'merged':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-600 text-white font-mono shadow-sm">
-            <GitMerge size={13} />
-            <span>Merged</span>
+          <span className="badge-tag bg-[#4A044E] text-[#E879F9] border border-[#E879F9]/50 font-pixel">
+            ✨ ENCHANTED / MERGED
           </span>
         );
       case 'open':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white font-mono shadow-sm">
-            <GitPullRequest size={13} />
-            <span>Open (In Review)</span>
-          </span>
-        );
-      case 'closed':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-600 text-white font-mono shadow-sm">
-            <GitCommit size={13} />
-            <span>Closed</span>
+          <span className="badge-tag bg-[#064E3B] text-[#34D399] border border-[#34D399]/50 font-pixel">
+            🟢 IN FORGE / OPEN
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-white font-mono shadow-sm">
-            <GitPullRequest size={13} />
-            <span>{status || 'PR'}</span>
+          <span className="badge-tag bg-[#1E293B] text-zinc-300 border border-zinc-700 font-pixel">
+            ◆ {status || 'PR'}
           </span>
         );
     }
@@ -59,29 +42,27 @@ export default function OpenSourceSection({ openSourceData }) {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-emerald-600/10 text-emerald-800 border border-emerald-600/20">
-            Chapter 03 // Open Source & CNCF
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mt-3 leading-tight">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-pixel text-[#EF4444]">
+            <span>💎 Chapter 03 // Upstream Realm & CNCF Contributions</span>
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
             Upstream contributions to core ecosystems
           </h2>
-          <p className="text-slate-700 text-base sm:text-lg mt-3 leading-relaxed">
+          <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
             Real peer-reviewed pull requests to CNCF OpenTelemetry, improving telemetry collectors and SDK performance.
           </p>
         </div>
 
         {/* Org Filter Pills */}
         {orgs.length > 2 && (
-          <div className="flex flex-wrap gap-2 self-start md:self-end">
+          <div className="flex flex-wrap gap-1.5 self-start md:self-end">
             {orgs.map((org) => (
               <button
                 key={org}
                 type="button"
                 onClick={() => setActiveOrg(org)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeOrg === org
-                    ? 'bg-slate-900 text-white shadow-md'
-                    : 'bg-white/80 text-slate-700 hover:text-slate-950 hover:bg-white border border-white/60 shadow-sm'
+                className={`mc-button text-xs py-1.5 px-3 ${
+                  activeOrg === org ? 'mc-button-primary' : ''
                 }`}
               >
                 {org}
@@ -101,9 +82,8 @@ export default function OpenSourceSection({ openSourceData }) {
             <div className="space-y-4">
               {/* Top Meta: Org & Status */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-700 bg-white/90 px-2.5 py-1 rounded-md border border-slate-200">
-                  <Building2 size={13} className="text-purple-600" />
-                  <span>{pr.org || 'open-telemetry'}</span>
+                <span className="badge-tag bg-[#1C1A2E] text-[#A78BFA] border border-[#A78BFA]/40 font-pixel">
+                  🏛️ {pr.org || 'open-telemetry'}
                 </span>
                 {getStatusBadge(pr.status)}
               </div>
@@ -116,30 +96,30 @@ export default function OpenSourceSection({ openSourceData }) {
                   rel="noreferrer"
                   className="group flex items-start justify-between gap-2"
                 >
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-purple-700 transition-colors leading-snug">
+                  <h3 className="text-sm sm:text-base font-bold font-pixel text-white group-hover:text-[#00F0FF] transition-colors leading-snug">
                     {pr.title}
                   </h3>
-                  <ExternalLink size={16} className="text-slate-400 group-hover:text-purple-700 flex-shrink-0 mt-1 transition-colors" />
+                  <ExternalLink size={16} className="text-zinc-400 group-hover:text-[#00F0FF] flex-shrink-0 mt-1 transition-colors" />
                 </a>
-                <div className="flex items-center gap-2 mt-2 text-xs font-mono text-slate-600">
-                  <span className="font-bold text-purple-700">#{pr.pr_number}</span>
+                <div className="flex items-center gap-2 mt-2 text-xs font-mono text-zinc-400">
+                  <span className="font-bold text-[#00F0FF]">#{pr.pr_number}</span>
                   <span>•</span>
-                  <span>{pr.repo}</span>
+                  <span className="truncate">{pr.repo}</span>
                 </div>
               </div>
 
               {/* Description */}
               {pr.description && (
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                <p className="text-xs text-zinc-300 leading-relaxed font-sans line-clamp-3">
                   {pr.description}
                 </p>
               )}
             </div>
 
             {/* Bottom Details & Link */}
-            <div className="pt-4 border-t border-slate-200/60 flex items-center justify-between text-xs font-mono text-slate-600">
-              <span className="flex items-center gap-1.5">
-                <GitBranch size={13} className="text-emerald-600" />
+            <div className="pt-4 border-t border-black/60 flex items-center justify-between text-xs font-pixel text-zinc-400">
+              <span className="flex items-center gap-1.5 text-emerald-400">
+                <GitBranch size={13} />
                 <span>Upstream PR</span>
               </span>
 
@@ -147,7 +127,7 @@ export default function OpenSourceSection({ openSourceData }) {
                 href={pr.pr_url}
                 target="_blank"
                 rel="noreferrer"
-                className="font-bold text-slate-900 hover:text-purple-700 transition-colors"
+                className="mc-button text-xs py-1 px-2.5"
               >
                 Inspect on GitHub →
               </a>

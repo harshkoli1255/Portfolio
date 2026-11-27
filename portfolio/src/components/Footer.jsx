@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Mail, Heart } from 'lucide-react';
+import { ArrowUp, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 
 export default function Footer({ profile }) {
@@ -15,29 +15,29 @@ export default function Footer({ profile }) {
   };
 
   return (
-    <footer className="border-t border-slate-300/40 bg-white/40 backdrop-blur-md py-12 px-4 sm:px-6 lg:px-12">
+    <footer className="border-t-2 border-black bg-[#0E0F16] py-12 px-4 sm:px-6 lg:px-12 relative z-20">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         
-        {/* Left: Name and Copyright */}
-        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-xs text-slate-600">
-          <span className="font-bold text-sm text-slate-900 tracking-tight">
+        {/* Left: Name and Minecraft World Coordinates */}
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-xs text-zinc-400 font-pixel">
+          <span className="font-bold text-sm text-white">
             {name}
           </span>
-          <span className="hidden sm:inline text-slate-300">•</span>
-          <span>© {year} All rights reserved. Handcrafted 3D Creative Portfolio.</span>
+          <span className="hidden sm:inline text-zinc-600">•</span>
+          <span>© {year} All rights reserved. World Seed: 1255-HARSH-KOLI</span>
         </div>
 
         {/* Right: Social Links & Back to Top */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {profile?.github && (
             <a
               href={profile.github}
               target="_blank"
               rel="noreferrer"
-              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
+              className="mc-button py-1.5 px-2.5 text-xs"
               title="GitHub"
             >
-              <GithubIcon size={17} />
+              <GithubIcon size={14} />
             </a>
           )}
           {profile?.linkedin && (
@@ -45,30 +45,30 @@ export default function Footer({ profile }) {
               href={profile.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
+              className="mc-button py-1.5 px-2.5 text-xs"
               title="LinkedIn"
             >
-              <LinkedinIcon size={17} />
+              <LinkedinIcon size={14} />
             </a>
           )}
           {profile?.email && (
             <a
               href={`mailto:${profile.email}`}
-              className="text-slate-600 hover:text-slate-950 transition-colors p-1"
+              className="mc-button py-1.5 px-2.5 text-xs"
               title="Email"
             >
-              <Mail size={17} />
+              <Mail size={14} />
             </a>
           )}
 
           <button
             type="button"
             onClick={scrollToTop}
-            className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center hover:bg-slate-800 transition-colors shadow-sm cursor-pointer ml-2"
-            title="Back to Top"
+            className="mc-button mc-button-primary py-1.5 px-2.5 text-xs cursor-pointer ml-2"
+            title="Teleport to Top"
             aria-label="Back to top"
           >
-            <ArrowUp size={16} />
+            <ArrowUp size={14} />
           </button>
         </div>
 

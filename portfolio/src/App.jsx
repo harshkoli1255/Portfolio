@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import Navbar from './components/Navbar';
+import MinecraftHUD from './components/MinecraftHUD';
+import MinecraftHotbar from './components/MinecraftHotbar';
+import MinecraftAdvancement from './components/MinecraftAdvancement';
 import Hero from './components/Hero';
 import AboutSection from './components/AboutSection';
 import Projects from './components/Projects';
@@ -19,21 +21,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Pastel color palette per chapter matching user visual reference
-const CHAPTER_COLORS = {
-  hero: '#E4B2AD',        // Dusty Pink / Terracotta (Primary Reference)
-  about: '#FFF3DC',       // Warm Cream
-  projects: '#D8CCF4',    // Soft Lavender
-  opensource: '#B9F5D0',  // Pale Mint
-  skills: '#FEF3C7',      // Soft Buttercup Yellow
-  experience: '#E0E7FF',  // Soft Periwinkle
-  contact: '#FDE2D2',     // Warm Peach / Coral
+// Minecraft Biome Background Ambience
+const BIOME_COLORS = {
+  hero: '#13151F',        // Overworld Night Sky
+  about: '#181520',       // Dark Oak Library
+  projects: '#10151E',    // Deepslate Diamond Mine
+  opensource: '#1A1016',  // Nether Fortress & Redstone Core
+  skills: '#151124',      // Enchantment Room & Amethyst Geode
+  experience: '#141720',  // Mountain Stronghold
+  contact: '#0E1719',     // Ender Beacon Portal
 };
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('portfolio-theme') || 'portfolio-pastel';
-  });
   const [projects, setProjects] = useState([]);
   const [profileData, setProfileData] = useState(null);
   const [openSourceData, setOpenSourceData] = useState(null);
@@ -47,16 +46,6 @@ export default function App() {
   const [activeChapter, setActiveChapter] = useState(0);
 
   const containerRef = useRef(null);
-
-  // Apply theme
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('portfolio-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'portfolio-pastel' ? 'portfolio-dark' : 'portfolio-pastel'));
-  };
 
   const loadData = async () => {
     setLoading(true);
@@ -93,7 +82,7 @@ export default function App() {
     let lenis = null;
     if (!prefersReducedMotion) {
       lenis = new Lenis({
-        duration: 1.2,
+        duration: 1.0,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         smoothWheel: true,
@@ -127,15 +116,15 @@ export default function App() {
       });
     }
 
-    // Chapters definition with target background colors
+    // Biome chapters
     const chapters = [
-      { id: 'hero', index: 0, color: CHAPTER_COLORS.hero },
-      { id: 'about', index: 1, color: CHAPTER_COLORS.about },
-      { id: 'projects', index: 2, color: CHAPTER_COLORS.projects },
-      { id: 'opensource', index: 3, color: CHAPTER_COLORS.opensource },
-      { id: 'skills', index: 4, color: CHAPTER_COLORS.skills },
-      { id: 'experience', index: 5, color: CHAPTER_COLORS.experience },
-      { id: 'contact', index: 6, color: CHAPTER_COLORS.contact },
+      { id: 'hero', index: 0, color: BIOME_COLORS.hero },
+      { id: 'about', index: 1, color: BIOME_COLORS.about },
+      { id: 'projects', index: 2, color: BIOME_COLORS.projects },
+      { id: 'opensource', index: 3, color: BIOME_COLORS.opensource },
+      { id: 'skills', index: 4, color: BIOME_COLORS.skills },
+      { id: 'experience', index: 5, color: BIOME_COLORS.experience },
+      { id: 'contact', index: 6, color: BIOME_COLORS.contact },
     ];
 
     const triggers = chapters.map((ch) => {
@@ -148,7 +137,7 @@ export default function App() {
         end: 'bottom center',
         onEnter: () => {
           setActiveChapter(ch.index);
-          if (containerRef.current && theme === 'portfolio-pastel') {
+          if (containerRef.current) {
             gsap.to(containerRef.current, {
               backgroundColor: ch.color,
               duration: 0.8,
@@ -158,7 +147,7 @@ export default function App() {
         },
         onEnterBack: () => {
           setActiveChapter(ch.index);
-          if (containerRef.current && theme === 'portfolio-pastel') {
+          if (containerRef.current) {
             gsap.to(containerRef.current, {
               backgroundColor: ch.color,
               duration: 0.8,
@@ -179,32 +168,34 @@ export default function App() {
         window.__lenis = null;
       }
     };
-  }, [loading, error, theme]);
+  }, [loading, error]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#E4B2AD] flex flex-col items-center justify-center gap-4 text-slate-800">
-        <Loader2 size={36} className="animate-spin text-purple-700" />
-        <span className="text-sm font-semibold tracking-wider uppercase font-mono">
-          Loading 3D Experience...
-        </span>
+      <div className="min-h-screen bg-[#12131A] flex flex-col items-center justify-center gap-4 text-white">
+        <div className="w-12 h-12 bg-[#2D3042] border-2 border-black flex items-center justify-center text-2xl animate-spin">
+          ⛏️
+        </div>
+        <div className="font-pixel text-base tracking-wider text-[#00F0FF]">
+          Generating Voxel Chunks...
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#E4B2AD] flex flex-col items-center justify-center px-4 text-center">
-        <div className="bg-white/90 backdrop-blur-md p-8 rounded-2xl max-w-md space-y-4 shadow-xl border border-white/40">
-          <AlertCircle size={40} className="text-rose-500 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900">Server Connection Offline</h2>
-          <p className="text-xs text-slate-600 leading-relaxed">{error}</p>
+      <div className="min-h-screen bg-[#12131A] flex flex-col items-center justify-center px-4 text-center">
+        <div className="mc-panel p-8 max-w-md space-y-4">
+          <div className="text-4xl text-rose-500">⚠️</div>
+          <h2 className="text-lg font-pixel font-bold text-white">Realm Connection Offline</h2>
+          <p className="text-xs text-zinc-400 font-mono leading-relaxed">{error}</p>
           <button 
             type="button"
             onClick={loadData}
-            className="px-5 py-2.5 bg-purple-600 text-white text-xs font-semibold rounded-xl hover:bg-purple-700 flex items-center gap-2 mx-auto cursor-pointer transition-all shadow-md"
+            className="mc-button mc-button-primary mx-auto"
           >
-            <RefreshCw size={14} /> Retry Connection
+            <span>Respawn / Reconnect</span>
           </button>
         </div>
       </div>
@@ -214,70 +205,79 @@ export default function App() {
   return (
     <div
       ref={containerRef}
-      className={`min-h-screen transition-colors duration-700 antialiased selection:bg-purple-500 selection:text-white overflow-x-hidden relative ${
-        theme === 'portfolio-pastel' ? 'text-slate-900 bg-[#E4B2AD]' : 'bg-[#0F172A] text-slate-100'
-      }`}
+      className="min-h-screen bg-[#13151F] text-zinc-100 antialiased selection:bg-[#00F0FF]/30 selection:text-[#00F0FF] overflow-x-hidden relative transition-colors duration-700"
     >
-      {/* ================= PERSISTENT THREE.JS 3D CANVAS ================= */}
+      {/* ================= PERSISTENT 3D VOXEL CANVAS ================= */}
       <WorldCanvas
         scrollProgress={scrollProgress}
         chapter={activeChapter}
       />
 
-      {/* ================= NAVIGATION BAR ================= */}
-      <Navbar 
+      {/* ================= MINECRAFT TOP HUD ================= */}
+      <MinecraftHUD 
         profile={profileData?.profile} 
-        currentTheme={theme}
-        onToggleTheme={toggleTheme}
-        activeChapter={activeChapter}
+        currentChapter={activeChapter}
+        prCount={openSourceData?.contributions?.length || 3}
+        projectCount={projects.length || 6}
+      />
+
+      {/* ================= MINECRAFT ADVANCEMENT TOAST ================= */}
+      <MinecraftAdvancement 
+        prCount={openSourceData?.contributions?.length || 3}
       />
 
       {/* ================= EDITORIAL SECTIONS (DOM OVERLAY) ================= */}
-      <main className="relative z-10">
+      <main className="relative z-10 pb-28">
         
-        {/* Chapter 0: Hero Section (Dusty Pink Canvas Showcase) */}
+        {/* Chapter 0: Hero Section (Overworld Voxel Showcase) */}
         <Hero 
           profile={profileData?.profile} 
           projectCount={projects.length}
-          prCount={openSourceData?.contributions?.length || 0}
+          prCount={openSourceData?.contributions?.length || 3}
           scrollProgress={scrollProgress}
         />
 
-        {/* Chapter 1: About Me (Warm Cream) */}
+        {/* Chapter 1: About Me / The Architect's Lore */}
         <AboutSection 
           profile={profileData?.profile}
           projectCount={projects.length}
-          prCount={openSourceData?.contributions?.length || 0}
+          prCount={openSourceData?.contributions?.length || 3}
           education={contentData?.education || []}
         />
 
-        {/* Chapter 2: Selected Work & Projects (Soft Lavender) */}
+        {/* Chapter 2: Crafted Systems & Artifacts (Projects) */}
         <Projects 
           projects={projects} 
           onSelectProject={(p) => setSelectedProject(p)} 
         />
 
-        {/* Chapter 3: Upstream Open Source PRs (Pale Mint) */}
+        {/* Chapter 3: Upstream Realm & CNCF Open Source PRs */}
         <OpenSourceSection openSourceData={openSourceData} />
 
-        {/* Chapter 4: Skills & Architecture Radar (Soft Buttercup) */}
+        {/* Chapter 4: Brewing Stand & Technical Radar (Skills) */}
         <SkillsRadar skills={contentData?.skills || profileData?.skills || []} />
 
-        {/* Chapter 5: Experience & Timeline (Soft Ice Periwinkle) */}
+        {/* Chapter 5: Journey & Experience Timeline */}
         <ExperienceTimeline experiences={profileData?.experiences || contentData?.experiences || []} />
 
-        {/* Achievements, Hackathons & Pedigree */}
+        {/* Advancements, Honors & Credentials */}
         <EducationAchievements 
           achievements={contentData?.achievements || []}
           hackathons={contentData?.hackathons || []}
           certifications={contentData?.certifications || []}
         />
 
-        {/* Chapter 6: Contact & Collaboration (Warm Peach / Coral) */}
+        {/* Chapter 6: Redstone Signal Transmission (Contact) */}
         <ContactSection profile={profileData?.profile} />
       </main>
 
-      {/* Footer */}
+      {/* ================= MINECRAFT 9-SLOT HOTBAR NAVIGATION ================= */}
+      <MinecraftHotbar 
+        activeChapter={activeChapter}
+        onSelectChapter={(idx) => setActiveChapter(idx)}
+      />
+
+      {/* Bedrock Layer Footer */}
       <Footer profile={profileData?.profile} />
 
       {/* Project Detail Modal */}

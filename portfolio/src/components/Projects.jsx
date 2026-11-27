@@ -7,12 +7,33 @@ export default function Projects({ projects = [], onSelectProject }) {
 
   const publishedProjects = projects.filter((p) => p.published);
   
-  // Extract unique categories
   const categories = ['All', ...new Set(publishedProjects.map((p) => p.category).filter(Boolean))];
 
   const filteredProjects = activeCategory === 'All'
     ? publishedProjects
     : publishedProjects.filter((p) => p.category === activeCategory);
+
+  const getRarityBadge = (featured, idx) => {
+    if (featured || idx === 0) {
+      return (
+        <span className="badge-tag bg-[#451A03] text-[#F59E0B] border border-[#F59E0B]/50 font-pixel">
+          ★ LEGENDARY
+        </span>
+      );
+    }
+    if (idx < 3) {
+      return (
+        <span className="badge-tag bg-[#3B0764] text-[#C084FC] border border-[#C084FC]/50 font-pixel">
+          ✦ EPIC
+        </span>
+      );
+    }
+    return (
+      <span className="badge-tag bg-[#082F49] text-[#38BDF8] border border-[#38BDF8]/50 font-pixel">
+        ◆ RARE
+      </span>
+    );
+  };
 
   return (
     <section id="projects" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
@@ -20,29 +41,27 @@ export default function Projects({ projects = [], onSelectProject }) {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-purple-600/10 text-purple-700 border border-purple-600/20">
-            Chapter 02 // Selected Work
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mt-3 leading-tight">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#101826] border border-[#00F0FF]/30 text-xs font-pixel text-[#00F0FF]">
+            <span>🛠️ Chapter 02 // Crafted Systems & Artifacts</span>
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
             Engineered systems & open products
           </h2>
-          <p className="text-slate-700 text-base sm:text-lg mt-3 leading-relaxed">
+          <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
             Real software architectures built with Next.js, Python/LangChain, Go, React, and distributed data systems.
           </p>
         </div>
 
-        {/* Category Filters */}
+        {/* Category Filters (Styled as Minecraft Hotbar Buttons) */}
         {categories.length > 2 && (
-          <div className="flex flex-wrap gap-2 self-start md:self-end">
+          <div className="flex flex-wrap gap-1.5 self-start md:self-end">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeCategory === cat
-                    ? 'bg-slate-900 text-white shadow-md'
-                    : 'bg-white/80 text-slate-700 hover:text-slate-950 hover:bg-white border border-white/60 shadow-sm'
+                className={`mc-button text-xs py-1.5 px-3 ${
+                  activeCategory === cat ? 'mc-button-primary' : ''
                 }`}
               >
                 {cat}
@@ -52,16 +71,15 @@ export default function Projects({ projects = [], onSelectProject }) {
         )}
       </div>
 
-      {/* Projects Grid: 2 columns on desktop, 1 on mobile */}
+      {/* Projects Grid */}
       {filteredProjects.length === 0 ? (
         <div className="text-center py-16 surface-card p-8">
-          <p className="text-slate-600 text-sm">No published projects found in this category.</p>
+          <p className="text-zinc-400 font-pixel text-sm">No crafted artifacts found in this chest.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
           {filteredProjects.map((project, idx) => {
             const tags = Array.isArray(project.tags) ? project.tags : [];
-            const metrics = project.metrics || {};
 
             return (
               <article
@@ -72,7 +90,7 @@ export default function Projects({ projects = [], onSelectProject }) {
                   {/* Cover Image Container */}
                   <div
                     onClick={() => onSelectProject && onSelectProject(project)}
-                    className="relative h-60 sm:h-72 overflow-hidden bg-slate-900/10 cursor-pointer"
+                    className="relative h-60 sm:h-72 overflow-hidden bg-[#161824] cursor-pointer border-b-2 border-black"
                   >
                     {project.cover_image ? (
                       <img
@@ -82,33 +100,29 @@ export default function Projects({ projects = [], onSelectProject }) {
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-100 to-indigo-100 text-center font-mono">
-                        <Code2 size={40} className="text-purple-600 mb-2 opacity-80" />
-                        <span className="text-lg font-bold text-slate-900">{project.title}</span>
-                        <span className="text-xs text-purple-700 font-semibold mt-1">{project.category || 'Architecture'}</span>
+                      <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#1E2235] to-[#121422] text-center font-mono">
+                        <Code2 size={40} className="text-[#00F0FF] mb-2 opacity-80" />
+                        <span className="text-lg font-pixel font-bold text-white">{project.title}</span>
+                        <span className="text-xs font-pixel text-[#00F0FF] mt-1">{project.category || 'Architecture'}</span>
                       </div>
                     )}
 
-                    {/* Gradient Overlay for Text Legibility */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-70 pointer-events-none"></div>
+                    {/* Dark gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
 
-                    {/* Badges on Cover Image */}
+                    {/* Rarity & Category Badges */}
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                      <span className="badge-tag bg-white/95 text-slate-900 font-bold border-white/40 shadow-sm">
+                      <span className="badge-tag bg-black/90 text-white border-black font-pixel">
                         {project.category || 'Engineering'}
                       </span>
-                      {project.featured && (
-                        <span className="badge-tag bg-amber-400 text-slate-950 font-bold border-amber-300 shadow-sm">
-                          <Star size={11} className="fill-slate-950" /> Featured
-                        </span>
-                      )}
+                      {getRarityBadge(project.featured, idx)}
                     </div>
 
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white pointer-events-none">
-                      <span className="text-xs font-mono font-medium opacity-90 drop-shadow-sm">
-                        Click to view architecture details
+                      <span className="text-xs font-pixel text-zinc-300 drop-shadow-sm">
+                        [ Click to Inspect Recipe ]
                       </span>
-                      <div className="w-8 h-8 rounded-full bg-white/90 text-slate-900 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors shadow-md">
+                      <div className="w-8 h-8 mc-slot flex items-center justify-center group-hover:bg-[#00F0FF] group-hover:text-black transition-colors">
                         <ArrowUpRight size={16} />
                       </div>
                     </div>
@@ -119,28 +133,28 @@ export default function Projects({ projects = [], onSelectProject }) {
                     <div>
                       <h3
                         onClick={() => onSelectProject && onSelectProject(project)}
-                        className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-purple-700 transition-colors cursor-pointer"
+                        className="text-xl sm:text-2xl font-bold font-pixel text-white group-hover:text-[#00F0FF] transition-colors cursor-pointer"
                       >
                         {project.title}
                       </h3>
-                      <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed line-clamp-3">
+                      <p className="text-zinc-300 text-xs sm:text-sm mt-2 leading-relaxed font-sans line-clamp-3">
                         {project.description}
                       </p>
                     </div>
 
-                    {/* Tech Stack Pills */}
+                    {/* Tech Stack Pills (Crafting Materials) */}
                     {tags.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {tags.slice(0, 5).map((tag, tIdx) => (
                           <span
                             key={tIdx}
-                            className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-200"
+                            className="text-[11px] font-pixel font-bold px-2 py-0.5 bg-[#141622] text-[#00F0FF] border border-[#00F0FF]/30 shadow-xs"
                           >
                             {tag}
                           </span>
                         ))}
                         {tags.length > 5 && (
-                          <span className="text-[11px] font-mono text-slate-500 px-2 py-1">
+                          <span className="text-[11px] font-pixel text-zinc-500 px-2 py-0.5">
                             +{tags.length - 5}
                           </span>
                         )}
@@ -150,14 +164,14 @@ export default function Projects({ projects = [], onSelectProject }) {
                 </div>
 
                 {/* Card Footer: Action Links */}
-                <div className="px-6 sm:px-7 pb-6 pt-2 flex items-center justify-between border-t border-slate-200/60 mt-auto">
+                <div className="px-6 sm:px-7 pb-6 pt-3 flex items-center justify-between border-t border-black/60 bg-[#161824]/60 mt-auto">
                   <div className="flex items-center gap-3">
                     {project.repo_url && (
                       <a
                         href={project.repo_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-purple-700 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-pixel text-zinc-300 hover:text-[#00F0FF] transition-colors"
                       >
                         <GithubIcon size={14} />
                         <span>Source Code</span>
@@ -168,10 +182,10 @@ export default function Projects({ projects = [], onSelectProject }) {
                         href={project.live_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-pixel text-emerald-400 hover:text-emerald-300 transition-colors"
                       >
                         <ExternalLink size={14} />
-                        <span>Live Demo</span>
+                        <span>Launch Demo</span>
                       </a>
                     )}
                   </div>
@@ -179,7 +193,7 @@ export default function Projects({ projects = [], onSelectProject }) {
                   <button
                     type="button"
                     onClick={() => onSelectProject && onSelectProject(project)}
-                    className="text-xs font-bold text-slate-700 hover:text-purple-700 cursor-pointer"
+                    className="text-xs font-pixel text-[#00F0FF] hover:underline cursor-pointer"
                   >
                     Details →
                   </button>

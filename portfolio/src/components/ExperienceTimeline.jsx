@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Building, Calendar, CheckCircle2 } from 'lucide-react';
+import { Building } from 'lucide-react';
 
 export default function ExperienceTimeline({ experiences = [] }) {
   if (experiences.length === 0) return null;
@@ -9,46 +9,46 @@ export default function ExperienceTimeline({ experiences = [] }) {
       
       {/* Section Header */}
       <div className="max-w-2xl mb-14">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-indigo-600/10 text-indigo-800 border border-indigo-600/20">
-          Chapter 05 // Experience & Milestones
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mt-3 leading-tight">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1829] border border-[#38BDF8]/30 text-xs font-pixel text-[#38BDF8]">
+          <span>🧭 Chapter 05 // Experience & Milestones</span>
+        </div>
+        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
           Work history & engineering roles
         </h2>
-        <p className="text-slate-700 text-base sm:text-lg mt-3 leading-relaxed">
+        <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
           Practical track record across high-throughput distributed systems, full-stack application delivery, and collaborative open-source engineering.
         </p>
       </div>
 
       {/* Clean Vertical Timeline */}
-      <div className="relative pl-6 sm:pl-8 border-l-2 border-indigo-400/30 space-y-10">
+      <div className="relative pl-6 sm:pl-8 border-l-2 border-[#00F0FF]/40 space-y-10">
         {experiences.map((exp, idx) => (
           <div key={`exp-${exp.id || ''}-${idx}`} className="relative group">
             
-            {/* Timeline Dot Indicator */}
-            <div className="absolute -left-[33px] sm:-left-[41px] top-1.5 w-4 h-4 rounded-full bg-white border-4 border-indigo-600 shadow-sm group-hover:scale-125 transition-transform"></div>
+            {/* Timeline Square Pixel Indicator */}
+            <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 bg-[#00F0FF] border-2 border-black shadow-[inset_1px_1px_0px_#FFFFFF] group-hover:scale-125 transition-transform" />
 
             {/* Content Card */}
             <div className="surface-card p-6 sm:p-7 space-y-3">
               
               {/* Header: Role & Period */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
-                <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 group-hover:text-indigo-700 transition-colors">
+                <h3 className="text-base sm:text-lg font-pixel font-bold text-white group-hover:text-[#00F0FF] transition-colors">
                   {exp.role}
                 </h3>
-                <span className="text-xs font-mono font-bold text-indigo-700 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 self-start sm:self-auto">
+                <span className="badge-tag text-[11px] font-pixel text-[#00F0FF] self-start sm:self-auto">
                   {exp.period}
                 </span>
               </div>
 
               {/* Company / Organization */}
-              <div className="flex items-center gap-1.5 text-sm font-bold text-indigo-600">
-                <Building size={16} />
+              <div className="flex items-center gap-1.5 text-xs font-pixel text-[#84CC16]">
+                <Building size={14} />
                 <span>{exp.company}</span>
               </div>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans pt-1">
                 {exp.description}
               </p>
             </div>
