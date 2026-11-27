@@ -1,20 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { sound } from '../utils/audio';
 
 export default function MinecraftAdvancement({ prCount = 3 }) {
-  const [visible, setVisible] = useState(true);
+  const [dismissed, setDismissed] = useState(false);
+  const [inHero, setInHero] = useState(true);
 
-  if (!visible) return null;
+  useEffect(() => {
+    const handleScroll = () => {
+      setInHero(window.scrollY < 380);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  if (dismissed || !inHero) return null;
 
   return (
-    <aside 
+    <aside
       aria-label="Advancement Notification"
       className="hidden md:block fixed bottom-20 right-4 sm:right-6 z-40 animate-in slide-in-from-bottom-6 duration-500 pointer-events-auto select-none"
     >
       <div className="bg-[#0F1B38]/95 backdrop-blur-md border-2 border-[#1E3A8A] shadow-[0_10px_32px_rgba(0,0,0,0.8)] px-4 py-3 flex items-center gap-3.5 max-w-sm rounded-xs">
         {/* Golden Loot Chest Icon */}
-        <div className="w-11 h-11 bg-[#1A264D] border-2 border-[#F59E0B] flex items-center justify-center text-2xl shadow-[inset_1px_1px_0px_#FDE68A] flex-shrink-0 animate-pulse">
+        <div className="w-11 h-11 bg-[#1A264D] border-2 border-[#F59E0B] flex items-center justify-center text-2xl shadow-[inset_1px_1px_0px_#FDE68A] flex-shrink-0">
           👑
         </div>
 
@@ -39,7 +49,7 @@ export default function MinecraftAdvancement({ prCount = 3 }) {
           type="button"
           onClick={() => {
             sound.playClick();
-            setVisible(false);
+            setDismissed(true);
           }}
           className="text-zinc-400 hover:text-white transition-colors cursor-pointer p-1"
           aria-label="Dismiss quest pass banner"

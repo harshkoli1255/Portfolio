@@ -140,11 +140,13 @@ export default function SceneExperience({ scrollProgress = 0, chapter = 0, mouse
 
       {/* ================= 3D MESH GROUP ================= */}
       <group ref={sceneGroupRef}>
-        {/* Authentic 3D Voxel Developer Avatar */}
-        <VoxelDeveloper
-          scrollProgress={scrollProgress}
-          mousePos={mousePos}
-        />
+        {/* Authentic 3D Voxel Developer Avatar (hidden below hero so he never peeks awkwardly behind text cards) */}
+        {chapter === 0 && scrollProgress < 0.75 && (
+          <VoxelDeveloper
+            scrollProgress={scrollProgress}
+            mousePos={mousePos}
+          />
+        )}
 
         {/* 3D Extruded Ore & Gem Typography "CREATIVE DEVELOPER" */}
         <Typography3D
