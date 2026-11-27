@@ -2,7 +2,7 @@
 class SoundManager {
   constructor() {
     this.ctx = null;
-    this.enabled = true;
+    this.enabled = false; // Muted by default per accessibility & sound design guidelines
   }
 
   init() {

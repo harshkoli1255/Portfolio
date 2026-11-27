@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import MinecraftHUD from './components/MinecraftHUD';
 import MinecraftHotbar from './components/MinecraftHotbar';
 import MinecraftAdvancement from './components/MinecraftAdvancement';
@@ -12,12 +12,15 @@ import EducationAchievements from './components/EducationAchievements';
 import ExperienceTimeline from './components/ExperienceTimeline';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-import WorldCanvas from './components/three/WorldCanvas';
+import WorldControls from './components/WorldControls';
+import TerminalConsole from './components/TerminalConsole';
 import { getPublishedProjects, getProfileData, getOpenSourceData, getPublicContent } from './services/api';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const WorldCanvas = lazy(() => import('./components/three/WorldCanvas'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,9 +44,36 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // 3D Scene scroll state
+  // 3D Scene scroll & world mode state
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
+  const [exploreMode, setExploreMode] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [isNight, setIsNight] = useState(() => {
+    try {
+      const saved = localStorage.getItem('commitcraft_night');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [quality, setQuality] = useState(() => {
+    try {
+      return localStorage.getItem('commitcraft_quality') || 'balanced';
+    } catch {
+      return 'balanced';
+    }
+  });
+
+  const handleToggleNight = (next) => {
+    setIsNight(next);
+    try { localStorage.setItem('commitcraft_night', String(next)); } catch {}
+  };
+
+  const handleChangeQuality = (next) => {
+    setQuality(next);
+    try { localStorage.setItem('commitcraft_quality', next); } catch {}
+  };
 
   const containerRef = useRef(null);
 
@@ -215,10 +245,29 @@ export default function App() {
       >
         Skip to Crafted Work
       </a>
-      {/* ================= PERSISTENT 3D VOXEL CANVAS ================= */}
-      <WorldCanvas
-        scrollProgress={scrollProgress}
-        chapter={activeChapter}
+      {/* ================= PERSISTENT LAZY-LOADED 3D VOXEL CANVAS ================= */}
+      <Suspense fallback={null}>
+        <WorldCanvas
+          scrollProgress={scrollProgress}
+          chapter={activeChapter}
+          isNight={isNight}
+          quality={quality}
+          exploreMode={exploreMode}
+          projects={projects}
+          onSelectProject={(p) => setSelectedProject(p)}
+        />
+      </Suspense>
+
+      {/* ================= WORLD CONTROLS (MINIMAP, DAY/NIGHT, QUALITY, EXPLORE) ================= */}
+      <WorldControls
+        exploreMode={exploreMode}
+        onToggleExplore={setExploreMode}
+        isNight={isNight}
+        onToggleNight={handleToggleNight}
+        quality={quality}
+        onChangeQuality={handleChangeQuality}
+        onOpenTerminal={() => setTerminalOpen(true)}
+        activeChapter={activeChapter}
       />
 
       {/* ================= MINECRAFT TOP HUD ================= */}
@@ -262,8 +311,12 @@ export default function App() {
         {/* Chapter 3: Upstream Realm & CNCF Open Source PRs */}
         <OpenSourceSection openSourceData={openSourceData} />
 
-        {/* Chapter 4: Brewing Stand & Technical Radar (Skills) */}
-        <SkillsRadar skills={contentData?.skills || profileData?.skills || []} />
+        {/* Chapter 4: Brewing Stand & Technical Radar (Skills) + Interactive Crafting Table */}
+        <SkillsRadar
+          skills={contentData?.skills || profileData?.skills || []}
+          projects={projects}
+          onSelectProject={(p) => setSelectedProject(p)}
+        />
 
         {/* Chapter 5: Journey & Experience Timeline */}
         <ExperienceTimeline experiences={profileData?.experiences || contentData?.experiences || []} />
@@ -296,6 +349,16 @@ export default function App() {
           onClose={() => setSelectedProject(null)} 
         />
       )}
+
+      {/* Developer Terminal Console */}
+      <TerminalConsole
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        profile={profileData?.profile}
+        projects={projects}
+        skills={contentData?.skills || profileData?.skills || []}
+        openSourceData={openSourceData}
+      />
 
     </div>
   );

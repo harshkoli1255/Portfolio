@@ -70,8 +70,8 @@ export default function Hero({ profile, projectCount = 6, prCount = 3 }) {
 
       {/* ================= INNER MAX-WIDTH CONTENT CONTAINER ================= */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex-1 flex flex-col justify-between">
-        {/* TOP STATUS HUD */}
-        <div className="flex items-center justify-between pointer-events-auto w-full pt-2">
+        {/* TOP STATUS HUD (hidden on <sm so mobile top HUD never crowds the sky) */}
+        <div className="hidden sm:flex items-center justify-between pointer-events-auto w-full pt-2">
           <div className="mc-panel px-3.5 py-1.5 flex items-center gap-2">
             <span className="w-2 h-2 bg-emerald-400 border border-black animate-ping" />
             <span className="font-jersey text-sm sm:text-base text-zinc-100 tracking-wider">

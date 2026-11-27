@@ -1,20 +1,22 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import VoxelDeveloper from './DeveloperCharacter';
 import Typography3D from './Typography3D';
 import FloatingSculptures from './FloatingSculptures';
+import VoxelTerrain from './VoxelTerrain';
+import LivingProjectStructures from './LivingProjectStructures';
 
 /**
  * Procedural Voxel Clouds
  * Floating cubic clouds drifting in the background sky
  */
-function VoxelClouds() {
+function VoxelClouds({ isNight = true, quality = 'balanced' }) {
   const cloudsRef = useRef();
 
   const cloudBlocks = useMemo(() => {
-    return [
+    const blocks = [
       { pos: [-12, 6, -10], scale: [4.5, 0.6, 2.2] },
       { pos: [-9.5, 6.4, -9.8], scale: [3.2, 0.8, 1.8] },
       { pos: [8, 5.5, -12], scale: [5.2, 0.7, 2.5] },
@@ -22,10 +24,11 @@ function VoxelClouds() {
       { pos: [-2, 7.2, -14], scale: [6.0, 0.8, 3.0] },
       { pos: [14, 4.8, -9], scale: [3.8, 0.6, 1.9] },
     ];
-  }, []);
+    return quality === 'performance' ? blocks.slice(0, 3) : blocks;
+  }, [quality]);
 
   useFrame((state) => {
-    if (cloudsRef.current) {
+    if (cloudsRef.current && quality !== 'performance') {
       const t = state.clock.getElapsedTime();
       cloudsRef.current.position.x = Math.sin(t * 0.05) * 1.5;
     }
@@ -36,11 +39,11 @@ function VoxelClouds() {
       {cloudBlocks.map((c, i) => (
         <mesh key={i} position={c.pos} scale={c.scale}>
           <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial 
-            color="#FFFFFF" 
-            transparent 
-            opacity={0.7} 
-            roughness={1.0} 
+          <meshStandardMaterial
+            color={isNight ? '#CBD5E1' : '#FFFFFF'}
+            transparent
+            opacity={isNight ? 0.55 : 0.85}
+            roughness={1.0}
           />
         </mesh>
       ))}
@@ -48,32 +51,70 @@ function VoxelClouds() {
   );
 }
 
-export default function SceneExperience({ scrollProgress = 0, chapter = 0, mousePos = { x: 0, y: 0 } }) {
+export default function SceneExperience({
+  scrollProgress = 0,
+  chapter = 0,
+  mousePos = { x: 0, y: 0 },
+  isNight = true,
+  quality = 'balanced',
+  exploreMode = false,
+  projects = [],
+  onSelectProject,
+}) {
   const { camera } = useThree();
   const sceneGroupRef = useRef();
+  const keysPressed = useRef({});
 
-  useFrame(() => {
+  useEffect(() => {
+    if (!exploreMode) return;
+    const onKeyDown = (e) => {
+      keysPressed.current[e.code] = true;
+    };
+    const onKeyUp = (e) => {
+      keysPressed.current[e.code] = false;
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      keysPressed.current = {};
+    };
+  }, [exploreMode]);
+
+  useFrame((_, delta) => {
+    if (exploreMode) {
+      // Interactive WASD / Arrow Key movement in Explore World Mode
+      const speed = Math.min(delta, 0.05) * 6;
+      const keys = keysPressed.current;
+      if (keys.KeyW || keys.ArrowUp) camera.position.z -= speed;
+      if (keys.KeyS || keys.ArrowDown) camera.position.z += speed;
+      if (keys.KeyA || keys.ArrowLeft) camera.position.x -= speed;
+      if (keys.KeyD || keys.ArrowRight) camera.position.x += speed;
+      return;
+    }
+
     let targetCamX = mousePos.x * 0.35;
     let targetCamY = -mousePos.y * 0.25;
     let targetCamZ = 11;
 
-    if (chapter === 1) { // About / Lore
+    if (chapter === 1) {
       targetCamX += 1.4;
       targetCamY += -0.2;
       targetCamZ = 10.5;
-    } else if (chapter === 2) { // Projects / Crafting
+    } else if (chapter === 2) {
       targetCamX += -1.5;
       targetCamY += -0.4;
       targetCamZ = 10.8;
-    } else if (chapter === 3) { // Open Source / Nether
+    } else if (chapter === 3) {
       targetCamX += 1.2;
       targetCamY += 0.2;
       targetCamZ = 11.2;
-    } else if (chapter === 4) { // Skills / Brewing
+    } else if (chapter === 4) {
       targetCamX += -1.0;
       targetCamY += 0.4;
       targetCamZ = 10.6;
-    } else if (chapter === 5) { // Contact / Beacon
+    } else if (chapter >= 5) {
       targetCamX += 0;
       targetCamY += 0.2;
       targetCamZ = 10.2;
@@ -100,18 +141,18 @@ export default function SceneExperience({ scrollProgress = 0, chapter = 0, mouse
 
   return (
     <>
-      {/* ================= MINECRAFT LIGHTING (RTX SUN & SKY) ================= */}
-      {/* Warm Ambient Sunlight */}
-      <ambientLight intensity={1.1} color="#FFFBF5" />
+      <fog attach="fog" args={[isNight ? '#0D1321' : '#DBEAFE', 14, 34]} />
 
-      {/* Primary Minecraft Directional Sun */}
+      {/* ================= DAY / NIGHT LIGHTING ================= */}
+      <ambientLight intensity={isNight ? 0.9 : 1.35} color={isNight ? '#CBD5E1' : '#FFFBF5'} />
+
       <directionalLight
         position={[7, 10, 8]}
-        intensity={2.4}
-        color="#FFF9E6"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        intensity={isNight ? 1.8 : 2.6}
+        color={isNight ? '#93C5FD' : '#FFF9E6'}
+        castShadow={quality !== 'performance'}
+        shadow-mapSize-width={quality === 'cinematic' ? 1024 : 512}
+        shadow-mapSize-height={quality === 'cinematic' ? 1024 : 512}
         shadow-camera-far={25}
         shadow-camera-left={-8}
         shadow-camera-right={8}
@@ -120,55 +161,73 @@ export default function SceneExperience({ scrollProgress = 0, chapter = 0, mouse
         shadow-bias={-0.0001}
       />
 
-      {/* Sky Skylight Fill */}
       <directionalLight
         position={[-7, -3, -5]}
-        intensity={0.8}
-        color="#7DD3FC"
+        intensity={isNight ? 0.7 : 0.9}
+        color={isNight ? '#64DDE5' : '#BAE6FD'}
       />
 
-      {/* Redstone & Torch Glow Bounce */}
       <pointLight
         position={[0, -3.5, 3]}
-        intensity={1.2}
-        color="#FDE047"
-        distance={12}
+        intensity={isNight ? 1.4 : 0.6}
+        color={isNight ? '#FFD58A' : '#FDE047'}
+        distance={14}
       />
 
+      {exploreMode && (
+        <OrbitControls
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          maxDistance={22}
+          minDistance={5}
+        />
+      )}
+
       {/* Voxel Clouds in the background */}
-      <VoxelClouds />
+      <VoxelClouds isNight={isNight} quality={quality} />
+
+      {/* Instanced Procedural Voxel Terrain Island + Water + Bridge + Tree */}
+      <VoxelTerrain isNight={isNight} quality={quality} visible={exploreMode || chapter >= 2} />
+
+      {/* Living World Project Structures (Explore Mode) */}
+      <LivingProjectStructures
+        projects={projects}
+        exploreMode={exploreMode}
+        onSelectProject={onSelectProject}
+      />
 
       {/* ================= 3D MESH GROUP ================= */}
       <group ref={sceneGroupRef}>
-        {/* Authentic 3D Voxel Developer Avatar (hidden below hero so he never peeks awkwardly behind text cards) */}
-        {chapter === 0 && scrollProgress < 0.75 && (
+        {(exploreMode || (chapter === 0 && scrollProgress < 0.75)) && (
           <VoxelDeveloper
-            scrollProgress={scrollProgress}
+            scrollProgress={exploreMode ? 0 : scrollProgress}
             mousePos={mousePos}
           />
         )}
 
-        {/* 3D Extruded Ore & Gem Typography "CREATIVE DEVELOPER" */}
-        <Typography3D
-          scrollProgress={scrollProgress}
-          mousePos={mousePos}
-        />
+        {exploreMode && (
+          <Typography3D
+            scrollProgress={0}
+            mousePos={mousePos}
+          />
+        )}
 
-        {/* Floating Minecraft Voxel Blocks (Grass, Diamond Ore, Redstone, Crafting Table, Bookshelf, XP Orbs) */}
         <FloatingSculptures
           scrollProgress={scrollProgress}
           mousePos={mousePos}
         />
 
-        {/* Contact Shadow Grounding */}
-        <ContactShadows
-          position={[0, -3.2, 0]}
-          opacity={0.4}
-          scale={16}
-          blur={2.0}
-          far={6}
-          color="#1E1B4B"
-        />
+        {quality !== 'performance' && (
+          <ContactShadows
+            position={[0, -3.2, 0]}
+            opacity={0.35}
+            scale={16}
+            blur={2.0}
+            far={6}
+            color="#1E1B4B"
+          />
+        )}
       </group>
     </>
   );

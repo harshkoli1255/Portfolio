@@ -10,8 +10,32 @@ import {
   CheckCircle2 
 } from 'lucide-react';
 
-export default function SkillsRadar({ skills = [] }) {
+export default function SkillsRadar({ skills = [], projects = [], onSelectProject }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [craftTags, setCraftTags] = useState([]);
+
+  const publishedProjects = projects.filter((p) => p.published);
+  const availableCraftTags = Array.from(
+    new Set(publishedProjects.flatMap((p) => (Array.isArray(p.tags) ? p.tags : [])))
+  ).slice(0, 12);
+
+  const toggleCraftTag = (tag) => {
+    setCraftTags((prev) =>
+      prev.includes(tag)
+        ? prev.filter((t) => t !== tag)
+        : prev.length < 3
+          ? [...prev, tag]
+          : [...prev.slice(1), tag]
+    );
+  };
+
+  const craftedMatches =
+    craftTags.length === 0
+      ? []
+      : publishedProjects.filter((p) => {
+          const pTags = (Array.isArray(p.tags) ? p.tags : []).map((t) => t.toLowerCase());
+          return craftTags.every((ct) => pTags.includes(ct.toLowerCase()));
+        });
 
   const categories = [
     {
@@ -163,7 +187,7 @@ export default function SkillsRadar({ skills = [] }) {
               {/* Bottom Assurance */}
               <div className="pt-3 border-t border-black/60 flex items-center justify-between text-[11px] font-pixel text-zinc-400">
                 <span className="flex items-center gap-1 text-emerald-400">
-                  <CheckCircle2 size={12} />
+                  <CheckCircle2 size={12} aria-hidden="true" />
                   <span>Production Ready</span>
                 </span>
                 <span>Active 2026</span>
@@ -172,6 +196,84 @@ export default function SkillsRadar({ skills = [] }) {
           );
         })}
       </div>
+
+      {/* ================= UNIQUE FEATURE: INTERACTIVE CRAFTING TABLE ================= */}
+      {availableCraftTags.length > 0 && (
+        <div className="mt-14 surface-card p-6 sm:p-8 border-2 border-[#1E3A8A] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/50 pb-4">
+            <div>
+              <h3 className="font-jersey text-xl sm:text-2xl text-white tracking-wide flex items-center gap-2">
+                <span aria-hidden="true">🪵</span>
+                <span>Interactive Crafting Table — Combine Technologies</span>
+              </h3>
+              <p className="text-xs text-zinc-400 font-sans mt-1">
+                Select up to 3 technologies from live project metadata to discover which crafted systems use them together.
+              </p>
+            </div>
+            {craftTags.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setCraftTags([])}
+                className="mc-button py-1 px-3 text-xs self-start"
+              >
+                Clear Grid
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {availableCraftTags.map((tag) => {
+              const active = craftTags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleCraftTag(tag)}
+                  className={`mc-button text-xs py-1.5 px-3 ${active ? 'mc-button-primary' : ''}`}
+                >
+                  {active ? `✓ ${tag}` : `+ ${tag}`}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="p-4 bg-[#10121B] border-2 border-black">
+            {craftTags.length === 0 ? (
+              <p className="text-xs font-mono text-zinc-400">
+                Crafting output empty — pick technologies above to inspect matching published projects.
+              </p>
+            ) : craftedMatches.length === 0 ? (
+              <p className="text-xs font-mono text-amber-300">
+                No published project uses all of [{craftTags.join(' + ')}] together. Try removing one ingredient.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <div className="text-[11px] font-pixel text-emerald-400">
+                  ✦ Crafted Output ({craftedMatches.length} matching project{craftedMatches.length > 1 ? 's' : ''}):
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {craftedMatches.map((proj) => (
+                    <button
+                      key={proj.id || proj.slug || proj.title}
+                      type="button"
+                      onClick={() => onSelectProject && onSelectProject(proj)}
+                      className="mc-panel p-3 text-left hover:border-[#00F0FF] transition-colors cursor-pointer flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-pixel text-xs font-bold text-white truncate">{proj.title}</div>
+                        <div className="text-[10px] font-mono text-zinc-400 truncate">
+                          {(proj.tags || []).join(' • ')}
+                        </div>
+                      </div>
+                      <span className="text-xs font-pixel text-[#00F0FF] flex-shrink-0">Inspect →</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
