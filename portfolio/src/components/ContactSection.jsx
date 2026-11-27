@@ -133,6 +133,8 @@ export default function ContactSection({ profile }) {
 
             {status && (
               <div
+                role="status"
+                aria-live="polite"
                 className={`p-4 flex items-start gap-3 text-xs sm:text-sm font-pixel border-2 ${
                   status.success
                     ? 'bg-[#064E3B] text-[#A7F3D0] border-[#10B981]'
@@ -140,9 +142,9 @@ export default function ContactSection({ profile }) {
                 }`}
               >
                 {status.success ? (
-                  <CheckCircle2 size={18} className="text-[#34D399] flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 size={18} className="text-[#34D399] flex-shrink-0 mt-0.5" aria-hidden="true" />
                 ) : (
-                  <AlertCircle size={18} className="text-[#FB7185] flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={18} className="text-[#FB7185] flex-shrink-0 mt-0.5" aria-hidden="true" />
                 )}
                 <span>{status.msg}</span>
               </div>
@@ -156,11 +158,13 @@ export default function ContactSection({ profile }) {
                   </label>
                   <input
                     id="mc-contact-name"
+                    name="name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Steve / Recruiter"
+                    placeholder="Steve / Recruiter…"
                     className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E]"
                   />
                 </div>
@@ -171,8 +175,11 @@ export default function ContactSection({ profile }) {
                   </label>
                   <input
                     id="mc-contact-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    spellCheck={false}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="steve@realm.dev"
@@ -187,11 +194,13 @@ export default function ContactSection({ profile }) {
                 </label>
                 <input
                   id="mc-contact-subject"
+                  name="subject"
                   type="text"
                   required
+                  autoComplete="off"
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="Systems Engineer role / Open source collaboration"
+                  placeholder="Systems Engineer role / Open source collaboration…"
                   className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E]"
                 />
               </div>
@@ -202,11 +211,13 @@ export default function ContactSection({ profile }) {
                 </label>
                 <textarea
                   id="mc-contact-message"
+                  name="message"
                   required
                   rows={5}
+                  autoComplete="off"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Transmit your message specifications, team details, or collaboration ideas..."
+                  placeholder="Transmit your message specifications, team details, or collaboration ideas…"
                   className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E] resize-none"
                 ></textarea>
               </div>
@@ -218,12 +229,12 @@ export default function ContactSection({ profile }) {
               >
                 {loading ? (
                   <>
-                    <Loader2 size={16} className="animate-spin text-[#00F0FF]" />
-                    <span>Broadcasting Signal...</span>
+                    <Loader2 size={16} className="animate-spin text-[#00F0FF]" aria-hidden="true" />
+                    <span>Broadcasting Signal…</span>
                   </>
                 ) : (
                   <>
-                    <Send size={15} />
+                    <Send size={15} aria-hidden="true" />
                     <span>⚡ Broadcast Signal to Harsh Koli</span>
                   </>
                 )}

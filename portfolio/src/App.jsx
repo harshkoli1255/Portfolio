@@ -208,6 +208,13 @@ export default function App() {
       ref={containerRef}
       className="min-h-screen bg-[#13151F] text-zinc-100 antialiased selection:bg-[#00F0FF]/30 selection:text-[#00F0FF] overflow-x-hidden relative transition-colors duration-700"
     >
+      {/* Accessible Skip to Content Link (Vercel & Anthropic Guidelines) */}
+      <a
+        href="#projects"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 mc-button mc-button-primary px-3 py-1.5 font-pixel text-xs text-white"
+      >
+        Skip to Crafted Work
+      </a>
       {/* ================= PERSISTENT 3D VOXEL CANVAS ================= */}
       <WorldCanvas
         scrollProgress={scrollProgress}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, ArrowUpRight, Star, Layers, Sparkles, Code2 } from 'lucide-react';
 import { GithubIcon } from './Icons';
+import { sound } from '../utils/audio';
 
 export default function Projects({ projects = [], onSelectProject }) {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -12,6 +13,16 @@ export default function Projects({ projects = [], onSelectProject }) {
   const filteredProjects = activeCategory === 'All'
     ? publishedProjects
     : publishedProjects.filter((p) => p.category === activeCategory);
+
+  const handleCategoryChange = (cat) => {
+    sound.playClick();
+    setActiveCategory(cat);
+  };
+
+  const handleSelect = (project) => {
+    sound.playClick();
+    if (onSelectProject) onSelectProject(project);
+  };
 
   const getRarityBadge = (featured, idx) => {
     if (featured || idx === 0) {
@@ -54,12 +65,18 @@ export default function Projects({ projects = [], onSelectProject }) {
 
         {/* Category Filters (Styled as Minecraft Hotbar Buttons) */}
         {categories.length > 2 && (
-          <div className="flex flex-wrap gap-1.5 self-start md:self-end">
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-1.5 self-start md:self-end"
+          >
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
+                role="tab"
+                aria-selected={activeCategory === cat}
+                onClick={() => handleCategoryChange(cat)}
                 className={`mc-button text-xs py-1.5 px-3 ${
                   activeCategory === cat ? 'mc-button-primary' : ''
                 }`}
@@ -89,7 +106,7 @@ export default function Projects({ projects = [], onSelectProject }) {
                 <div>
                   {/* Cover Image Container */}
                   <div
-                    onClick={() => onSelectProject && onSelectProject(project)}
+                    onClick={() => handleSelect(project)}
                     className="relative h-60 sm:h-72 overflow-hidden bg-[#161824] cursor-pointer border-b-2 border-black"
                   >
                     {project.cover_image ? (
@@ -97,11 +114,12 @@ export default function Projects({ projects = [], onSelectProject }) {
                         src={project.cover_image}
                         alt={project.title}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#1E2235] to-[#121422] text-center font-mono">
-                        <Code2 size={40} className="text-[#00F0FF] mb-2 opacity-80" />
+                        <Code2 size={40} className="text-[#00F0FF] mb-2 opacity-80" aria-hidden="true" />
                         <span className="text-lg font-pixel font-bold text-white">{project.title}</span>
                         <span className="text-xs font-pixel text-[#00F0FF] mt-1">{project.category || 'Architecture'}</span>
                       </div>
@@ -123,7 +141,7 @@ export default function Projects({ projects = [], onSelectProject }) {
                         [ Click to Inspect Recipe ]
                       </span>
                       <div className="w-8 h-8 mc-slot flex items-center justify-center group-hover:bg-[#00F0FF] group-hover:text-black transition-colors">
-                        <ArrowUpRight size={16} />
+                        <ArrowUpRight size={16} aria-hidden="true" />
                       </div>
                     </div>
                   </div>
@@ -132,7 +150,7 @@ export default function Projects({ projects = [], onSelectProject }) {
                   <div className="p-6 sm:p-7 space-y-4">
                     <div>
                       <h3
-                        onClick={() => onSelectProject && onSelectProject(project)}
+                        onClick={() => handleSelect(project)}
                         className="text-xl sm:text-2xl font-bold font-pixel text-white group-hover:text-[#00F0FF] transition-colors cursor-pointer"
                       >
                         {project.title}
@@ -192,7 +210,7 @@ export default function Projects({ projects = [], onSelectProject }) {
 
                   <button
                     type="button"
-                    onClick={() => onSelectProject && onSelectProject(project)}
+                    onClick={() => handleSelect(project)}
                     className="text-xs font-pixel text-[#00F0FF] hover:underline cursor-pointer"
                   >
                     Details →

@@ -80,6 +80,23 @@ html.lenis, html.lenis body {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing: -0.02em;
   }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid #00F0FF !important;
+    outline-offset: 2px !important;
+  }
+
+  .tabular-nums, .font-mono, .mc-xp-container, .badge-tag {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* ================= MINECRAFT TYPOGRAPHY UTILITIES ================= */

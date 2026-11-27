@@ -1,11 +1,16 @@
 import React, { useEffect } from 'react';
 import { X, ExternalLink, Code2 } from 'lucide-react';
 import { GithubIcon } from './Icons';
+import { sound } from '../utils/audio';
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
+    sound.playDing();
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        sound.playClick();
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -13,13 +18,21 @@ export default function ProjectModal({ project, onClose }) {
 
   if (!project) return null;
 
+  const handleClose = () => {
+    sound.playClick();
+    onClose();
+  };
+
   const metrics = project.metrics || {};
   const tags = Array.isArray(project.tags) ? project.tags : [];
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto mc-panel p-6 sm:p-8 flex flex-col space-y-6 shadow-2xl animate-in zoom-in-95 duration-200"
@@ -40,11 +53,11 @@ export default function ProjectModal({ project, onClose }) {
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 mc-slot text-zinc-400 hover:text-white transition-colors cursor-pointer"
             aria-label="Close recipe modal"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -54,19 +67,20 @@ export default function ProjectModal({ project, onClose }) {
             <img
               src={project.cover_image}
               alt={project.title}
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>
         ) : (
           <div className="h-44 -mx-6 sm:-mx-8 flex flex-col items-center justify-center bg-[#151724] border-y-2 border-black p-6 text-center">
-            <Code2 size={36} className="text-[#00F0FF] mb-2" />
+            <Code2 size={36} className="text-[#00F0FF] mb-2 opacity-80" aria-hidden="true" />
             <span className="text-lg font-pixel font-bold text-white">{project.title}</span>
           </div>
         )}
 
         {/* Project Title & Description */}
         <div className="space-y-2">
-          <h2 className="text-xl sm:text-2xl font-bold font-pixel text-white">
+          <h2 id="modal-project-title" className="text-xl sm:text-2xl font-bold font-pixel text-white">
             {project.title}
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
