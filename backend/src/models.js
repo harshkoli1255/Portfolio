@@ -67,6 +67,7 @@ const projectSchema = new mongoose.Schema(
     github_id: { type: Number, default: null, index: { unique: true, sparse: true } },
     featured: { type: Number, default: 0 },
     published: { type: Number, default: 0 },
+    archived: { type: Number, default: 0 },
     order_index: { type: Number, default: 0 },
     is_demo: { type: Number, default: 0 },
     metrics: { type: mongoose.Schema.Types.Mixed, default: {} },
@@ -92,6 +93,7 @@ const openSourceSchema = new mongoose.Schema(
     status: { type: String, default: 'merged' },
     featured: { type: Number, default: 0 },
     published: { type: Number, default: 0 },
+    archived: { type: Number, default: 0 },
     order_index: { type: Number, default: 0 },
     is_demo: { type: Number, default: 0 },
     created_at: { type: Date, default: Date.now },
@@ -189,6 +191,8 @@ const messageSchema = new mongoose.Schema(
     subject: { type: String, default: 'General Inquiry' },
     message: { type: String, required: true },
     read: { type: Number, default: 0 },
+    starred: { type: Number, default: 0 },
+    archived: { type: Number, default: 0 },
     created_at: { type: Date, default: Date.now },
   },
   { versionKey: false }
@@ -222,6 +226,34 @@ const siteSettingSchema = new mongoose.Schema(
   { versionKey: false }
 );
 
+const activityLogSchema = new mongoose.Schema(
+  {
+    id: { type: Number, unique: true, required: true },
+    action: { type: String, required: true },
+    entity_type: { type: String, required: true },
+    entity_id: { type: String, default: '' },
+    summary: { type: String, required: true },
+    actor: { type: String, default: 'admin' },
+    created_at: { type: Date, default: Date.now },
+  },
+  { versionKey: false }
+);
+
+const mediaAssetSchema = new mongoose.Schema(
+  {
+    id: { type: Number, unique: true, required: true },
+    filename: { type: String, required: true },
+    url: { type: String, unique: true, required: true },
+    original_name: { type: String, default: '' },
+    mime_type: { type: String, default: '' },
+    size: { type: Number, default: 0 },
+    alt_text: { type: String, default: '' },
+    kind: { type: String, default: 'image' },
+    created_at: { type: Date, default: Date.now },
+  },
+  { versionKey: false }
+);
+
 module.exports = {
   Counter,
   getNextId,
@@ -241,4 +273,6 @@ module.exports = {
   Message: mongoose.models.Message || mongoose.model('Message', messageSchema),
   Profile: mongoose.models.Profile || mongoose.model('Profile', profileSchema),
   SiteSetting: mongoose.models.SiteSetting || mongoose.model('SiteSetting', siteSettingSchema),
+  ActivityLog: mongoose.models.ActivityLog || mongoose.model('ActivityLog', activityLogSchema),
+  MediaAsset: mongoose.models.MediaAsset || mongoose.model('MediaAsset', mediaAssetSchema),
 };

@@ -20,6 +20,7 @@ import OpenSourceSection from '../../components/sections/OpenSourceSection';
 import JourneySection from '../../components/sections/JourneySection';
 import ContactSection from '../../components/sections/ContactSection';
 import { EASE_OUT } from '../../experience/motionTokens';
+import { scrollToAnchorCinematic } from '../../experience/ScrollDirector';
 
 const CHAPTER_META = {
   1: { index: '01 / 06', label: 'Developer Cottage', accent: '#D45A45', Icon: User, nextAnchor: 'work', nextLabel: 'Continue to Work' },
@@ -223,23 +224,20 @@ function SpatialContent({
 
   const handleContinue = (e) => {
     e.preventDefault();
-    const target =
-      document.querySelector(`main section#${meta.nextAnchor}`) ||
-      document.querySelector(`main #${meta.nextAnchor}`);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (meta.nextAnchor === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollToAnchorCinematic(meta.nextAnchor, {
+      currentChapter: chapterIndex,
+      reducedMotion: reduced,
+    });
   };
 
   return (
     <motion.div
       key={`content-${chapterIndex}`}
-      initial={{ opacity: 0, scale: 0.985 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.28, ease: EASE_OUT }}
+      initial={{ opacity: 0, y: 10, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.58, ease: EASE_OUT }}
       style={{
         width: `${pixelWidth}px`,
         height: `${pixelHeight}px`,

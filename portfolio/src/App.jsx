@@ -7,6 +7,7 @@ import {
   computeChapterFloat,
   interpolateChapterCssColor,
   measureSectionAnchors,
+  scrollToAnchorCinematic,
 } from './experience/ScrollDirector';
 import {
   computeQuickViewActiveIndex,
@@ -159,11 +160,21 @@ export default function App() {
 
   const handleQuickViewNavigate = useCallback(
     (anchor, e) => {
-      if (!quickView) return;
       if (e) e.preventDefault();
 
       const idx = CHAPTERS.findIndex((c) => c.anchor === anchor);
       if (idx === -1) return;
+
+      if (!quickView) {
+        if (window.location.hash !== `#${anchor}`) {
+          window.history.pushState(null, '', `#${anchor}`);
+        }
+        scrollToAnchorCinematic(anchor, {
+          currentChapter: lastChapterRef.current,
+          reducedMotion,
+        });
+        return;
+      }
 
       const offset = getNavbarActivationOffset(12);
       const targetEl = document.getElementById(anchor);
@@ -306,7 +317,7 @@ export default function App() {
         trigger: mainRef.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.35,
+        scrub: 1.35,
         onUpdate: () => syncScrollState(),
       });
     }, mainRef);
@@ -432,7 +443,7 @@ export default function App() {
                     id={ch.anchor}
                     data-chapter={ch.id}
                     aria-label={ch.district}
-                    className="min-h-[100svh] w-full pointer-events-none"
+                    className="min-h-[220svh] w-full pointer-events-none"
                   />
                 ))}
               </div>

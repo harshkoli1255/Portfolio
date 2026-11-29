@@ -56,3 +56,89 @@ export function measureSectionAnchors(mainEl) {
     return Math.max(0, rect.top + window.scrollY);
   });
 }
+
+let activeScrollCancel = null;
+
+/**
+ * Interruptible cinematic scroll for Explore Town scripted navigation.
+ * Immediately yields control if the user scrolls, touches, or presses navigation keys.
+ */
+export function cinematicScrollTo(targetY, { durationMs = 2600, reducedMotion = false } = {}) {
+  if (activeScrollCancel) {
+    activeScrollCancel();
+    activeScrollCancel = null;
+  }
+
+  const clampedTarget = Math.max(0, Math.round(targetY));
+  if (reducedMotion || durationMs <= 0) {
+    window.scrollTo({ top: clampedTarget, behavior: 'instant' });
+    return () => {};
+  }
+
+  const startY = window.scrollY;
+  const delta = clampedTarget - startY;
+  if (Math.abs(delta) < 2) {
+    window.scrollTo({ top: clampedTarget, behavior: 'instant' });
+    return () => {};
+  }
+
+  let rafId = null;
+  let cancelled = false;
+  const startTime = performance.now();
+
+  const cleanup = () => {
+    if (cancelled) return;
+    cancelled = true;
+    if (rafId !== null) window.cancelAnimationFrame(rafId);
+    window.removeEventListener('wheel', cleanup);
+    window.removeEventListener('touchstart', cleanup);
+    window.removeEventListener('pointerdown', cleanup);
+    window.removeEventListener('keydown', onKeyInterrupt);
+    if (activeScrollCancel === cleanup) activeScrollCancel = null;
+  };
+
+  const onKeyInterrupt = (e) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', 'Home', 'End'].includes(e.code)) {
+      cleanup();
+    }
+  };
+
+  window.addEventListener('wheel', cleanup, { passive: true });
+  window.addEventListener('touchstart', cleanup, { passive: true });
+  window.addEventListener('pointerdown', cleanup, { passive: true });
+  window.addEventListener('keydown', onKeyInterrupt, { passive: true });
+  activeScrollCancel = cleanup;
+
+  const step = (now) => {
+    if (cancelled) return;
+    const t = Math.min(1, (now - startTime) / durationMs);
+    // Smooth cubic in-out for cinematic departure, travel, and arrival settle
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    window.scrollTo({ top: Math.round(startY + delta * eased), behavior: 'instant' });
+    if (t < 1) {
+      rafId = window.requestAnimationFrame(step);
+    } else {
+      cleanup();
+    }
+  };
+
+  rafId = window.requestAnimationFrame(step);
+  return cleanup;
+}
+
+export function scrollToAnchorCinematic(anchor, { currentChapter = 0, reducedMotion = false } = {}) {
+  const targetIdx = CHAPTERS.findIndex((c) => c.anchor === anchor);
+  const targetEl =
+    anchor === 'hero'
+      ? null
+      : document.querySelector(`main section#${anchor}`) || document.getElementById(anchor);
+  const targetY =
+    anchor === 'hero' || !targetEl
+      ? 0
+      : Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY));
+
+  const chapterDelta = targetIdx >= 0 ? Math.max(1, Math.abs(targetIdx - currentChapter)) : 1;
+  // ~2.5s for adjacent building, scaling gently up to ~3.4s for longer town journeys
+  const durationMs = Math.min(3400, 2200 + chapterDelta * 300);
+  return cinematicScrollTo(targetY, { durationMs, reducedMotion });
+}

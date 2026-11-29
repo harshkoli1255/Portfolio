@@ -1,8 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { X, Save, Image, Link, Tag, Layers, CheckCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X, Save, ImageOff, ExternalLink } from 'lucide-react';
+import { Button, StatusBadge } from './ui/StudioPrimitives';
+
+const CATEGORIES = [
+  'Full-Stack',
+  'Full-Stack & AI',
+  'Full-Stack & Security',
+  'Full-Stack & Systems',
+  'Backend & Systems',
+  'AI & RAG',
+  'AI & Voice',
+  'Developer Tools',
+  'Software',
+  '3D & Creative',
+];
 
 export default function ProjectEditorModal({ project, onSave, onClose }) {
   const isEditing = Boolean(project?.id);
+  const reduceMotion = useReducedMotion();
 
   const [formData, setFormData] = useState({
     title: '',
@@ -18,8 +34,11 @@ export default function ProjectEditorModal({ project, onSave, onClose }) {
     published: true,
     stars: 0,
     performance: '99.9%',
-    status: 'Production'
+    status: 'Production',
   });
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (project) {
@@ -37,19 +56,42 @@ export default function ProjectEditorModal({ project, onSave, onClose }) {
         published: project.published !== undefined ? Boolean(project.published) : true,
         stars: project.metrics?.stars || 0,
         performance: project.metrics?.performance || '99.9%',
-        status: project.metrics?.status || 'Production'
+        status: project.metrics?.status || 'Production',
       });
+      setDirty(false);
     }
   }, [project]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const updateField = (key, value) => {
+    setDirty(true);
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
 
+  const handleRequestClose = () => {
+    if (dirty && !window.confirm('Discard unsaved project changes?')) return;
+    onClose();
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') handleRequestClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const submitWithPublish = async (publishOverride) => {
+    setError('');
+    if (!formData.title.trim()) {
+      setError('Project title is required.');
+      return;
+    }
     const tagsArray = formData.tags
       .split(',')
-      .map(t => t.trim())
+      .map((t) => t.trim())
       .filter(Boolean);
 
+    const nextPublished = publishOverride !== undefined ? publishOverride : formData.published;
     const payload = {
       title: formData.title.trim(),
       slug: formData.slug.trim() || undefined,
@@ -61,218 +103,341 @@ export default function ProjectEditorModal({ project, onSave, onClose }) {
       github_url: formData.github_url.trim(),
       live_url: formData.live_url.trim(),
       featured: formData.featured ? 1 : 0,
-      published: formData.published ? 1 : 0,
+      published: nextPublished ? 1 : 0,
       metrics: {
         stars: Number(formData.stars) || 0,
         performance: formData.performance,
-        status: formData.status
-      }
+        status: formData.status,
+      },
     };
 
-    onSave(payload);
+    setSaving(true);
+    try {
+      await onSave(payload);
+      setDirty(false);
+    } catch (err) {
+      setError(err?.message || 'Failed to save project.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-base-200 border border-white/10 rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl p-6 sm:p-8 flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isEditing ? `Edit ${project.title}` : 'Create New Project'}
+    >
+      <motion.div
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.18 }}
+        className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[var(--st-card)] border border-[var(--st-border)] shadow-2xl flex flex-col overflow-hidden"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-          <div>
-            <h2 className="text-xl font-bold text-base-content">
-              {isEditing ? `Edit Project: ${project.title}` : 'Create New Project'}
-            </h2>
-            <p className="text-xs text-base-content/50 font-mono">
-              Changes reflect immediately on backend and public portfolio.
+        <div className="px-6 py-4 border-b border-[var(--st-border)] flex items-center justify-between gap-4 shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-lg font-semibold text-[var(--st-text)] truncate">
+                {isEditing ? project.title : 'Create New Project'}
+              </h2>
+              <StatusBadge tone={formData.published ? 'success' : 'warning'} dot>
+                {formData.published ? 'Published' : 'Draft'}
+              </StatusBadge>
+            </div>
+            <p className="text-xs text-[var(--st-text-muted)] mt-0.5">
+              Organize project metadata, links, media, and case study details.
             </p>
           </div>
-          <button onClick={onClose} className="btn btn-sm btn-circle btn-ghost">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={handleRequestClose}
+            aria-label="Close editor"
+            className="p-2 rounded-lg text-[var(--st-text-muted)] hover:text-[var(--st-text)] hover:bg-[var(--st-elevated)] cursor-pointer studio-focus"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Title & Category */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label className="label text-xs font-mono text-base-content/70 pb-1">PROJECT TITLE *</label>
-              <input
-                type="text"
-                required
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="e.g. Yugaantar Nexus"
-                className="input input-bordered w-full text-sm bg-base-100"
-              />
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {error ? (
+            <div
+              role="alert"
+              className="p-3 rounded-lg border text-xs font-medium"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--st-danger) 40%, transparent)',
+                color: 'var(--st-danger)',
+              }}
+            >
+              {error}
             </div>
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">DOMAIN / CATEGORY</label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="select select-bordered w-full text-sm bg-base-100 font-mono"
-              >
-                <option value="Full-Stack">Full-Stack</option>
-                <option value="AI & Systems">AI & Systems</option>
-                <option value="Creative Tech">Creative Tech</option>
-                <option value="Backend & Systems">Backend & Systems</option>
-                <option value="FinTech">FinTech</option>
-                <option value="DevOps & Cloud">DevOps & Cloud</option>
-              </select>
-            </div>
-          </div>
+          ) : null}
 
-          {/* Slug & Tags */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">CUSTOM SLUG (OPTIONAL)</label>
-              <input
-                type="text"
-                value={formData.slug}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                placeholder="yugaantar-nexus"
-                className="input input-bordered w-full text-sm bg-base-100 font-mono"
-              />
+          {/* 1. General Information */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">1. General Information</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="proj-title" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  Project Title *
+                </label>
+                <input
+                  id="proj-title"
+                  type="text"
+                  required
+                  value={formData.title}
+                  onChange={(e) => updateField('title', e.target.value)}
+                  placeholder="e.g., JioFiberCLI…"
+                  className="studio-input w-full px-3"
+                />
+              </div>
+              <div>
+                <label htmlFor="proj-category" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  Category
+                </label>
+                <select
+                  id="proj-category"
+                  value={formData.category}
+                  onChange={(e) => updateField('category', e.target.value)}
+                  className="studio-input w-full px-3"
+                >
+                  {!CATEGORIES.includes(formData.category) ? (
+                    <option value={formData.category}>{formData.category}</option>
+                  ) : null}
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="proj-slug" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  URL Slug
+                </label>
+                <input
+                  id="proj-slug"
+                  type="text"
+                  value={formData.slug}
+                  onChange={(e) => updateField('slug', e.target.value)}
+                  placeholder="auto-generated-from-title…"
+                  className="studio-input w-full px-3 font-mono text-xs"
+                  spellCheck={false}
+                />
+              </div>
+              <div>
+                <label htmlFor="proj-status" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  Lifecycle Stage
+                </label>
+                <input
+                  id="proj-status"
+                  type="text"
+                  value={formData.status}
+                  onChange={(e) => updateField('status', e.target.value)}
+                  placeholder="Production, Beta, Archived…"
+                  className="studio-input w-full px-3"
+                />
+              </div>
             </div>
             <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">TAGS (COMMA SEPARATED)</label>
+              <label htmlFor="proj-desc" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                Summary Description
+              </label>
+              <textarea
+                id="proj-desc"
+                rows={2}
+                value={formData.description}
+                onChange={(e) => updateField('description', e.target.value)}
+                placeholder="Concise summary shown on portfolio cards…"
+                className="studio-input w-full p-3"
+              />
+            </div>
+          </section>
+
+          <hr className="border-[var(--st-border)]" />
+
+          {/* 2. Repository & Live Links */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">2. Repository &amp; Live Links</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="proj-gh" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  GitHub Repository URL
+                </label>
+                <input
+                  id="proj-gh"
+                  type="url"
+                  value={formData.github_url}
+                  onChange={(e) => updateField('github_url', e.target.value)}
+                  placeholder="https://github.com/…"
+                  className="studio-input w-full px-3 font-mono text-xs"
+                  spellCheck={false}
+                />
+              </div>
+              <div>
+                <label htmlFor="proj-live" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  Live Demo URL
+                </label>
+                <input
+                  id="proj-live"
+                  type="url"
+                  value={formData.live_url}
+                  onChange={(e) => updateField('live_url', e.target.value)}
+                  placeholder="https://…"
+                  className="studio-input w-full px-3 font-mono text-xs"
+                  spellCheck={false}
+                />
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-[var(--st-border)]" />
+
+          {/* 3. Technologies */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">3. Technologies</h3>
+            <div>
+              <label htmlFor="proj-tags" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                Tech Stack Tags (comma-separated)
+              </label>
               <input
+                id="proj-tags"
                 type="text"
                 value={formData.tags}
-                onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                placeholder="React 19, TypeScript, WebGPU, daisyUI"
-                className="input input-bordered w-full text-sm bg-base-100 font-mono"
+                onChange={(e) => updateField('tags', e.target.value)}
+                placeholder="React, TypeScript, Node.js, MongoDB…"
+                className="studio-input w-full px-3"
               />
             </div>
-          </div>
+          </section>
 
-          {/* URLs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">COVER IMAGE URL</label>
-              <input
-                type="url"
-                value={formData.cover_image}
-                onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                placeholder="https://images.unsplash.com/..."
-                className="input input-bordered w-full text-sm bg-base-100 font-mono"
-              />
-            </div>
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">GITHUB REPO URL</label>
-              <input
-                type="url"
-                value={formData.github_url}
-                onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
-                placeholder="https://github.com/..."
-                className="input input-bordered w-full text-sm bg-base-100 font-mono"
-              />
-            </div>
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">LIVE DEMO URL</label>
-              <input
-                type="url"
-                value={formData.live_url}
-                onChange={(e) => setFormData({ ...formData, live_url: e.target.value })}
-                placeholder="https://project.mirai.dev"
-                className="input input-bordered w-full text-sm bg-base-100 font-mono"
-              />
-            </div>
-          </div>
+          <hr className="border-[var(--st-border)]" />
 
-          {/* Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-base-100/60 border border-white/5">
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">STARS</label>
-              <input
-                type="number"
-                value={formData.stars}
-                onChange={(e) => setFormData({ ...formData, stars: e.target.value })}
-                className="input input-bordered w-full text-sm bg-base-200 font-mono"
-              />
+          {/* 4. Images & Media */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">4. Images &amp; Media</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+              <div className="sm:col-span-2">
+                <label htmlFor="proj-cover" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                  Cover Image Path or URL
+                </label>
+                <input
+                  id="proj-cover"
+                  type="text"
+                  value={formData.cover_image}
+                  onChange={(e) => updateField('cover_image', e.target.value)}
+                  placeholder="/projects/example.webp…"
+                  className="studio-input w-full px-3 font-mono text-xs"
+                  spellCheck={false}
+                />
+                <p className="text-xs text-[var(--st-text-muted)] mt-1.5">
+                  Use a path from Media Library (e.g. /projects/…) or an external HTTPS image URL.
+                </p>
+              </div>
+              <div className="h-24 rounded-xl border border-[var(--st-border)] bg-[var(--st-elevated)] overflow-hidden flex items-center justify-center">
+                {formData.cover_image ? (
+                  <img
+                    src={formData.cover_image}
+                    alt={formData.title || 'Project cover preview'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1 text-[var(--st-text-muted)]">
+                    <ImageOff className="w-4 h-4" aria-hidden="true" />
+                    <span className="text-[11px]">No preview</span>
+                  </div>
+                )}
+              </div>
             </div>
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">PERFORMANCE SPEC</label>
-              <input
-                type="text"
-                value={formData.performance}
-                onChange={(e) => setFormData({ ...formData, performance: e.target.value })}
-                placeholder="120 FPS / 50ms"
-                className="input input-bordered w-full text-sm bg-base-200 font-mono"
-              />
-            </div>
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">STATUS</label>
-              <input
-                type="text"
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                placeholder="Production / Active"
-                className="input input-bordered w-full text-sm bg-base-200 font-mono"
-              />
-            </div>
-          </div>
+          </section>
 
-          {/* Description */}
+          <hr className="border-[var(--st-border)]" />
+
+          {/* 5. Case Study */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">5. Case Study</h3>
+            <div>
+              <label htmlFor="proj-content" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                Architecture &amp; Implementation Notes (Markdown)
+              </label>
+              <textarea
+                id="proj-content"
+                rows={4}
+                value={formData.content}
+                onChange={(e) => updateField('content', e.target.value)}
+                placeholder="Describe problem statement, system architecture, and outcomes…"
+                className="studio-input w-full p-3"
+              />
+            </div>
+          </section>
+
+          <hr className="border-[var(--st-border)]" />
+
+          {/* 6. Publishing Settings */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--st-text)]">6. Publishing Settings</h3>
+            <div className="flex flex-wrap items-center gap-6">
+              <label className="inline-flex items-center gap-2 text-sm text-[var(--st-text)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.published}
+                  onChange={(e) => updateField('published', e.target.checked)}
+                />
+                <span>Published on public portfolio</span>
+              </label>
+              <label className="inline-flex items-center gap-2 text-sm text-[var(--st-text)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.featured}
+                  onChange={(e) => updateField('featured', e.target.checked)}
+                />
+                <span>Featured project</span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        {/* Sticky Footer */}
+        <div className="px-6 py-3.5 border-t border-[var(--st-border)] bg-[var(--st-sidebar)] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div>
-            <label className="label text-xs font-mono text-base-content/70 pb-1">SHORT SUMMARY *</label>
-            <textarea
-              required
-              rows={2}
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="High-level architecture and mission description..."
-              className="textarea textarea-bordered w-full text-sm bg-base-100"
-            ></textarea>
+            {formData.live_url ? (
+              <a
+                href={formData.live_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--st-accent)] hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Preview Live URL</span>
+              </a>
+            ) : null}
           </div>
-
-          {/* Long Content / Markdown */}
-          <div>
-            <label className="label text-xs font-mono text-base-content/70 pb-1">DEEP DIVE / TECHNICAL SPECIFICATION</label>
-            <textarea
-              rows={5}
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              placeholder="### Architecture & Highlights&#10;- Sub-millisecond latency...&#10;- WebGPU rendering pipeline..."
-              className="textarea textarea-bordered w-full text-sm bg-base-100 font-mono"
-            ></textarea>
-          </div>
-
-          {/* Toggles */}
-          <div className="flex flex-wrap items-center gap-6 pt-2">
-            <label className="cursor-pointer label gap-3">
-              <input
-                type="checkbox"
-                checked={formData.published}
-                onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                className="checkbox checkbox-success"
-              />
-              <span className="label-text font-bold text-sm">Publish on Public Portfolio (Port 5173)</span>
-            </label>
-
-            <label className="cursor-pointer label gap-3">
-              <input
-                type="checkbox"
-                checked={formData.featured}
-                onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                className="checkbox checkbox-warning"
-              />
-              <span className="label-text font-bold text-sm">Feature on Showcase Spotlight</span>
-            </label>
-          </div>
-
-          {/* Footer buttons */}
-          <div className="pt-4 border-t border-white/10 flex justify-end gap-3">
-            <button type="button" onClick={onClose} className="btn btn-ghost text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" onClick={handleRequestClose}>
               Cancel
-            </button>
-            <button type="submit" className="btn btn-primary text-black font-semibold text-xs gap-1.5 font-mono shadow-sm">
-              <Save size={15} />
-              <span>{isEditing ? 'Save Changes' : 'Create Project'}</span>
-            </button>
+            </Button>
+            <Button
+              variant="secondary"
+              loading={saving}
+              onClick={() => submitWithPublish(false)}
+            >
+              Save Draft
+            </Button>
+            <Button
+              variant="primary"
+              loading={saving}
+              onClick={() => submitWithPublish(true)}
+            >
+              <Save className="w-3.5 h-3.5" aria-hidden="true" />
+              {isEditing ? 'Save & Publish' : 'Publish Project'}
+            </Button>
           </div>
-        </form>
-      </div>
+        </div>
+      </motion.div>
     </div>
   );
 }

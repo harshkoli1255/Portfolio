@@ -297,3 +297,48 @@ export async function updateProfile(profileData) {
     body: JSON.stringify(profileData)
   });
 }
+
+// Studio V2: Duplicates, Bulk Actions, Media Library, Inbox Star/Archive, Activity & Health
+export async function fetchDuplicateProjects() {
+  return fetchWithAuth(`${API_BASE}/projects/duplicates`);
+}
+
+export async function bulkProjectAction(payload) {
+  return fetchWithAuth(`${API_BASE}/projects/bulk`, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchMediaLibrary() {
+  return fetchWithAuth(`${API_BASE}/upload/media`);
+}
+
+export async function deleteMediaAsset(url, force = false) {
+  return fetchWithAuth(`${API_BASE}/upload/media`, {
+    method: 'DELETE',
+    body: JSON.stringify({ url, force })
+  });
+}
+
+export async function toggleMessageStar(id, currentStar) {
+  return fetchWithAuth(`${API_BASE}/messages/${id}/star`, {
+    method: 'PATCH',
+    body: JSON.stringify({ starred: !currentStar })
+  });
+}
+
+export async function toggleMessageArchive(id, currentArchive) {
+  return fetchWithAuth(`${API_BASE}/messages/${id}/archive`, {
+    method: 'PATCH',
+    body: JSON.stringify({ archived: !currentArchive })
+  });
+}
+
+export async function fetchActivityLogs() {
+  return fetchWithAuth(`${API_BASE}/activity`);
+}
+
+export async function fetchSystemHealth() {
+  return fetchWithAuth(`${API_BASE}/system-health`);
+}

@@ -1,71 +1,234 @@
-import React, { useState } from 'react';
-import { 
-  GitPullRequest, GitMerge, Plus, Search, ExternalLink, ArrowUp, ArrowDown, 
-  Edit3, Trash2, Globe, Lock, Star, DownloadCloud, CheckSquare, Square, AlertCircle, CheckCircle2 
+import React, { useMemo, useState } from 'react';
+import {
+  GitPullRequest,
+  GitMerge,
+  Plus,
+  ExternalLink,
+  ArrowUp,
+  ArrowDown,
+  Edit3,
+  Trash2,
+  Globe,
+  Lock,
+  Star,
+  DownloadCloud,
+  CheckSquare,
+  Square,
+  AlertCircle,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
-import { 
-  fetchGitHubPRs, importOpenSourcePRs, createOpenSourceContribution, 
-  updateOpenSourceContribution, toggleOpenSourcePublish, toggleOpenSourceFeature, 
-  reorderOpenSource, deleteOpenSourceContribution 
+import {
+  fetchGitHubPRs,
+  importOpenSourcePRs,
+  createOpenSourceContribution,
+  updateOpenSourceContribution,
+  toggleOpenSourcePublish,
+  toggleOpenSourceFeature,
+  reorderOpenSource,
+  deleteOpenSourceContribution,
 } from '../services/api';
+import {
+  PageHeader,
+  StatCard,
+  Button,
+  SearchInput,
+  StatusBadge,
+  EmptyState,
+  ActionMenu,
+} from './ui/StudioPrimitives';
 
-export default function OpenSourceManager({ contributions = [], onRefresh, defaultUsername = 'harshkoli1255' }) {
+function isSampleContribution(item) {
+  return Boolean(item?.is_demo || (item?.title && item.title.trim().startsWith('[Sample]')));
+}
+
+function getGitHubStatusBadge(status) {
+  const s = (status || 'open').toLowerCase();
+  if (s === 'merged') return { label: 'Merged', tone: 'merged' };
+  if (s === 'open') return { label: 'Open', tone: 'success' };
+  if (s === 'closed') return { label: 'Closed', tone: 'danger' };
+  if (s === 'draft') return { label: 'GitHub Draft', tone: 'neutral' };
+  return { label: status || 'Open', tone: 'neutral' };
+}
+
+export default function OpenSourceManager({
+  contributions = [],
+  onRefresh,
+  defaultUsername = 'harshkoli1255',
+}) {
   const [activeSubTab, setActiveSubTab] = useState('inventory'); // 'inventory' | 'import'
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [repoFilter, setRepoFilter] = useState('ALL');
+  const [ghStatusFilter, setGhStatusFilter] = useState('ALL');
+  const [pubFilter, setPubFilter] = useState('ALL');
+  const [featuredFilter, setFeaturedFilter] = useState('ALL');
+  const [languageFilter, setLanguageFilter] = useState('ALL');
+  const [showSamples, setShowSamples] = useState(false);
 
   // GitHub Import state
   const [username, setUsername] = useState(defaultUsername);
   const [fetchingPRs, setFetchingPRs] = useState(false);
   const [fetchedPRs, setFetchedPRs] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
-  const [publishImmediately, setPublishImmediately] = useState(false); // drafts by default
+  const [publishImmediately, setPublishImmediately] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNotice, setImportNotice] = useState(null);
 
   // Edit / Create modal state
   const [editingPR, setEditingPR] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [savingForm, setSavingForm] = useState(false);
+  const [formError, setFormError] = useState('');
   const [formState, setFormState] = useState({
-    title: '', org: '', repo: '', pr_number: 1, pr_url: '', issue_url: '',
-    language: 'TypeScript', description: '', date: '', status: 'merged',
-    featured: false, published: true
+    title: '',
+    org: '',
+    repo: '',
+    pr_number: 1,
+    pr_url: '',
+    issue_url: '',
+    language: 'TypeScript',
+    description: '',
+    date: '',
+    status: 'merged',
+    featured: false,
+    published: true,
   });
 
-  // Filtered contributions
-  const filtered = contributions.filter(c => {
-    const matchesSearch = 
-      c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.org.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.repo.toLowerCase().includes(searchTerm.toLowerCase());
+  const genuineContributions = useMemo(
+    () => contributions.filter((c) => !isSampleContribution(c)),
+    [contributions]
+  );
+  const sampleCount = contributions.length - genuineContributions.length;
 
-    const matchesStatus = 
-      statusFilter === 'ALL' ||
-      (statusFilter === 'MERGED' && c.status === 'merged') ||
-      (statusFilter === 'PUBLISHED' && c.published) ||
-      (statusFilter === 'DRAFT' && !c.published);
+  const stats = useMemo(() => {
+    const base = genuineContributions;
+    return {
+      total: base.length,
+      merged: base.filter((c) => c.status === 'merged').length,
+      open: base.filter((c) => c.status === 'open').length,
+      closed: base.filter((c) => c.status === 'closed').length,
+      draft: base.filter((c) => c.status === 'draft').length,
+    };
+  }, [genuineContributions]);
 
-    return matchesSearch && matchesStatus;
-  });
+  const repos = useMemo(() => {
+    const set = new Set();
+    contributions.forEach((c) => {
+      const label = c.org && c.repo ? `${c.org}/${c.repo}` : c.repo || c.org;
+      if (label) set.add(label);
+    });
+    return Array.from(set).sort();
+  }, [contributions]);
+
+  const languages = useMemo(() => {
+    const set = new Set();
+    contributions.forEach((c) => {
+      if (c.language) set.add(c.language);
+    });
+    return Array.from(set).sort();
+  }, [contributions]);
+
+  const filtered = useMemo(() => {
+    return contributions.filter((c) => {
+      if (!showSamples && isSampleContribution(c)) return false;
+
+      const q = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        (c.title || '').toLowerCase().includes(q) ||
+        (c.org || '').toLowerCase().includes(q) ||
+        (c.repo || '').toLowerCase().includes(q) ||
+        String(c.pr_number || '').includes(q);
+
+      const repoLabel = c.org && c.repo ? `${c.org}/${c.repo}` : c.repo || c.org;
+      const matchesRepo = repoFilter === 'ALL' || repoLabel === repoFilter;
+      const matchesGh = ghStatusFilter === 'ALL' || (c.status || '').toLowerCase() === ghStatusFilter;
+      const matchesPub =
+        pubFilter === 'ALL' ||
+        (pubFilter === 'LIVE' && c.published) ||
+        (pubFilter === 'DRAFT' && !c.published);
+      const matchesFeatured =
+        featuredFilter === 'ALL' ||
+        (featuredFilter === 'FEATURED' && c.featured) ||
+        (featuredFilter === 'STANDARD' && !c.featured);
+      const matchesLang = languageFilter === 'ALL' || c.language === languageFilter;
+
+      return (
+        matchesSearch &&
+        matchesRepo &&
+        matchesGh &&
+        matchesPub &&
+        matchesFeatured &&
+        matchesLang
+      );
+    });
+  }, [
+    contributions,
+    showSamples,
+    searchTerm,
+    repoFilter,
+    ghStatusFilter,
+    pubFilter,
+    featuredFilter,
+    languageFilter,
+  ]);
+
+  const openCreateModal = () => {
+    setFormError('');
+    setFormState({
+      title: '',
+      org: '',
+      repo: '',
+      pr_number: 1,
+      pr_url: '',
+      issue_url: '',
+      language: 'TypeScript',
+      description: '',
+      date: new Date().toISOString().split('T')[0],
+      status: 'merged',
+      featured: false,
+      published: false,
+    });
+    setEditingPR(null);
+    setIsCreating(true);
+  };
+
+  const openEditModal = (pr) => {
+    setFormError('');
+    setEditingPR(pr);
+    setFormState({
+      title: pr.title || '',
+      org: pr.org || '',
+      repo: pr.repo || '',
+      pr_number: pr.pr_number || 1,
+      pr_url: pr.pr_url || '',
+      issue_url: pr.issue_url || '',
+      language: pr.language || 'TypeScript',
+      description: pr.description || '',
+      date: pr.date || '',
+      status: pr.status || 'merged',
+      featured: Boolean(pr.featured),
+      published: Boolean(pr.published),
+    });
+    setIsCreating(true);
+  };
 
   const handleFetchPRs = async (e) => {
     e.preventDefault();
     if (!username.trim()) return;
-
     setFetchingPRs(true);
     setImportNotice(null);
     try {
       const data = await fetchGitHubPRs(username.trim());
       setFetchedPRs(data);
-      // Preselect unimported PRs
-      const unimported = data.filter(d => !d.already_imported);
-      setSelectedIds(new Set(unimported.slice(0, 5).map(p => p.github_pr_id)));
+      const unimported = data.filter((d) => !d.already_imported);
+      setSelectedIds(new Set(unimported.slice(0, 5).map((p) => p.github_pr_id)));
       setImportNotice({
         success: true,
-        text: `Found ${data.length} pull requests authored by @${username}`
+        text: `Found ${data.length} pull requests authored by @${username.trim()}.`,
       });
     } catch (err) {
-      setImportNotice({ success: false, text: err.message || 'Failed to fetch PRs' });
+      setImportNotice({ success: false, text: err.message || 'Failed to fetch pull requests.' });
       setFetchedPRs([]);
     } finally {
       setFetchingPRs(false);
@@ -80,21 +243,17 @@ export default function OpenSourceManager({ contributions = [], onRefresh, defau
   };
 
   const handleImportPRs = async () => {
-    const toImport = fetchedPRs.filter(p => selectedIds.has(p.github_pr_id));
-    if (toImport.length === 0) {
-      alert('Select at least one pull request to import.');
-      return;
-    }
-
+    const toImport = fetchedPRs.filter((p) => selectedIds.has(p.github_pr_id));
+    if (toImport.length === 0) return;
     setImporting(true);
     try {
       const res = await importOpenSourcePRs(toImport, publishImmediately);
       setImportNotice({
         success: true,
-        text: `Successfully imported ${res.importedCount} pull requests! (${res.skippedCount} duplicates skipped)`
+        text: `Imported ${res.importedCount} pull requests (${res.skippedCount} duplicates skipped).`,
       });
       setSelectedIds(new Set());
-      if (onRefresh) onRefresh();
+      onRefresh?.();
     } catch (err) {
       setImportNotice({ success: false, text: err.message });
     } finally {
@@ -103,27 +262,21 @@ export default function OpenSourceManager({ contributions = [], onRefresh, defau
   };
 
   const handleMovePR = async (id, direction) => {
-    const idx = contributions.findIndex(c => c.id === id);
+    const idx = contributions.findIndex((c) => c.id === id);
     if (idx === -1) return;
     const targetIdx = direction === 'UP' ? idx - 1 : idx + 1;
     if (targetIdx < 0 || targetIdx >= contributions.length) return;
-
     const next = [...contributions];
-    const temp = next[idx];
-    next[idx] = next[targetIdx];
-    next[targetIdx] = temp;
-
+    [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
     const payload = next.map((item, i) => ({ id: item.id, order_index: i + 1 }));
-    try {
-      await reorderOpenSource(payload);
-      if (onRefresh) onRefresh();
-    } catch (err) {
-      alert('Failed to reorder: ' + err.message);
-    }
+    await reorderOpenSource(payload);
+    onRefresh?.();
   };
 
   const handleSaveModal = async (e) => {
     e.preventDefault();
+    setFormError('');
+    setSavingForm(true);
     try {
       if (editingPR?.id) {
         await updateOpenSourceContribution(editingPR.id, formState);
@@ -132,499 +285,635 @@ export default function OpenSourceManager({ contributions = [], onRefresh, defau
       }
       setEditingPR(null);
       setIsCreating(false);
-      if (onRefresh) onRefresh();
+      onRefresh?.();
     } catch (err) {
-      alert('Operation failed: ' + err.message);
+      setFormError(err.message || 'Failed to save contribution.');
+    } finally {
+      setSavingForm(false);
     }
+  };
+
+  const handleDeletePR = async (pr) => {
+    if (!window.confirm(`Delete "${pr.title}" from Open Source inventory?`)) return;
+    await deleteOpenSourceContribution(pr.id);
+    onRefresh?.();
   };
 
   return (
     <div className="space-y-6">
-      {/* Top Header & Subtabs */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div>
-          <h2 className="text-xl font-bold text-base-content flex items-center gap-2">
-            <GitPullRequest size={20} className="text-primary" />
-            <span>Open Source Contributions & PR Management</span>
-          </h2>
-          <p className="text-xs text-base-content/50 font-mono mt-0.5">
-            Manage upstream pull requests, ecosystem impact metrics, and organization affiliations.
-          </p>
-        </div>
+      <PageHeader
+        title="Open Source"
+        description="Manage and showcase your upstream contributions."
+        actions={
+          <>
+            <Button
+              variant={activeSubTab === 'import' ? 'primary' : 'secondary'}
+              size="md"
+              onClick={() =>
+                setActiveSubTab((t) => (t === 'import' ? 'inventory' : 'import'))
+              }
+            >
+              <DownloadCloud className="w-4 h-4" aria-hidden="true" />
+              {activeSubTab === 'import' ? 'Back to Contributions' : 'Import PRs'}
+            </Button>
+            <Button variant="primary" size="md" onClick={openCreateModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              Add Manual PR
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2 font-mono text-xs">
-          <button
-            onClick={() => setActiveSubTab('inventory')}
-            className={`btn btn-sm ${activeSubTab === 'inventory' ? 'btn-primary text-black font-bold' : 'btn-ghost'}`}
-          >
-            Contributions List ({contributions.length})
-          </button>
-          <button
-            onClick={() => setActiveSubTab('import')}
-            className={`btn btn-sm ${activeSubTab === 'import' ? 'btn-primary text-black font-bold' : 'btn-ghost'}`}
-          >
-            <DownloadCloud size={14} /> Import from GitHub
-          </button>
-        </div>
+      {/* Genuine Contribution Summary Cards (sample records excluded) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <StatCard label="Genuine PRs" value={stats.total} icon={GitPullRequest} tone="accent" />
+        <StatCard label="Merged" value={stats.merged} icon={GitMerge} tone="merged" />
+        <StatCard label="Open" value={stats.open} icon={GitPullRequest} tone="success" />
+        <StatCard label="Closed" value={stats.closed} icon={GitPullRequest} tone="danger" />
+        <StatCard label="GitHub Draft" value={stats.draft} icon={GitPullRequest} tone="muted" />
       </div>
 
-      {/* INVENTORY TAB */}
-      {activeSubTab === 'inventory' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
-              <input
-                type="text"
+      {activeSubTab === 'inventory' ? (
+        <>
+          {/* Filter Toolbar */}
+          <div className="studio-card p-3.5 flex flex-col gap-3">
+            <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+              <SearchInput
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by PR title, org, or repository..."
-                className="input input-bordered w-full pl-10 text-xs font-sans bg-base-200"
+                onClear={() => setSearchTerm('')}
+                placeholder="Search PR title, repo, or number…"
+                ariaLabel="Search contributions"
+                className="flex-1 min-w-[220px]"
               />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="select select-bordered text-xs font-mono bg-base-200"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="MERGED">Merged Only</option>
-                <option value="PUBLISHED">Published Online</option>
-                <option value="DRAFT">Drafts (Unpublished)</option>
-              </select>
-
-              <button
-                onClick={() => {
-                  setFormState({
-                    title: '', org: '', repo: '', pr_number: 1, pr_url: '', issue_url: '',
-                    language: 'TypeScript', description: '', date: new Date().toISOString().substring(0, 10),
-                    status: 'merged', featured: false, published: true
-                  });
-                  setIsCreating(true);
-                }}
-                className="btn btn-sm btn-primary text-black font-semibold text-xs gap-1.5 font-mono"
-              >
-                <Plus size={15} /> Add Manual PR
-              </button>
-            </div>
-          </div>
-
-          {/* Contributions Table */}
-          <div className="admin-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="table table-zebra w-full text-xs">
-                <thead className="bg-base-300/60 font-mono text-[11px] uppercase text-base-content/70">
-                  <tr>
-                    <th className="w-14 text-center">Rank</th>
-                    <th>Pull Request & Organization</th>
-                    <th>Status</th>
-                    <th>Language</th>
-                    <th>Featured</th>
-                    <th>Published</th>
-                    <th className="text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((pr, idx) => (
-                    <tr key={pr.id} className="hover:bg-base-300/40 transition-colors">
-                      {/* Reorder */}
-                      <td className="text-center font-mono">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <button
-                            onClick={() => handleMovePR(pr.id, 'UP')}
-                            disabled={idx === 0}
-                            className="btn btn-xs btn-ghost btn-square text-base-content/60 hover:text-primary disabled:opacity-20"
-                          >
-                            <ArrowUp size={12} />
-                          </button>
-                          <span className="font-bold text-[11px]">{pr.order_index}</span>
-                          <button
-                            onClick={() => handleMovePR(pr.id, 'DOWN')}
-                            disabled={idx === filtered.length - 1}
-                            className="btn btn-xs btn-ghost btn-square text-base-content/60 hover:text-primary disabled:opacity-20"
-                          >
-                            <ArrowDown size={12} />
-                          </button>
-                        </div>
-                      </td>
-
-                      {/* Info */}
-                      <td>
-                        <div className="font-bold text-sm text-base-content flex items-center gap-1.5">
-                          <span>{pr.title}</span>
-                          <span className="font-mono text-xs text-base-content/40">#{pr.pr_number}</span>
-                          <a href={pr.pr_url} target="_blank" rel="noreferrer" className="text-base-content/40 hover:text-primary">
-                            <ExternalLink size={12} />
-                          </a>
-                        </div>
-                        <div className="text-xs text-primary/80 font-mono mt-0.5">
-                          @{pr.org}/{pr.repo}
-                        </div>
-                        {pr.description && (
-                          <div className="text-xs text-base-content/60 line-clamp-1 mt-1">
-                            {pr.description}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Status */}
-                      <td>
-                        <span className={`badge badge-xs font-mono uppercase ${
-                          pr.status === 'merged' ? 'badge-success text-black font-bold' : 'badge-neutral'
-                        }`}>
-                          {pr.status}
-                        </span>
-                      </td>
-
-                      {/* Language */}
-                      <td className="font-mono text-[11px] text-base-content/70">
-                        {pr.language}
-                      </td>
-
-                      {/* Featured */}
-                      <td>
-                        <button
-                          onClick={async () => {
-                            await toggleOpenSourceFeature(pr.id, pr.featured);
-                            if (onRefresh) onRefresh();
-                          }}
-                          className={`btn btn-xs font-mono ${pr.featured ? 'btn-warning text-black font-bold' : 'btn-ghost text-base-content/40'}`}
-                        >
-                          <Star size={11} className={pr.featured ? 'fill-current' : ''} />
-                          <span>{pr.featured ? 'Featured' : 'Standard'}</span>
-                        </button>
-                      </td>
-
-                      {/* Published */}
-                      <td>
-                        <button
-                          onClick={async () => {
-                            await toggleOpenSourcePublish(pr.id, pr.published);
-                            if (onRefresh) onRefresh();
-                          }}
-                          className={`btn btn-xs font-mono ${pr.published ? 'btn-success text-black font-bold' : 'btn-outline btn-error text-error'}`}
-                        >
-                          {pr.published ? <Globe size={11} /> : <Lock size={11} />}
-                          <span>{pr.published ? 'Live' : 'Draft'}</span>
-                        </button>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => {
-                              setFormState({
-                                title: pr.title, org: pr.org, repo: pr.repo, pr_number: pr.pr_number,
-                                pr_url: pr.pr_url, issue_url: pr.issue_url || '', language: pr.language || 'TypeScript',
-                                description: pr.description || '', date: pr.date || '', status: pr.status || 'merged',
-                                featured: Boolean(pr.featured), published: Boolean(pr.published)
-                              });
-                              setEditingPR(pr);
-                            }}
-                            className="btn btn-xs btn-ghost btn-square text-base-content/70 hover:text-primary"
-                          >
-                            <Edit3 size={13} />
-                          </button>
-                          <button
-                            onClick={async () => {
-                              if (!window.confirm(`Delete contribution "${pr.title}"?`)) return;
-                              await deleteOpenSourceContribution(pr.id);
-                              if (onRefresh) onRefresh();
-                            }}
-                            className="btn btn-xs btn-ghost btn-square text-base-content/70 hover:text-error"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter by repository"
+                  value={repoFilter}
+                  onChange={(e) => setRepoFilter(e.target.value)}
+                  className="studio-input px-2.5 h-9 text-xs"
+                >
+                  <option value="ALL">All Repositories</option>
+                  {repos.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
                   ))}
-
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="text-center py-12 text-base-content/50 font-mono">
-                        No contributions cataloged yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                </select>
+                <select
+                  aria-label="Filter by GitHub status"
+                  value={ghStatusFilter}
+                  onChange={(e) => setGhStatusFilter(e.target.value)}
+                  className="studio-input px-2.5 h-9 text-xs"
+                >
+                  <option value="ALL">All GitHub Statuses</option>
+                  <option value="merged">Merged</option>
+                  <option value="open">Open</option>
+                  <option value="closed">Closed</option>
+                  <option value="draft">GitHub Draft</option>
+                </select>
+                <select
+                  aria-label="Filter by portfolio visibility"
+                  value={pubFilter}
+                  onChange={(e) => setPubFilter(e.target.value)}
+                  className="studio-input px-2.5 h-9 text-xs"
+                >
+                  <option value="ALL">All Visibility</option>
+                  <option value="LIVE">Live on Portfolio</option>
+                  <option value="DRAFT">Hidden Draft</option>
+                </select>
+                <select
+                  aria-label="Filter by featured state"
+                  value={featuredFilter}
+                  onChange={(e) => setFeaturedFilter(e.target.value)}
+                  className="studio-input px-2.5 h-9 text-xs"
+                >
+                  <option value="ALL">All Priority</option>
+                  <option value="FEATURED">Featured</option>
+                  <option value="STANDARD">Standard</option>
+                </select>
+                <select
+                  aria-label="Filter by language"
+                  value={languageFilter}
+                  onChange={(e) => setLanguageFilter(e.target.value)}
+                  className="studio-input px-2.5 h-9 text-xs"
+                >
+                  <option value="ALL">All Languages</option>
+                  {languages.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            {sampleCount > 0 ? (
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--st-border)] text-xs">
+                <span className="text-[var(--st-text-muted)]">
+                  {sampleCount} sample contribution{sampleCount > 1 ? 's' : ''} excluded from professional statistics.
+                </span>
+                <label className="inline-flex items-center gap-2 cursor-pointer text-[var(--st-text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={showSamples}
+                    onChange={(e) => setShowSamples(e.target.checked)}
+                    className="rounded border-[var(--st-border)]"
+                  />
+                  <span>Show sample records</span>
+                </label>
+              </div>
+            ) : null}
           </div>
-        </div>
-      )}
 
-      {/* GITHUB IMPORT SUBTAB */}
-      {activeSubTab === 'import' && (
-        <div className="space-y-6">
-          <form onSubmit={handleFetchPRs} className="admin-card p-6 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
-            <div className="flex-1">
-              <label className="label text-xs font-mono text-base-content/70 pb-1">
-                GITHUB USERNAME (SEARCHES ALL PUBLIC PULL REQUESTS ACROSS ALL REPOS)
-              </label>
-              <input
-                type="text"
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. saadeghi"
-                className="input input-bordered w-full text-sm font-mono bg-base-100"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={fetchingPRs}
-              className="btn btn-primary text-black font-semibold text-xs gap-2 font-mono"
-            >
-              {fetchingPRs ? (
-                <span className="loading loading-spinner loading-xs"></span>
-              ) : (
-                <>
-                  <Search size={14} />
-                  <span>Fetch Upstream PRs</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          {importNotice && (
-            <div className={`p-4 rounded-xl font-mono text-xs flex items-center gap-2 ${
-              importNotice.success ? 'bg-success/15 border border-success/40 text-success' : 'bg-error/15 border border-error/40 text-error'
-            }`}>
-              {importNotice.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-              <span>{importNotice.text}</span>
-            </div>
-          )}
-
-          {fetchedPRs.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-base-200 border border-white/5 font-mono text-xs">
-                <div className="flex items-center gap-3">
-                  <span className="text-base-content/70">
-                    Selected PRs: <strong className="text-primary">{selectedIds.size}</strong> of {fetchedPRs.length}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <label className="cursor-pointer label gap-2 py-0">
-                    <input
-                      type="checkbox"
-                      checked={publishImmediately}
-                      onChange={(e) => setPublishImmediately(e.target.checked)}
-                      className="checkbox checkbox-xs checkbox-success"
-                    />
-                    <span className="text-xs">Publish Immediately (otherwise saved as Draft)</span>
-                  </label>
-
-                  <button
-                    onClick={handleImportPRs}
-                    disabled={importing || selectedIds.size === 0}
-                    className="btn btn-xs btn-primary text-black font-semibold gap-1.5 font-mono"
-                  >
-                    {importing ? <span className="loading loading-spinner loading-xs"></span> : <DownloadCloud size={13} />}
-                    <span>Import Selected ({selectedIds.size})</span>
-                  </button>
-                </div>
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={GitPullRequest}
+              title="No matching contributions"
+              description="Adjust your search or filters, or import pull requests from GitHub."
+              action={
+                <Button variant="secondary" size="sm" onClick={() => setActiveSubTab('import')}>
+                  Import from GitHub
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block studio-card overflow-visible">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--st-border)] text-xs font-medium text-[var(--st-text-muted)]">
+                      <th className="py-3 px-4 w-[44%]">Contribution</th>
+                      <th className="py-3 px-4">GitHub Status</th>
+                      <th className="py-3 px-4">Language</th>
+                      <th className="py-3 px-4">Featured</th>
+                      <th className="py-3 px-4">Portfolio</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--st-border)]">
+                    {filtered.map((pr) => {
+                      const gh = getGitHubStatusBadge(pr.status);
+                      const sample = isSampleContribution(pr);
+                      return (
+                        <tr
+                          key={pr.id}
+                          className="hover:bg-[var(--st-elevated)]/40 transition-colors"
+                        >
+                          <td className="py-3.5 px-4 align-top">
+                            <div className="flex items-start gap-3 min-w-0">
+                              <span
+                                className="w-8 h-8 rounded-lg bg-[var(--st-elevated)] border border-[var(--st-border)] flex items-center justify-center shrink-0 mt-0.5"
+                                style={{
+                                  color:
+                                    pr.status === 'merged'
+                                      ? 'var(--st-merged)'
+                                      : pr.status === 'open'
+                                      ? 'var(--st-success)'
+                                      : 'var(--st-text-muted)',
+                                }}
+                                aria-hidden="true"
+                              >
+                                {pr.status === 'merged' ? (
+                                  <GitMerge className="w-4 h-4" />
+                                ) : (
+                                  <GitPullRequest className="w-4 h-4" />
+                                )}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start gap-2 flex-wrap">
+                                  <span className="text-sm font-medium text-[var(--st-text)] leading-snug break-words">
+                                    {pr.title}
+                                  </span>
+                                  {sample ? (
+                                    <StatusBadge tone="warning">Sample</StatusBadge>
+                                  ) : null}
+                                </div>
+                                <div className="mt-1 flex items-center gap-2 text-xs text-[var(--st-text-muted)] flex-wrap">
+                                  <span className="font-mono">
+                                    {pr.org}/{pr.repo}
+                                  </span>
+                                  <span>·</span>
+                                  <span className="font-mono tabular-nums">#{pr.pr_number}</span>
+                                  {pr.pr_url ? (
+                                    <a
+                                      href={pr.pr_url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 text-[var(--st-accent)] hover:underline"
+                                    >
+                                      <span>View PR</span>
+                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                    </a>
+                                  ) : null}
+                                </div>
+                                {pr.description ? (
+                                  <p className="mt-1 text-xs text-[var(--st-text-secondary)] line-clamp-1">
+                                    {pr.description}
+                                  </p>
+                                ) : null}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 align-middle">
+                            <StatusBadge tone={gh.tone} dot>
+                              {gh.label}
+                            </StatusBadge>
+                          </td>
+                          <td className="py-3.5 px-4 align-middle text-xs font-medium text-[var(--st-text-secondary)] whitespace-nowrap">
+                            {pr.language || '—'}
+                          </td>
+                          <td className="py-3.5 px-4 align-middle">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await toggleOpenSourceFeature(pr.id);
+                                onRefresh?.();
+                              }}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors studio-focus ${
+                                pr.featured
+                                  ? 'bg-[color-mix(in_srgb,var(--st-warning)_14%,transparent)] border-[color-mix(in_srgb,var(--st-warning)_35%,transparent)] text-[var(--st-warning)]'
+                                  : 'bg-transparent border-[var(--st-border)] text-[var(--st-text-muted)] hover:text-[var(--st-text)]'
+                              }`}
+                            >
+                              <Star
+                                className={`w-3.5 h-3.5 ${pr.featured ? 'fill-current' : ''}`}
+                                aria-hidden="true"
+                              />
+                              <span>{pr.featured ? 'Featured' : 'Standard'}</span>
+                            </button>
+                          </td>
+                          <td className="py-3.5 px-4 align-middle">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await toggleOpenSourcePublish(pr.id);
+                                onRefresh?.();
+                              }}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors studio-focus ${
+                                pr.published
+                                  ? 'bg-[color-mix(in_srgb,var(--st-success)_14%,transparent)] border-[color-mix(in_srgb,var(--st-success)_35%,transparent)] text-[var(--st-success)]'
+                                  : 'bg-transparent border-[var(--st-border)] text-[var(--st-text-muted)] hover:text-[var(--st-text)]'
+                              }`}
+                            >
+                              {pr.published ? (
+                                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                              ) : (
+                                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                              )}
+                              <span>{pr.published ? 'Live' : 'Draft'}</span>
+                            </button>
+                          </td>
+                          <td className="py-3.5 px-4 align-middle text-right">
+                            <ActionMenu
+                              ariaLabel={`Actions for ${pr.title}`}
+                              items={[
+                                {
+                                  label: 'Edit details',
+                                  Icon: Edit3,
+                                  onClick: () => openEditModal(pr),
+                                },
+                                {
+                                  label: 'Move up',
+                                  Icon: ArrowUp,
+                                  onClick: () => handleMovePR(pr.id, 'UP'),
+                                },
+                                {
+                                  label: 'Move down',
+                                  Icon: ArrowDown,
+                                  onClick: () => handleMovePR(pr.id, 'DOWN'),
+                                },
+                                ...(pr.pr_url
+                                  ? [
+                                      {
+                                        label: 'Open on GitHub',
+                                        Icon: ExternalLink,
+                                        onClick: () => window.open(pr.pr_url, '_blank', 'noopener'),
+                                      },
+                                    ]
+                                  : []),
+                                { divider: true },
+                                {
+                                  label: 'Delete',
+                                  Icon: Trash2,
+                                  danger: true,
+                                  onClick: () => handleDeletePR(pr),
+                                },
+                              ]}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {fetchedPRs.map(pr => {
-                  const isSelected = selectedIds.has(pr.github_pr_id);
-                  const isAlreadyImported = pr.already_imported;
-
+              {/* Mobile / Tablet Cards */}
+              <div className="lg:hidden space-y-3">
+                {filtered.map((pr) => {
+                  const gh = getGitHubStatusBadge(pr.status);
                   return (
-                    <div
-                      key={pr.github_pr_id}
-                      onClick={() => !isAlreadyImported && toggleSelectPR(pr.github_pr_id)}
-                      className={`admin-card p-5 border transition-all ${
-                        isAlreadyImported 
-                          ? 'opacity-50 cursor-not-allowed border-white/5 bg-base-300/30'
-                          : isSelected 
-                          ? 'border-primary/60 bg-primary/5 cursor-pointer shadow-sm' 
-                          : 'border-white/5 hover:border-white/20 cursor-pointer'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            disabled={isAlreadyImported}
-                            onChange={() => {}}
-                            className="checkbox checkbox-xs checkbox-primary"
-                          />
-                          <h4 className="font-bold text-sm text-base-content line-clamp-1">
+                    <div key={pr.id} className="studio-card p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-medium text-[var(--st-text)] leading-snug">
                             {pr.title}
-                          </h4>
+                          </h3>
+                          <p className="text-xs font-mono text-[var(--st-text-muted)] mt-1">
+                            {pr.org}/{pr.repo} #{pr.pr_number}
+                          </p>
                         </div>
-                        <span className="font-mono text-xs text-base-content/40">#{pr.pr_number}</span>
+                        <ActionMenu
+                          ariaLabel={`Actions for ${pr.title}`}
+                          items={[
+                            { label: 'Edit', Icon: Edit3, onClick: () => openEditModal(pr) },
+                            {
+                              label: pr.published ? 'Unpublish' : 'Publish',
+                              Icon: pr.published ? Lock : Globe,
+                              onClick: async () => {
+                                await toggleOpenSourcePublish(pr.id);
+                                onRefresh?.();
+                              },
+                            },
+                            { divider: true },
+                            {
+                              label: 'Delete',
+                              Icon: Trash2,
+                              danger: true,
+                              onClick: () => handleDeletePR(pr),
+                            },
+                          ]}
+                        />
                       </div>
-
-                      <div className="text-xs text-primary font-mono mb-2">
-                        @{pr.org}/{pr.repo}
-                      </div>
-
-                      {pr.description && (
-                        <p className="text-xs text-base-content/60 line-clamp-2 mb-3">
-                          {pr.description}
-                        </p>
-                      )}
-
-                      <div className="flex items-center justify-between font-mono text-[11px] text-base-content/50 pt-2 border-t border-white/5">
-                        <span className={`badge badge-xs uppercase ${pr.status === 'merged' ? 'badge-success text-black' : 'badge-neutral'}`}>
-                          {pr.status}
-                        </span>
-                        {isAlreadyImported ? (
-                          <span className="text-warning font-mono">Already Imported</span>
-                        ) : (
-                          <span>{pr.date}</span>
-                        )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge tone={gh.tone} dot>
+                          {gh.label}
+                        </StatusBadge>
+                        <StatusBadge tone={pr.published ? 'success' : 'neutral'}>
+                          {pr.published ? 'Live' : 'Draft'}
+                        </StatusBadge>
+                        {pr.language ? <StatusBadge>{pr.language}</StatusBadge> : null}
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
+        </>
+      ) : (
+        /* GITHUB PR IMPORT VIEW */
+        <div className="studio-card p-5 space-y-4">
+          <form onSubmit={handleFetchPRs} className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1">
+              <label htmlFor="gh-pr-user" className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1.5">
+                GitHub Username
+              </label>
+              <input
+                id="gh-pr-user"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="harshkoli1255…"
+                className="studio-input w-full px-3"
+                spellCheck={false}
+              />
+            </div>
+            <div className="flex items-end">
+              <Button type="submit" variant="primary" loading={fetchingPRs}>
+                Fetch Pull Requests
+              </Button>
+            </div>
+          </form>
+
+          {importNotice ? (
+            <div
+              className="p-3 rounded-lg border text-xs flex items-center gap-2"
+              style={{
+                borderColor: importNotice.success
+                  ? 'color-mix(in srgb, var(--st-success) 40%, transparent)'
+                  : 'color-mix(in srgb, var(--st-danger) 40%, transparent)',
+                color: importNotice.success ? 'var(--st-success)' : 'var(--st-danger)',
+              }}
+            >
+              {importNotice.success ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{importNotice.text}</span>
+            </div>
+          ) : null}
+
+          {fetchedPRs.length > 0 ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--st-border)]">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--st-text-secondary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={publishImmediately}
+                    onChange={(e) => setPublishImmediately(e.target.checked)}
+                  />
+                  <span>Publish imported PRs immediately</span>
+                </label>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  loading={importing}
+                  disabled={selectedIds.size === 0}
+                  onClick={handleImportPRs}
+                >
+                  Import Selected ({selectedIds.size})
+                </Button>
+              </div>
+              <div className="divide-y divide-[var(--st-border)] border border-[var(--st-border)] rounded-xl overflow-hidden">
+                {fetchedPRs.map((pr) => {
+                  const selected = selectedIds.has(pr.github_pr_id);
+                  return (
+                    <button
+                      key={pr.github_pr_id}
+                      type="button"
+                      disabled={pr.already_imported}
+                      onClick={() => toggleSelectPR(pr.github_pr_id)}
+                      className="w-full p-3.5 text-left flex items-start gap-3 hover:bg-[var(--st-elevated)]/50 disabled:opacity-50 cursor-pointer"
+                    >
+                      {selected ? (
+                        <CheckSquare className="w-4 h-4 text-[var(--st-accent)] shrink-0 mt-0.5" />
+                      ) : (
+                        <Square className="w-4 h-4 text-[var(--st-text-muted)] shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-medium text-[var(--st-text)]">{pr.title}</div>
+                        <div className="text-xs text-[var(--st-text-muted)] font-mono mt-0.5">
+                          {pr.org}/{pr.repo} #{pr.pr_number} · {pr.status}
+                        </div>
+                      </div>
+                      {pr.already_imported ? <StatusBadge>Imported</StatusBadge> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
-      {/* CREATE / EDIT MODAL */}
-      {(isCreating || editingPR) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-base-200 border border-white/10 rounded-2xl w-full max-w-xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-bold text-base-content mb-4">
-              {editingPR ? 'Edit Contribution Record' : 'Add Manual Open Source Contribution'}
-            </h3>
-
-            <form onSubmit={handleSaveModal} className="space-y-4">
+      {/* Create / Edit Modal */}
+      {isCreating ? (
+        <div className="modal" role="dialog" aria-modal="true" aria-label={editingPR ? 'Edit Pull Request' : 'Add Pull Request'}>
+          <div className="modal-box">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--st-border)]">
+              <h2 className="text-base font-semibold text-[var(--st-text)]">
+                {editingPR ? 'Edit Contribution' : 'Add Manual Pull Request'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsCreating(false)}
+                aria-label="Close modal"
+                className="p-1 rounded-lg text-[var(--st-text-muted)] hover:text-[var(--st-text)] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveModal} className="mt-4 space-y-4">
+              {formError ? (
+                <div className="p-3 rounded-lg border border-[var(--st-danger)]/40 text-xs text-[var(--st-danger)]">
+                  {formError}
+                </div>
+              ) : null}
               <div>
-                <label className="label text-xs font-mono text-base-content/70 pb-1">PR TITLE *</label>
+                <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                  Pull Request Title *
+                </label>
                 <input
-                  type="text"
                   required
+                  type="text"
                   value={formState.title}
                   onChange={(e) => setFormState({ ...formState, title: e.target.value })}
-                  className="input input-bordered w-full text-sm bg-base-100"
+                  className="studio-input w-full px-3"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="label text-xs font-mono text-base-content/70 pb-1">ORGANIZATION / OWNER *</label>
+                  <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                    Organization *
+                  </label>
                   <input
-                    type="text"
                     required
+                    type="text"
                     value={formState.org}
                     onChange={(e) => setFormState({ ...formState, org: e.target.value })}
-                    placeholder="e.g. facebook"
-                    className="input input-bordered w-full text-sm bg-base-100 font-mono"
+                    className="studio-input w-full px-3 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="label text-xs font-mono text-base-content/70 pb-1">REPOSITORY *</label>
+                  <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                    Repository *
+                  </label>
                   <input
-                    type="text"
                     required
+                    type="text"
                     value={formState.repo}
                     onChange={(e) => setFormState({ ...formState, repo: e.target.value })}
-                    placeholder="e.g. react"
-                    className="input input-bordered w-full text-sm bg-base-100 font-mono"
+                    className="studio-input w-full px-3 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                    PR Number
+                  </label>
+                  <input
+                    type="number"
+                    value={formState.pr_number}
+                    onChange={(e) =>
+                      setFormState({ ...formState, pr_number: Number(e.target.value) })
+                    }
+                    className="studio-input w-full px-3 tabular-nums"
                   />
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label text-xs font-mono text-base-content/70 pb-1">PR NUMBER *</label>
-                  <input
-                    type="number"
-                    required
-                    value={formState.pr_number}
-                    onChange={(e) => setFormState({ ...formState, pr_number: parseInt(e.target.value) || 1 })}
-                    className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="label text-xs font-mono text-base-content/70 pb-1">STATUS</label>
+                  <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                    GitHub Status
+                  </label>
                   <select
                     value={formState.status}
                     onChange={(e) => setFormState({ ...formState, status: e.target.value })}
-                    className="select select-bordered w-full text-sm bg-base-100 font-mono"
+                    className="studio-input w-full px-3"
                   >
                     <option value="merged">Merged</option>
                     <option value="open">Open</option>
                     <option value="closed">Closed</option>
-                    <option value="draft">Draft</option>
+                    <option value="draft">GitHub Draft</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                    Language
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.language}
+                    onChange={(e) => setFormState({ ...formState, language: e.target.value })}
+                    className="studio-input w-full px-3"
+                  />
+                </div>
               </div>
-
               <div>
-                <label className="label text-xs font-mono text-base-content/70 pb-1">PULL REQUEST URL *</label>
+                <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                  PR URL
+                </label>
                 <input
                   type="url"
-                  required
                   value={formState.pr_url}
                   onChange={(e) => setFormState({ ...formState, pr_url: e.target.value })}
-                  placeholder="https://github.com/..."
-                  className="input input-bordered w-full text-sm bg-base-100 font-mono"
+                  className="studio-input w-full px-3 font-mono text-xs"
                 />
               </div>
-
               <div>
-                <label className="label text-xs font-mono text-base-content/70 pb-1">TECHNICAL DESCRIPTION</label>
+                <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                  Summary
+                </label>
                 <textarea
                   rows={3}
                   value={formState.description}
                   onChange={(e) => setFormState({ ...formState, description: e.target.value })}
-                  className="textarea textarea-bordered w-full text-sm bg-base-100"
-                ></textarea>
+                  className="studio-input w-full p-3"
+                />
               </div>
-
-              <div className="flex gap-4 pt-2">
-                <label className="cursor-pointer label gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formState.published}
-                    onChange={(e) => setFormState({ ...formState, published: e.target.checked })}
-                    className="checkbox checkbox-sm checkbox-success"
-                  />
-                  <span className="text-xs font-bold">Publish Online (Port 5173)</span>
-                </label>
-                <label className="cursor-pointer label gap-2">
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--st-text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formState.featured}
                     onChange={(e) => setFormState({ ...formState, featured: e.target.checked })}
-                    className="checkbox checkbox-sm checkbox-warning"
                   />
-                  <span className="text-xs font-bold">Feature on Spotlight</span>
+                  <span>Featured contribution</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--st-text-secondary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formState.published}
+                    onChange={(e) => setFormState({ ...formState, published: e.target.checked })}
+                  />
+                  <span>Publish to portfolio</span>
                 </label>
               </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={() => { setIsCreating(false); setEditingPR(null); }}
-                  className="btn btn-sm btn-ghost font-mono text-xs"
-                >
+              <div className="flex justify-end gap-2 pt-3 border-t border-[var(--st-border)]">
+                <Button variant="ghost" onClick={() => setIsCreating(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-sm btn-primary text-black font-semibold font-mono text-xs"
-                >
-                  Save Contribution
-                </button>
+                </Button>
+                <Button type="submit" variant="primary" loading={savingForm}>
+                  {editingPR ? 'Save Changes' : 'Create Contribution'}
+                </Button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -4,9 +4,11 @@ const cookieParser = require('cookie-parser');
 const path = require('node:path');
 const {
   connectDB,
+  mongoose,
   Project,
   Message,
   OpenSourceContribution,
+  ActivityLog,
 } = require('./db');
 const seedDatabase = require('./seed');
 const { requireAuth, isOriginAllowed } = require('./middleware/auth');
@@ -47,6 +49,9 @@ app.use(express.urlencoded({ extended: true }));
 
 const uploadsDir = path.resolve(__dirname, '../uploads');
 app.use('/uploads', express.static(uploadsDir));
+
+const publicProjectsDir = path.resolve(__dirname, '../../portfolio/public/projects');
+app.use('/projects', express.static(publicProjectsDir));
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -91,6 +96,42 @@ app.get('/api/stats', requireAuth, async (req, res) => {
     console.error('Error fetching stats:', err);
     res.status(500).json({ error: 'Failed to fetch dashboard stats' });
   }
+});
+
+// Activity log - ADMIN PROTECTED
+app.get('/api/activity', requireAuth, async (req, res) => {
+  try {
+    const items = await ActivityLog.find().sort({ created_at: -1 }).limit(100).lean();
+    res.json({ items });
+  } catch (err) {
+    console.error('Error fetching activity logs:', err);
+    res.status(500).json({ error: 'Failed to fetch activity log' });
+  }
+});
+
+// System health diagnostics - ADMIN PROTECTED (never exposes secrets/URIs)
+app.get('/api/system-health', requireAuth, async (req, res) => {
+  let githubReachable = false;
+  try {
+    const ghRes = await fetch('https://api.github.com/rate_limit', {
+      headers: { 'User-Agent': 'HarshWorld-Studio-Health' },
+      signal: AbortSignal.timeout(4000),
+    });
+    githubReachable = ghRes.ok;
+  } catch {
+    githubReachable = false;
+  }
+
+  res.json({
+    backend: 'online',
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    databaseEngine: 'MongoDB Atlas',
+    githubApi: githubReachable ? 'reachable' : 'degraded',
+    uptimeSeconds: Math.round(process.uptime()),
+    nodeVersion: process.version,
+    version: '2.0.0',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use('/api/auth', authRouter);

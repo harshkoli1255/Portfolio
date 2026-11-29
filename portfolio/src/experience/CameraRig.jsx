@@ -77,6 +77,7 @@ export default function CameraRig({
   const lastArrivedRef = useRef(null);
   const lastBoundsRef = useRef(null);
   const prevCamPos = useRef(new THREE.Vector3(...CHAPTERS[0].cameraPos));
+  const smoothedLook = useRef(new THREE.Vector3(...CHAPTERS[0].cameraTarget));
 
   const { camCurve, lookCurve, targetVecs, chapterPointIndices, maxWpIdx } = useMemo(() => {
     const { posList, lookList, focusedPosList, chapterPointIndices: cpIdx } = buildWaypoints(
@@ -116,7 +117,8 @@ export default function CameraRig({
     if (reducedMotion) {
       currentFloat.current = targetFloat;
     } else {
-      const damp = 1 - Math.exp(-9.5 * Math.min(delta, 0.1));
+      // Silky cinematic damping (~4.2) for smooth acceleration & deceleration without losing responsiveness
+      const damp = 1 - Math.exp(-4.2 * Math.min(delta, 0.1));
       currentFloat.current = THREE.MathUtils.lerp(currentFloat.current, targetFloat, damp);
     }
 
@@ -173,7 +175,13 @@ export default function CameraRig({
     }
 
     camera.position.copy(tempPos);
-    camera.lookAt(tempLook);
+    if (reducedMotion) {
+      smoothedLook.current.copy(tempLook);
+    } else {
+      const lookDamp = 1 - Math.exp(-6.2 * Math.min(delta, 0.1));
+      smoothedLook.current.lerp(tempLook, lookDamp);
+    }
+    camera.lookAt(smoothedLook.current);
 
     // Position-based arrival detection with strict perpendicular alignment & hysteresis
     const dt = Math.max(delta, 0.001);

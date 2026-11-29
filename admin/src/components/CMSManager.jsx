@@ -1,36 +1,110 @@
-import React, { useState } from 'react';
-import { 
-  BookOpen, Plus, Trash2, Edit3, Award, GraduationCap, Trophy, 
-  BookmarkCheck, Zap, Briefcase, ExternalLink, Save, X 
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Plus,
+  Trash2,
+  Edit3,
+  Award,
+  GraduationCap,
+  Trophy,
+  BookmarkCheck,
+  Cpu,
+  Briefcase,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import { createCMSItem, updateCMSItem, deleteCMSItem } from '../services/api';
+import {
+  PageHeader,
+  Button,
+  SearchInput,
+  StatusBadge,
+  EmptyState,
+} from './ui/StudioPrimitives';
 
-export default function CMSManager({ contentData, onRefresh }) {
-  const [activeSection, setActiveSection] = useState('skills'); // 'skills' | 'experiences' | 'education' | 'achievements' | 'hackathons' | 'certifications'
+const JOURNEY_SECTIONS = [
+  { id: 'experiences', label: 'Experience', icon: Briefcase },
+  { id: 'education', label: 'Education', icon: GraduationCap },
+  { id: 'achievements', label: 'Awards', icon: Award },
+  { id: 'hackathons', label: 'Hackathons', icon: Trophy },
+  { id: 'certifications', label: 'Certifications', icon: BookmarkCheck },
+];
+
+export default function CMSManager({ contentData, onRefresh, initialSection = 'skills' }) {
+  const isSkillsView = initialSection === 'skills';
+  const [activeSection, setActiveSection] = useState(
+    isSkillsView ? 'skills' : initialSection === 'journey' ? 'experiences' : initialSection
+  );
+
+  useEffect(() => {
+    if (initialSection === 'skills') {
+      setActiveSection('skills');
+    } else if (initialSection === 'journey') {
+      setActiveSection((prev) =>
+        prev === 'skills' ? 'experiences' : prev
+      );
+    } else if (initialSection) {
+      setActiveSection(initialSection);
+    }
+  }, [initialSection]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [modalItem, setModalItem] = useState(null);
   const [isNew, setIsNew] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({});
 
-  const sections = [
-    { id: 'skills', label: 'Technical Skills', icon: Zap, list: contentData?.skills || [] },
-    { id: 'experiences', label: 'Work Experience', icon: Briefcase, list: contentData?.experiences || [] },
-    { id: 'education', label: 'Education', icon: GraduationCap, list: contentData?.education || [] },
-    { id: 'achievements', label: 'Honors & Awards', icon: Award, list: contentData?.achievements || [] },
-    { id: 'hackathons', label: 'Hackathons', icon: Trophy, list: contentData?.hackathons || [] },
-    { id: 'certifications', label: 'Certifications', icon: BookmarkCheck, list: contentData?.certifications || [] },
-  ];
+  const skillsList = contentData?.skills || [];
+  const skillCategories = useMemo(
+    () => ['ALL', ...new Set(skillsList.map((s) => s.category).filter(Boolean))],
+    [skillsList]
+  );
 
-  const currentSection = sections.find(s => s.id === activeSection);
+  const currentList = useMemo(() => {
+    const raw = contentData?.[activeSection] || [];
+    const q = searchTerm.trim().toLowerCase();
+    return raw.filter((item) => {
+      if (isSkillsView && categoryFilter !== 'ALL' && item.category !== categoryFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        item.name,
+        item.category,
+        item.role,
+        item.company,
+        item.degree,
+        item.institution,
+        item.title,
+        item.organization,
+        item.project_name,
+        item.hackathon,
+        item.issuer,
+        item.description,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [contentData, activeSection, searchTerm, isSkillsView, categoryFilter]);
 
   const handleOpenAdd = () => {
     setIsNew(true);
     let defaults = {};
-    if (activeSection === 'skills') defaults = { name: '', category: 'Frontend & Creative', level: 90 };
-    else if (activeSection === 'experiences') defaults = { role: '', company: '', period: '', description: '' };
-    else if (activeSection === 'education') defaults = { degree: '', institution: '', period: '', description: '' };
-    else if (activeSection === 'achievements') defaults = { title: '', organization: '', date: '', description: '', proof_url: '' };
-    else if (activeSection === 'hackathons') defaults = { project_name: '', hackathon: '', award: '', date: '', link: '', description: '' };
-    else if (activeSection === 'certifications') defaults = { name: '', issuer: '', issue_date: '', credential_id: '', credential_url: '' };
+    if (activeSection === 'skills') {
+      defaults = { name: '', category: 'Frontend & Creative', level: 90 };
+    } else if (activeSection === 'experiences') {
+      defaults = { role: '', company: '', period: '', description: '' };
+    } else if (activeSection === 'education') {
+      defaults = { degree: '', institution: '', period: '', description: '' };
+    } else if (activeSection === 'achievements') {
+      defaults = { title: '', organization: '', date: '', description: '', proof_url: '' };
+    } else if (activeSection === 'hackathons') {
+      defaults = { project_name: '', hackathon: '', award: '', date: '', link: '', description: '' };
+    } else if (activeSection === 'certifications') {
+      defaults = { name: '', issuer: '', issue_date: '', credential_id: '', credential_url: '' };
+    }
     setFormData(defaults);
     setModalItem({});
   };
@@ -43,6 +117,7 @@ export default function CMSManager({ contentData, onRefresh }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
     try {
       if (isNew) {
         await createCMSItem(activeSection, formData);
@@ -50,17 +125,19 @@ export default function CMSManager({ contentData, onRefresh }) {
         await updateCMSItem(activeSection, modalItem.id, formData);
       }
       setModalItem(null);
-      if (onRefresh) onRefresh();
+      onRefresh?.();
     } catch (err) {
-      alert('Operation failed: ' + err.message);
+      alert('Save failed: ' + err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Delete item "${title}"?`)) return;
+    if (!window.confirm(`Delete "${title}"?`)) return;
     try {
       await deleteCMSItem(activeSection, id);
-      if (onRefresh) onRefresh();
+      onRefresh?.();
     } catch (err) {
       alert('Delete failed: ' + err.message);
     }
@@ -68,375 +145,374 @@ export default function CMSManager({ contentData, onRefresh }) {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-white/10 pb-4 flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-base-content flex items-center gap-2">
-            <BookOpen size={20} className="text-primary" />
-            <span>Curriculum Vitae & Content Management</span>
-          </h2>
-          <p className="text-xs text-base-content/50 font-mono mt-0.5">
-            Manage your professional timeline, academic background, technical mastery, and credentials.
-          </p>
+      <PageHeader
+        title={isSkillsView ? 'Skills' : 'My Journey'}
+        description={
+          isSkillsView
+            ? 'Organize technologies and categories displayed in your Interactive Technology Directory.'
+            : 'Manage your education, experience, awards, hackathons, and certifications.'
+        }
+        actions={
+          <Button variant="primary" size="md" onClick={handleOpenAdd}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {isSkillsView ? 'Add Technology' : 'Add Milestone'}
+          </Button>
+        }
+      />
+
+      {!isSkillsView ? (
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--st-border)] pb-3">
+          {JOURNEY_SECTIONS.map((sec) => {
+            const Icon = sec.icon;
+            const active = activeSection === sec.id;
+            const count = (contentData?.[sec.id] || []).length;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => {
+                  setActiveSection(sec.id);
+                  setSearchTerm('');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors studio-focus ${
+                  active
+                    ? 'bg-[var(--st-accent-soft)] text-[var(--st-accent)] border border-[var(--st-accent)]/35'
+                    : 'text-[var(--st-text-secondary)] hover:bg-[var(--st-elevated)] border border-transparent'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{sec.label}</span>
+                <span className="text-[11px] opacity-75 tabular-nums">({count})</span>
+              </button>
+            );
+          })}
         </div>
+      ) : null}
 
-        <button
-          onClick={handleOpenAdd}
-          className="btn btn-sm btn-primary text-black font-semibold text-xs gap-1.5 font-mono"
-        >
-          <Plus size={15} /> Add Record
-        </button>
+      {/* Filter Bar */}
+      <div className="studio-card p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <SearchInput
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          onClear={() => setSearchTerm('')}
+          placeholder={isSkillsView ? 'Search technologies…' : 'Search milestones…'}
+          ariaLabel={isSkillsView ? 'Search technologies' : 'Search milestones'}
+          className="flex-1 min-w-0"
+        />
+        {isSkillsView ? (
+          <select
+            aria-label="Filter by technology category"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="studio-input px-3 h-9 text-xs"
+          >
+            {skillCategories.map((c) => (
+              <option key={c} value={c}>
+                {c === 'ALL' ? 'All Categories' : c}
+              </option>
+            ))}
+          </select>
+        ) : null}
       </div>
 
-      {/* Subtabs */}
-      <div className="flex border-b border-white/10 gap-2 overflow-x-auto font-mono text-xs">
-        {sections.map(s => {
-          const Icon = s.icon;
-          const isActive = activeSection === s.id;
-          return (
-            <button
-              key={s.id}
-              onClick={() => setActiveSection(s.id)}
-              className={`pb-3 flex items-center gap-2 font-bold cursor-pointer whitespace-nowrap transition-all ${
-                isActive
-                  ? 'text-primary border-b-2 border-primary'
-                  : 'text-base-content/60 hover:text-base-content'
-              }`}
-            >
-              <Icon size={14} />
-              <span>{s.label} ({s.list.length})</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Cards Grid */}
+      {currentList.length === 0 ? (
+        <EmptyState
+          icon={isSkillsView ? Cpu : Award}
+          title={isSkillsView ? 'No technologies found' : 'No milestones in this category'}
+          description={
+            isSkillsView
+              ? 'Add a technology or clear your active filter.'
+              : 'Add a verified milestone, degree, award, or certification.'
+          }
+          action={
+            <Button variant="secondary" size="sm" onClick={handleOpenAdd}>
+              {isSkillsView ? 'Add Technology' : 'Add Milestone'}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {currentList.map((item) => {
+            const title =
+              item.name || item.role || item.degree || item.title || item.project_name || 'Untitled';
+            const subtitle =
+              item.category ||
+              item.company ||
+              item.institution ||
+              item.organization ||
+              item.hackathon ||
+              item.issuer ||
+              '';
+            const dateLabel = item.period || item.date || item.issue_date || '';
+            const link = item.proof_url || item.link || item.credential_url || '';
 
-      {/* Item Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {currentSection?.list.map(item => (
-          <div key={item.id} className="admin-card p-5 border border-white/5 hover:border-white/20 transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <div>
-                  <h3 className="font-bold text-sm text-base-content">
-                    {item.name || item.role || item.degree || item.title || item.project_name}
-                  </h3>
-                  <div className="text-xs text-primary font-mono mt-0.5">
-                    {item.company || item.institution || item.organization || item.hackathon || item.issuer || item.category}
+            return (
+              <div
+                key={item.id}
+                className="studio-card p-4 flex flex-col justify-between gap-3 hover:border-[var(--st-border-hover)] transition-colors"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[var(--st-text)] leading-snug">
+                      {title}
+                    </h3>
+                    {item.is_demo ? <StatusBadge tone="warning">Sample</StatusBadge> : null}
                   </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--st-text-muted)]">
+                    {subtitle ? <span>{subtitle}</span> : null}
+                    {subtitle && dateLabel ? <span>·</span> : null}
+                    {dateLabel ? <span className="tabular-nums">{dateLabel}</span> : null}
+                  </div>
+                  {item.description ? (
+                    <p className="text-xs text-[var(--st-text-secondary)] leading-relaxed line-clamp-2 pt-1">
+                      {item.description}
+                    </p>
+                  ) : null}
                 </div>
 
-                {item.level !== undefined && (
-                  <span className="badge badge-sm badge-outline font-mono text-xs">
-                    {item.level}%
-                  </span>
-                )}
-                {item.period && (
-                  <span className="badge badge-xs font-mono text-base-content/60">
-                    {item.period}
-                  </span>
-                )}
-                {item.award && (
-                  <span className="badge badge-xs badge-secondary font-mono">
-                    {item.award}
-                  </span>
-                )}
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--st-border)]">
+                  <div>
+                    {link ? (
+                      <a
+                        href={link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-[var(--st-accent)] hover:underline"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>View Credential</span>
+                      </a>
+                    ) : (
+                      <span className="text-xs text-[var(--st-text-muted)]">
+                        {isSkillsView ? 'Active in directory' : 'Recorded'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(item)}
+                      aria-label={`Edit ${title}`}
+                      className="p-1.5 rounded-lg text-[var(--st-text-secondary)] hover:text-[var(--st-text)] hover:bg-[var(--st-elevated)] cursor-pointer studio-focus"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id, title)}
+                      aria-label={`Delete ${title}`}
+                      className="p-1.5 rounded-lg text-[var(--st-text-muted)] hover:text-[var(--st-danger)] hover:bg-[var(--st-elevated)] cursor-pointer studio-focus"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
               </div>
+            );
+          })}
+        </div>
+      )}
 
-              {item.description && (
-                <p className="text-xs text-base-content/70 line-clamp-2 mt-2 leading-relaxed">
-                  {item.description}
-                </p>
-              )}
+      {/* Modal */}
+      {modalItem ? (
+        <div
+          className="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isNew ? 'Add Record' : 'Edit Record'}
+        >
+          <div className="modal-box">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--st-border)]">
+              <h2 className="text-base font-semibold text-[var(--st-text)]">
+                {isNew ? (isSkillsView ? 'Add Technology' : 'Add Milestone') : 'Edit Record'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalItem(null)}
+                aria-label="Close modal"
+                className="p-1 rounded-lg text-[var(--st-text-muted)] hover:text-[var(--st-text)] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-
-            <div className="flex items-center justify-between pt-3 border-t border-white/5 mt-4">
-              <div className="text-[11px] font-mono text-base-content/40">
-                {item.is_demo ? <span className="text-warning">Demo Record</span> : 'Production'}
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => handleOpenEdit(item)}
-                  className="btn btn-xs btn-ghost btn-square text-base-content/70 hover:text-primary"
-                >
-                  <Edit3 size={13} />
-                </button>
-                <button
-                  onClick={() => handleDelete(item.id, item.name || item.role || item.title || 'item')}
-                  className="btn btn-xs btn-ghost btn-square text-base-content/70 hover:text-error"
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-
-        {currentSection?.list.length === 0 && (
-          <div className="col-span-2 text-center py-16 admin-card text-base-content/50 font-mono text-xs">
-            No entries cataloged in {currentSection?.label}. Click "Add Record" above to create one.
-          </div>
-        )}
-      </div>
-
-      {/* Editor Modal */}
-      {modalItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-base-200 border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl p-6 flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
-              <h3 className="font-bold text-base text-base-content">
-                {isNew ? `Add ${currentSection.label} Record` : 'Edit Record'}
-              </h3>
-              <button onClick={() => setModalItem(null)} className="btn btn-xs btn-circle btn-ghost">✕</button>
-            </div>
-
-            <form onSubmit={handleSave} className="space-y-4">
-              {/* Skills fields */}
-              {activeSection === 'skills' && (
+            <form onSubmit={handleSave} className="mt-4 space-y-4">
+              {activeSection === 'skills' ? (
                 <>
                   <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">SKILL NAME *</label>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                      Technology Name *
+                    </label>
                     <input
-                      type="text" required value={formData.name || ''}
+                      required
+                      type="text"
+                      value={formData.name || ''}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100"
+                      placeholder="e.g., React, Python, PostgreSQL…"
+                      className="studio-input w-full px-3"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">CATEGORY</label>
-                      <input
-                        type="text" required value={formData.category || ''}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
-                    </div>
-                    <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">PROFICIENCY (1-100)</label>
-                      <input
-                        type="number" min="1" max="100" value={formData.level || 90}
-                        onChange={(e) => setFormData({ ...formData, level: parseInt(e.target.value) || 90 })}
-                        className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">
+                      Category *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={formData.category || ''}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      placeholder="Frontend & Creative, Backend & Systems…"
+                      className="studio-input w-full px-3"
+                    />
                   </div>
                 </>
-              )}
+              ) : null}
 
-              {/* Experiences fields */}
-              {activeSection === 'experiences' && (
+              {activeSection === 'experiences' ? (
                 <>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">ROLE / TITLE *</label>
-                      <input
-                        type="text" required value={formData.role || ''}
-                        onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Role *</label>
+                      <input required type="text" value={formData.role || ''} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">ORGANIZATION / COMPANY *</label>
-                      <input
-                        type="text" required value={formData.company || ''}
-                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Company *</label>
+                      <input required type="text" value={formData.company || ''} onChange={(e) => setFormData({ ...formData, company: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">PERIOD / DURATION *</label>
-                    <input
-                      type="text" required value={formData.period || ''}
-                      onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                      placeholder="e.g. 2023 - Present"
-                      className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                    />
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Period</label>
+                    <input type="text" value={formData.period || ''} onChange={(e) => setFormData({ ...formData, period: e.target.value })} placeholder="2024 – Present" className="studio-input w-full px-3" />
                   </div>
                   <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">DESCRIPTION</label>
-                    <textarea
-                      rows={3} value={formData.description || ''}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="textarea textarea-bordered w-full text-sm bg-base-100"
-                    ></textarea>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Description</label>
+                    <textarea rows={3} value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="studio-input w-full p-3" />
                   </div>
                 </>
-              )}
+              ) : null}
 
-              {/* Education fields */}
-              {activeSection === 'education' && (
+              {activeSection === 'education' ? (
                 <>
-                  <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">DEGREE / PROGRAM *</label>
-                    <input
-                      type="text" required value={formData.degree || ''}
-                      onChange={(e) => setFormData({ ...formData, degree: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">INSTITUTION *</label>
-                      <input
-                        type="text" required value={formData.institution || ''}
-                        onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Degree / Program *</label>
+                      <input required type="text" value={formData.degree || ''} onChange={(e) => setFormData({ ...formData, degree: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">PERIOD *</label>
-                      <input
-                        type="text" required value={formData.period || ''}
-                        onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Institution *</label>
+                      <input required type="text" value={formData.institution || ''} onChange={(e) => setFormData({ ...formData, institution: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">DESCRIPTION</label>
-                    <textarea
-                      rows={2} value={formData.description || ''}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="textarea textarea-bordered w-full text-sm bg-base-100"
-                    ></textarea>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Period</label>
+                    <input type="text" value={formData.period || ''} onChange={(e) => setFormData({ ...formData, period: e.target.value })} className="studio-input w-full px-3" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Notes</label>
+                    <textarea rows={3} value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="studio-input w-full p-3" />
                   </div>
                 </>
-              )}
+              ) : null}
 
-              {/* Achievements fields */}
-              {activeSection === 'achievements' && (
+              {activeSection === 'achievements' ? (
                 <>
-                  <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">HONOR / AWARD TITLE *</label>
-                    <input
-                      type="text" required value={formData.title || ''}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">ORGANIZATION</label>
-                      <input
-                        type="text" value={formData.organization || ''}
-                        onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Award Title *</label>
+                      <input required type="text" value={formData.title || ''} onChange={(e) => setFormData({ ...formData, title: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">DATE / YEAR</label>
-                      <input
-                        type="text" value={formData.date || ''}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Organization</label>
+                      <input type="text" value={formData.organization || ''} onChange={(e) => setFormData({ ...formData, organization: e.target.value })} className="studio-input w-full px-3" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Date</label>
+                      <input type="text" value={formData.date || ''} onChange={(e) => setFormData({ ...formData, date: e.target.value })} className="studio-input w-full px-3" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Proof URL</label>
+                      <input type="url" value={formData.proof_url || ''} onChange={(e) => setFormData({ ...formData, proof_url: e.target.value })} className="studio-input w-full px-3 font-mono text-xs" />
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">VERIFICATION URL</label>
-                    <input
-                      type="url" value={formData.proof_url || ''}
-                      onChange={(e) => setFormData({ ...formData, proof_url: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                    />
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Description</label>
+                    <textarea rows={3} value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="studio-input w-full p-3" />
                   </div>
                 </>
-              )}
+              ) : null}
 
-              {/* Hackathons fields */}
-              {activeSection === 'hackathons' && (
+              {activeSection === 'hackathons' ? (
                 <>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">PROJECT NAME *</label>
-                      <input
-                        type="text" required value={formData.project_name || ''}
-                        onChange={(e) => setFormData({ ...formData, project_name: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Project Name *</label>
+                      <input required type="text" value={formData.project_name || ''} onChange={(e) => setFormData({ ...formData, project_name: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">HACKATHON EVENT *</label>
-                      <input
-                        type="text" required value={formData.hackathon || ''}
-                        onChange={(e) => setFormData({ ...formData, hackathon: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Hackathon *</label>
+                      <input required type="text" value={formData.hackathon || ''} onChange={(e) => setFormData({ ...formData, hackathon: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">AWARD / PLACEMENT *</label>
-                      <input
-                        type="text" required value={formData.award || ''}
-                        onChange={(e) => setFormData({ ...formData, award: e.target.value })}
-                        placeholder="e.g. Winner - Grand Prize"
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Award / Placement</label>
+                      <input type="text" value={formData.award || ''} onChange={(e) => setFormData({ ...formData, award: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">DATE</label>
-                      <input
-                        type="text" value={formData.date || ''}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Date</label>
+                      <input type="text" value={formData.date || ''} onChange={(e) => setFormData({ ...formData, date: e.target.value })} className="studio-input w-full px-3" />
                     </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Link</label>
+                      <input type="url" value={formData.link || ''} onChange={(e) => setFormData({ ...formData, link: e.target.value })} className="studio-input w-full px-3 font-mono text-xs" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Description</label>
+                    <textarea rows={3} value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="studio-input w-full p-3" />
                   </div>
                 </>
-              )}
+              ) : null}
 
-              {/* Certifications fields */}
-              {activeSection === 'certifications' && (
+              {activeSection === 'certifications' ? (
                 <>
-                  <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">CERTIFICATION NAME *</label>
-                    <input
-                      type="text" required value={formData.name || ''}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">ISSUER *</label>
-                      <input
-                        type="text" required value={formData.issuer || ''}
-                        onChange={(e) => setFormData({ ...formData, issuer: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Certification Name *</label>
+                      <input required type="text" value={formData.name || ''} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                     <div>
-                      <label className="label text-xs font-mono text-base-content/70 pb-1">ISSUE DATE</label>
-                      <input
-                        type="text" value={formData.issue_date || ''}
-                        onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
-                        className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                      />
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Issuer *</label>
+                      <input required type="text" value={formData.issuer || ''} onChange={(e) => setFormData({ ...formData, issuer: e.target.value })} className="studio-input w-full px-3" />
                     </div>
                   </div>
-                  <div>
-                    <label className="label text-xs font-mono text-base-content/70 pb-1">CREDENTIAL URL</label>
-                    <input
-                      type="url" value={formData.credential_url || ''}
-                      onChange={(e) => setFormData({ ...formData, credential_url: e.target.value })}
-                      className="input input-bordered w-full text-sm bg-base-100 font-mono"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Issue Date</label>
+                      <input type="text" value={formData.issue_date || ''} onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })} className="studio-input w-full px-3" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--st-text-secondary)] mb-1">Credential URL</label>
+                      <input type="url" value={formData.credential_url || ''} onChange={(e) => setFormData({ ...formData, credential_url: e.target.value })} className="studio-input w-full px-3 font-mono text-xs" />
+                    </div>
                   </div>
                 </>
-              )}
+              ) : null}
 
-              <div className="flex justify-end gap-2 pt-4 border-t border-white/10">
-                <button type="button" onClick={() => setModalItem(null)} className="btn btn-sm btn-ghost font-mono text-xs">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[var(--st-border)]">
+                <Button variant="ghost" onClick={() => setModalItem(null)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn btn-sm btn-primary text-black font-semibold font-mono text-xs">
+                </Button>
+                <Button type="submit" variant="primary" loading={saving}>
                   Save Record
-                </button>
+                </Button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

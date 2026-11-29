@@ -49,7 +49,14 @@ router.post('/', async (req, res) => {
 router.get('/', requireAuth, async (req, res) => {
   try {
     const rows = await Message.find().sort({ created_at: -1 }).lean();
-    res.json(rows.map(m => ({ ...m, read: Boolean(m.read) })));
+    res.json(
+      rows.map((m) => ({
+        ...m,
+        read: Boolean(m.read),
+        starred: Boolean(m.starred),
+        archived: Boolean(m.archived),
+      }))
+    );
   } catch (err) {
     console.error('Error fetching messages:', err);
     res.status(500).json({ error: 'Failed to fetch messages' });
@@ -72,10 +79,66 @@ router.patch('/:id/read', requireAuth, async (req, res) => {
       { returnDocument: 'after' }
     ).lean();
 
-    res.json({ ...updated, read: Boolean(updated.read) });
+    res.json({
+      ...updated,
+      read: Boolean(updated.read),
+      starred: Boolean(updated.starred),
+      archived: Boolean(updated.archived),
+    });
   } catch (err) {
     console.error('Error updating message status:', err);
     res.status(500).json({ error: 'Failed to update message' });
+  }
+});
+
+// PATCH /api/messages/:id/star - ADMIN PROTECTED: toggle star status
+router.patch('/:id/star', requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const msg = await Message.findOne({ id }).lean();
+    if (!msg) return res.status(404).json({ error: 'Message not found' });
+
+    const newStar = req.body.starred !== undefined ? (req.body.starred ? 1 : 0) : (msg.starred ? 0 : 1);
+    const updated = await Message.findOneAndUpdate(
+      { id },
+      { $set: { starred: newStar } },
+      { returnDocument: 'after' }
+    ).lean();
+
+    res.json({
+      ...updated,
+      read: Boolean(updated.read),
+      starred: Boolean(updated.starred),
+      archived: Boolean(updated.archived),
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to star message' });
+  }
+});
+
+// PATCH /api/messages/:id/archive - ADMIN PROTECTED: toggle archive status
+router.patch('/:id/archive', requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const msg = await Message.findOne({ id }).lean();
+    if (!msg) return res.status(404).json({ error: 'Message not found' });
+
+    const newArchive =
+      req.body.archived !== undefined ? (req.body.archived ? 1 : 0) : (msg.archived ? 0 : 1);
+    const updated = await Message.findOneAndUpdate(
+      { id },
+      { $set: { archived: newArchive } },
+      { returnDocument: 'after' }
+    ).lean();
+
+    res.json({
+      ...updated,
+      read: Boolean(updated.read),
+      starred: Boolean(updated.starred),
+      archived: Boolean(updated.archived),
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to archive message' });
   }
 });
 

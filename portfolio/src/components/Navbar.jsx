@@ -44,7 +44,7 @@ export default function Navbar({
           href="#hero"
           onClick={(e) => {
             setMobileOpen(false);
-            if (quickView && onNavigateAnchor) onNavigateAnchor('hero', e);
+            if (onNavigateAnchor) onNavigateAnchor('hero', e);
           }}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
@@ -71,7 +71,7 @@ export default function Navbar({
                 key={item.id}
                 href={`#${item.anchor}`}
                 onClick={(e) => {
-                  if (quickView && onNavigateAnchor) onNavigateAnchor(item.anchor, e);
+                  if (onNavigateAnchor) onNavigateAnchor(item.anchor, e);
                 }}
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 town-focus whitespace-nowrap ${
@@ -231,7 +231,7 @@ export default function Navbar({
                     href={`#${item.anchor}`}
                     onClick={(e) => {
                       handleLinkClick();
-                      if (quickView && onNavigateAnchor) onNavigateAnchor(item.anchor, e);
+                      if (onNavigateAnchor) onNavigateAnchor(item.anchor, e);
                     }}
                     aria-current={isActive ? 'location' : undefined}
                     className={`px-4 py-3 rounded-2xl text-base font-medium transition-colors min-h-[44px] flex items-center justify-between ${isActive

@@ -1,45 +1,63 @@
-import React, { useState } from 'react';
-import { 
-  DownloadCloud, Star, GitFork, ExternalLink, CheckSquare, Square, 
-  FileJson, Sparkles, AlertCircle, CheckCircle2, Search, Filter, Layers, GitBranch, User 
+import React, { useMemo, useState } from 'react';
+import {
+  DownloadCloud,
+  Star,
+  GitFork,
+  ExternalLink,
+  CheckSquare,
+  Square,
+  FileJson,
+  AlertCircle,
+  CheckCircle2,
+  GitBranch,
+  User,
+  Users,
 } from 'lucide-react';
-import { GithubIcon } from './Icons';
-import { fetchGitHubRepos, fetchMultiGitHubRepos, importGitHubRepos, importManualProjects } from '../services/api';
+import {
+  fetchGitHubRepos,
+  fetchMultiGitHubRepos,
+  importGitHubRepos,
+  importManualProjects,
+} from '../services/api';
+import {
+  PageHeader,
+  Button,
+  SearchInput,
+  StatusBadge,
+  EmptyState,
+} from './ui/StudioPrimitives';
 
 export default function GitHubImporter({ onImportSuccess, defaultUsername = 'harshkoli1255' }) {
-  const [activeTab, setActiveTab] = useState('github');
-  const [accountMode, setAccountMode] = useState('BOTH'); // BOTH, harshkoli1255, harshkolicool, CUSTOM
+  const [activeTab, setActiveTab] = useState('github'); // github | json
+  const [accountMode, setAccountMode] = useState('BOTH'); // BOTH | harshkoli1255 | harshkolicool | CUSTOM
   const [username, setUsername] = useState(defaultUsername);
   const [loading, setLoading] = useState(false);
   const [repos, setRepos] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
-  const [publishImmediately, setPublishImmediately] = useState(false); // REQUIREMENT: drafts by default
+  const [publishImmediately, setPublishImmediately] = useState(false);
   const [importing, setImporting] = useState(false);
   const [status, setStatus] = useState(null);
 
-  // Search & Filter state for fetched repos
   const [repoSearch, setRepoSearch] = useState('');
   const [languageFilter, setLanguageFilter] = useState('ALL');
-  const [forkFilter, setForkFilter] = useState('ALL'); // ALL, SOURCES_ONLY, FORKS_ONLY
-  const [accountFilter, setAccountFilter] = useState('ALL'); // ALL, harshkoli1255, harshkolicool
+  const [forkFilter, setForkFilter] = useState('ALL');
+  const [accountFilter, setAccountFilter] = useState('ALL');
 
-  // Manual JSON state
   const [jsonText, setJsonText] = useState(`[
   {
-    "title": "QuantumPulse Microkernel",
-    "description": "Zero-copy lock-free message ring buffer with deterministic microsecond latency bounds.",
+    "title": "Example Project",
+    "description": "Concise architectural summary.",
     "category": "Backend & Systems",
-    "tags": ["Rust", "Systems", "Networking", "Zero-Copy"],
-    "github_url": "https://github.com/example/quantumpulse",
-    "live_url": "https://pulse.example.dev",
-    "featured": 1,
+    "tags": ["Node.js", "MongoDB"],
+    "github_url": "https://github.com/harshkoli1255/example",
+    "live_url": "",
+    "featured": 0,
     "published": 0
   }
 ]`);
 
   const handleFetchRepos = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-
+    e?.preventDefault?.();
     setLoading(true);
     setStatus(null);
     try {
@@ -47,7 +65,7 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'har
       let accountLabel = '';
       if (accountMode === 'BOTH') {
         data = await fetchMultiGitHubRepos('harshkoli1255,harshkolicool');
-        accountLabel = '@harshkoli1255 & @harshkolicool';
+        accountLabel = '@harshkoli1255 and @harshkolicool';
       } else if (accountMode === 'harshkoli1255') {
         data = await fetchGitHubRepos('harshkoli1255');
         accountLabel = '@harshkoli1255';
@@ -57,19 +75,18 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'har
       } else {
         if (!username.trim()) return;
         data = await fetchGitHubRepos(username.trim());
-        accountLabel = `@${username}`;
+        accountLabel = `@${username.trim()}`;
       }
 
       setRepos(data);
-      // Preselect unimported repositories
-      const unimported = data.filter(r => !r.already_imported);
-      setSelectedIds(new Set(unimported.slice(0, 3).map(r => r.github_id)));
-      setStatus({ 
-        success: true, 
-        msg: `Retrieved ${data.length} repositories from GitHub ${accountLabel}. Ready for inspection & import.` 
+      const unimported = data.filter((r) => !r.already_imported);
+      setSelectedIds(new Set(unimported.slice(0, 3).map((r) => r.github_id)));
+      setStatus({
+        success: true,
+        msg: `Loaded ${data.length} repositories from ${accountLabel}.`,
       });
     } catch (err) {
-      setStatus({ success: false, msg: err.message || 'Failed to fetch repositories' });
+      setStatus({ success: false, msg: err.message || 'Failed to fetch repositories.' });
       setRepos([]);
     } finally {
       setLoading(false);
@@ -83,353 +100,333 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'har
     setSelectedIds(next);
   };
 
-  // Extract distinct languages from repos
-  const languages = ['ALL', ...new Set(repos.map(r => r.language).filter(Boolean))];
-  const accounts = ['ALL', ...new Set(repos.map(r => r.account_owner || r.full_name?.split('/')[0]).filter(Boolean))];
+  const languages = useMemo(
+    () => ['ALL', ...new Set(repos.map((r) => r.language).filter(Boolean))],
+    [repos]
+  );
+  const accounts = useMemo(
+    () => [
+      'ALL',
+      ...new Set(repos.map((r) => r.account_owner || r.full_name?.split('/')[0]).filter(Boolean)),
+    ],
+    [repos]
+  );
 
-  // Filtered repositories based on search, language, forks, and account
-  const filteredRepos = repos.filter(repo => {
-    const matchesSearch = 
-      repo.name.toLowerCase().includes(repoSearch.toLowerCase()) ||
-      repo.description.toLowerCase().includes(repoSearch.toLowerCase());
-
-    const matchesLang = 
-      languageFilter === 'ALL' || repo.language === languageFilter;
-
-    const matchesFork = 
-      forkFilter === 'ALL' ||
-      (forkFilter === 'SOURCES_ONLY' && !repo.is_fork) ||
-      (forkFilter === 'FORKS_ONLY' && repo.is_fork);
-
-    const repoOwner = repo.account_owner || repo.full_name?.split('/')[0];
-    const matchesAccount = 
-      accountFilter === 'ALL' || repoOwner === accountFilter;
-
-    return matchesSearch && matchesLang && matchesFork && matchesAccount;
-  });
-
-  const toggleSelectAll = () => {
-    const selectable = filteredRepos.filter(r => !r.already_imported);
-    if (selectedIds.size === selectable.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(selectable.map(r => r.github_id)));
-    }
-  };
+  const filteredRepos = useMemo(() => {
+    const q = repoSearch.trim().toLowerCase();
+    return repos.filter((repo) => {
+      const matchesSearch =
+        !q ||
+        (repo.name || '').toLowerCase().includes(q) ||
+        (repo.description || '').toLowerCase().includes(q);
+      const matchesLang = languageFilter === 'ALL' || repo.language === languageFilter;
+      const matchesFork =
+        forkFilter === 'ALL' ||
+        (forkFilter === 'SOURCES_ONLY' && !repo.is_fork) ||
+        (forkFilter === 'FORKS_ONLY' && repo.is_fork);
+      const owner = repo.account_owner || repo.full_name?.split('/')[0];
+      const matchesAcc = accountFilter === 'ALL' || owner === accountFilter;
+      return matchesSearch && matchesLang && matchesFork && matchesAcc;
+    });
+  }, [repos, repoSearch, languageFilter, forkFilter, accountFilter]);
 
   const handleImportSelected = async () => {
-    const selectedRepos = repos.filter(r => selectedIds.has(r.github_id));
-    if (selectedRepos.length === 0) {
-      alert('Please select at least one unimported repository.');
-      return;
-    }
-
+    const toImport = repos.filter((r) => selectedIds.has(r.github_id));
+    if (toImport.length === 0) return;
     setImporting(true);
     setStatus(null);
     try {
-      const res = await importGitHubRepos(selectedRepos, publishImmediately);
+      const res = await importGitHubRepos(toImport, publishImmediately);
       setStatus({
         success: true,
-        msg: `Successfully imported ${res.importedCount} projects as ${publishImmediately ? 'Published' : 'Drafts'}. (${res.skippedCount} duplicates skipped)`
+        msg: `Imported ${res.importedCount} repositories (${res.skippedCount} duplicates skipped).`,
       });
       setSelectedIds(new Set());
-      if (onImportSuccess) onImportSuccess();
+      onImportSuccess?.();
     } catch (err) {
-      setStatus({ success: false, msg: err.message || 'Import operation failed' });
+      setStatus({ success: false, msg: err.message || 'Import failed.' });
     } finally {
       setImporting(false);
     }
   };
 
-  const handleManualImport = async (e) => {
-    e.preventDefault();
+  const handleImportJson = async () => {
+    setImporting(true);
+    setStatus(null);
     try {
       const parsed = JSON.parse(jsonText);
-      if (!Array.isArray(parsed)) throw new Error('Root JSON must be an array of project objects.');
-
-      setImporting(true);
-      const res = await importManualProjects(parsed);
-      setStatus({ success: true, msg: `Successfully imported ${res.count} manual projects!` });
-      if (onImportSuccess) onImportSuccess();
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      const res = await importManualProjects(items);
+      setStatus({
+        success: true,
+        msg: `Imported ${res.importedCount ?? items.length} project records from JSON.`,
+      });
+      onImportSuccess?.();
     } catch (err) {
-      setStatus({ success: false, msg: err.message || 'Invalid JSON format' });
+      setStatus({ success: false, msg: err.message || 'Invalid JSON payload.' });
     } finally {
       setImporting(false);
     }
   };
+
+  const accountOptions = [
+    { id: 'BOTH', label: 'Both Accounts', Icon: Users },
+    { id: 'harshkoli1255', label: '@harshkoli1255', Icon: User },
+    { id: 'harshkolicool', label: '@harshkolicool', Icon: User },
+    { id: 'CUSTOM', label: 'Custom Username', Icon: GitBranch },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex border-b border-white/10 gap-4 font-mono text-xs">
-        <button
-          onClick={() => setActiveTab('github')}
-          className={`pb-3 flex items-center gap-2 font-bold cursor-pointer transition-all ${
-            activeTab === 'github'
-              ? 'text-primary border-b-2 border-primary'
-              : 'text-base-content/60 hover:text-base-content'
-          }`}
-        >
-          <GithubIcon size={16} />
-          <span>GitHub API Importer</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('manual')}
-          className={`pb-3 flex items-center gap-2 font-bold cursor-pointer transition-all ${
-            activeTab === 'manual'
-              ? 'text-primary border-b-2 border-primary'
-              : 'text-base-content/60 hover:text-base-content'
-          }`}
-        >
-          <FileJson size={16} />
-          <span>Manual JSON Batch Ingest</span>
-        </button>
-      </div>
+      <PageHeader
+        title="GitHub Import"
+        description="Fetch repositories from connected GitHub accounts and import them as draft projects."
+        actions={
+          <div className="inline-flex rounded-lg border border-[var(--st-border)] bg-[var(--st-card)] p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('github')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                activeTab === 'github'
+                  ? 'bg-[var(--st-elevated)] text-[var(--st-text)]'
+                  : 'text-[var(--st-text-muted)] hover:text-[var(--st-text)]'
+              }`}
+            >
+              GitHub Repositories
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('json')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                activeTab === 'json'
+                  ? 'bg-[var(--st-elevated)] text-[var(--st-text)]'
+                  : 'text-[var(--st-text-muted)] hover:text-[var(--st-text)]'
+              }`}
+            >
+              JSON Batch Import
+            </button>
+          </div>
+        }
+      />
 
-      {status && (
-        <div className={`p-4 rounded-xl font-mono text-xs flex items-center gap-3 ${
-          status.success ? 'bg-success/15 border border-success/40 text-success' : 'bg-error/15 border border-error/40 text-error'
-        }`}>
-          {status.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          <span>{status.msg}</span>
-        </div>
-      )}
-
-      {activeTab === 'github' && (
-        <div className="space-y-6">
-          {/* Username Fetch Form with Account Mode Selector */}
-          <form onSubmit={handleFetchRepos} className="admin-card p-6 space-y-4">
-            <div>
-              <label className="label text-xs font-mono text-base-content/70 pb-1">
-                SELECT GITHUB ACCOUNT SOURCE
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAccountMode('BOTH')}
-                  className={`btn btn-sm text-xs font-mono justify-start ${
-                    accountMode === 'BOTH' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
-                  }`}
-                >
-                  <span>✨ Both Accounts</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAccountMode('harshkoli1255')}
-                  className={`btn btn-sm text-xs font-mono justify-start ${
-                    accountMode === 'harshkoli1255' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
-                  }`}
-                >
-                  <span>@harshkoli1255 (Primary)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAccountMode('harshkolicool')}
-                  className={`btn btn-sm text-xs font-mono justify-start ${
-                    accountMode === 'harshkolicool' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
-                  }`}
-                >
-                  <span>@harshkolicool</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAccountMode('CUSTOM')}
-                  className={`btn btn-sm text-xs font-mono justify-start ${
-                    accountMode === 'CUSTOM' ? 'btn-primary text-black font-bold' : 'btn-ghost border border-base-content/10'
-                  }`}
-                >
-                  <span>Custom Username...</span>
-                </button>
+      {activeTab === 'github' ? (
+        <div className="space-y-5">
+          {/* Source Selector Card */}
+          <div className="studio-card p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--st-text)]">Repository Source</h2>
+                <p className="text-xs text-[var(--st-text-muted)] mt-0.5">
+                  Select an account to inspect repositories. Existing projects are automatically flagged.
+                </p>
               </div>
+              <StatusBadge tone="success" dot>
+                GitHub API Connected
+              </StatusBadge>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-4 pt-1">
-              {accountMode === 'CUSTOM' && (
-                <div className="flex-1">
-                  <label className="label text-xs font-mono text-base-content/70 pb-1">
-                    CUSTOM GITHUB USERNAME
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-base-content/40">@</span>
-                    <input
-                      type="text"
-                      required
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="e.g. octocat"
-                      className="input input-bordered w-full pl-8 text-sm font-mono bg-base-100"
-                    />
-                  </div>
-                </div>
-              )}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {accountOptions.map(({ id, label, Icon }) => {
+                const active = accountMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setAccountMode(id)}
+                    className={`h-10 px-3.5 rounded-lg border text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors studio-focus ${
+                      active
+                        ? 'bg-[var(--st-accent-soft)] border-[var(--st-accent)] text-[var(--st-accent)]'
+                        : 'bg-[var(--st-input)] border-[var(--st-border)] text-[var(--st-text-secondary)] hover:border-[var(--st-border-hover)]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn btn-primary text-black font-semibold text-xs gap-2 font-mono w-full sm:w-auto"
+            <form onSubmit={handleFetchRepos} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {accountMode === 'CUSTOM' ? (
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter GitHub username…"
+                  aria-label="Custom GitHub username"
+                  className="studio-input px-3 flex-1 sm:max-w-xs"
+                  spellCheck={false}
+                />
+              ) : null}
+              <Button type="submit" variant="primary" loading={loading}>
+                <DownloadCloud className="w-4 h-4" aria-hidden="true" />
+                {loading ? 'Fetching Repositories…' : 'Fetch Repositories'}
+              </Button>
+            </form>
+
+            {status ? (
+              <div
+                className="p-3 rounded-lg border text-xs flex items-center gap-2"
+                style={{
+                  borderColor: status.success
+                    ? 'color-mix(in srgb, var(--st-success) 40%, transparent)'
+                    : 'color-mix(in srgb, var(--st-danger) 40%, transparent)',
+                  color: status.success ? 'var(--st-success)' : 'var(--st-danger)',
+                }}
+                role="status"
               >
-                {loading ? (
-                  <span className="loading loading-spinner loading-xs"></span>
+                {status.success ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 ) : (
-                  <>
-                    <Search size={14} />
-                    <span>Fetch Repositories</span>
-                  </>
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                 )}
-              </button>
-            </div>
-          </form>
+                <span>{status.msg}</span>
+              </div>
+            ) : null}
+          </div>
 
-          {/* Filtering & Action Bar for Fetched Repositories */}
-          {repos.length > 0 && (
+          {/* Fetched Repositories */}
+          {repos.length === 0 ? (
+            <EmptyState
+              icon={DownloadCloud}
+              title="No repositories loaded yet"
+              description="Choose an account source above and click Fetch Repositories to browse and import projects."
+            />
+          ) : (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                {/* Search */}
-                <div className="relative flex-1 max-w-sm">
-                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
-                  <input
-                    type="text"
-                    value={repoSearch}
-                    onChange={(e) => setRepoSearch(e.target.value)}
-                    placeholder="Search fetched repositories..."
-                    className="input input-bordered w-full pl-9 text-xs bg-base-200"
-                  />
-                </div>
-
-                {/* Filters */}
+              <div className="studio-card p-3.5 flex flex-col lg:flex-row lg:items-center gap-3">
+                <SearchInput
+                  value={repoSearch}
+                  onChange={(e) => setRepoSearch(e.target.value)}
+                  onClear={() => setRepoSearch('')}
+                  placeholder="Filter repositories by name or description…"
+                  ariaLabel="Filter repositories"
+                  className="flex-1 min-w-0"
+                />
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    value={languageFilter}
-                    onChange={(e) => setLanguageFilter(e.target.value)}
-                    className="select select-bordered text-xs font-mono bg-base-200"
+                    aria-label="Filter by account"
+                    value={accountFilter}
+                    onChange={(e) => setAccountFilter(e.target.value)}
+                    className="studio-input px-2.5 h-9 text-xs"
                   >
-                    {languages.map(l => (
-                      <option key={l} value={l}>{l === 'ALL' ? 'All Languages' : l}</option>
+                    {accounts.map((a) => (
+                      <option key={a} value={a}>
+                        {a === 'ALL' ? 'All Accounts' : `@${a}`}
+                      </option>
                     ))}
                   </select>
-
                   <select
+                    aria-label="Filter by language"
+                    value={languageFilter}
+                    onChange={(e) => setLanguageFilter(e.target.value)}
+                    className="studio-input px-2.5 h-9 text-xs"
+                  >
+                    {languages.map((l) => (
+                      <option key={l} value={l}>
+                        {l === 'ALL' ? 'All Languages' : l}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filter forks"
                     value={forkFilter}
                     onChange={(e) => setForkFilter(e.target.value)}
-                    className="select select-bordered text-xs font-mono bg-base-200"
+                    className="studio-input px-2.5 h-9 text-xs"
                   >
-                    <option value="ALL">All Sources</option>
+                    <option value="ALL">Sources & Forks</option>
                     <option value="SOURCES_ONLY">Original Sources</option>
                     <option value="FORKS_ONLY">Forks Only</option>
                   </select>
                 </div>
               </div>
 
-              {/* Selection Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-base-200 border border-white/5 font-mono text-xs">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={toggleSelectAll}
-                    className="btn btn-xs btn-ghost gap-1.5 font-mono"
-                  >
-                    <CheckSquare size={13} className="text-primary" />
-                    <span>Select Unimported ({filteredRepos.filter(r => !r.already_imported).length})</span>
-                  </button>
-                  <span className="text-base-content/60">
-                    Selected: <strong className="text-primary">{selectedIds.size}</strong>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <label className="cursor-pointer label gap-2 py-0">
-                    <input
-                      type="checkbox"
-                      checked={publishImmediately}
-                      onChange={(e) => setPublishImmediately(e.target.checked)}
-                      className="checkbox checkbox-xs checkbox-success"
-                    />
-                    <span className="text-xs">Publish Immediately (Default is Draft)</span>
-                  </label>
-
-                  <button
-                    onClick={handleImportSelected}
-                    disabled={importing || selectedIds.size === 0}
-                    className="btn btn-xs btn-primary text-black font-semibold gap-1.5 font-mono"
-                  >
-                    {importing ? (
-                      <span className="loading loading-spinner loading-xs"></span>
-                    ) : (
-                      <>
-                        <DownloadCloud size={13} />
-                        <span>Import Selected ({selectedIds.size})</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+              <div className="studio-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--st-text-secondary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={publishImmediately}
+                    onChange={(e) => setPublishImmediately(e.target.checked)}
+                  />
+                  <span>Publish imported projects immediately (unchecked saves as Draft)</span>
+                </label>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  loading={importing}
+                  disabled={selectedIds.size === 0}
+                  onClick={handleImportSelected}
+                >
+                  Import Selected ({selectedIds.size})
+                </Button>
               </div>
 
-              {/* Repos Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredRepos.map(repo => {
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {filteredRepos.map((repo) => {
                   const isSelected = selectedIds.has(repo.github_id);
-                  const isAlreadyImported = repo.already_imported;
-
                   return (
                     <div
                       key={repo.github_id}
-                      onClick={() => !isAlreadyImported && toggleSelect(repo.github_id)}
-                      className={`admin-card p-5 transition-all border ${
-                        isAlreadyImported
-                          ? 'opacity-50 cursor-not-allowed border-white/5 bg-base-300/30'
-                          : isSelected 
-                          ? 'border-primary/60 bg-primary/5 cursor-pointer shadow-sm' 
-                          : 'border-white/5 hover:border-white/20 cursor-pointer'
+                      className={`studio-card p-4 flex flex-col justify-between gap-3 transition-colors ${
+                        isSelected ? 'border-[var(--st-accent)]' : ''
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            disabled={isAlreadyImported}
-                            onChange={() => {}}
-                            className="checkbox checkbox-xs checkbox-primary"
-                          />
-                          <h4 className="font-bold text-sm text-base-content line-clamp-1">
-                            {repo.name}
-                          </h4>
-                        </div>
-                        <a
-                          href={repo.html_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-base-content/40 hover:text-primary"
+                      <div className="flex items-start gap-3">
+                        <button
+                          type="button"
+                          disabled={repo.already_imported}
+                          onClick={() => toggleSelect(repo.github_id)}
+                          aria-label={`Select ${repo.name}`}
+                          className="mt-0.5 text-[var(--st-accent)] disabled:opacity-40 cursor-pointer"
                         >
-                          <ExternalLink size={13} />
-                        </a>
+                          {isSelected ? (
+                            <CheckSquare className="w-4 h-4" />
+                          ) : (
+                            <Square className="w-4 h-4 text-[var(--st-text-muted)]" />
+                          )}
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-sm font-semibold text-[var(--st-text)] truncate">
+                              {repo.name}
+                            </h3>
+                            {repo.already_imported ? (
+                              <StatusBadge tone="success">Imported</StatusBadge>
+                            ) : (
+                              <StatusBadge>Available</StatusBadge>
+                            )}
+                          </div>
+                          <p className="text-xs text-[var(--st-text-secondary)] mt-1 line-clamp-2 leading-relaxed">
+                            {repo.description || 'No repository description provided.'}
+                          </p>
+                        </div>
                       </div>
 
-                      <p className="text-xs text-base-content/70 line-clamp-2 mb-3">
-                        {repo.description}
-                      </p>
-
-                      <div className="flex items-center justify-between text-[11px] font-mono text-base-content/50 pt-3 border-t border-white/5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="badge badge-xs badge-outline">
-                            {repo.language}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--st-border)] text-xs text-[var(--st-text-muted)]">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          {repo.language ? <span>{repo.language}</span> : null}
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Star className="w-3.5 h-3.5" aria-hidden="true" />
+                            {repo.stars ?? 0}
                           </span>
-                          {repo.is_fork && (
-                            <span className="badge badge-xs badge-ghost text-base-content/50">Fork</span>
-                          )}
+                          {repo.is_fork ? (
+                            <span className="inline-flex items-center gap-1">
+                              <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
+                              Fork
+                            </span>
+                          ) : null}
                         </div>
-
-                        {isAlreadyImported ? (
-                          <span className="text-warning font-mono">Already in Portfolio</span>
-                        ) : (
-                          <div className="flex items-center gap-3">
-                            <span className="flex items-center gap-1">
-                              <Star size={11} className="text-warning" /> {repo.stars}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <GitFork size={11} /> {repo.forks}
-                            </span>
-                          </div>
-                        )}
+                        {repo.html_url ? (
+                          <a
+                            href={repo.html_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[var(--st-accent)] hover:underline"
+                          >
+                            <span>GitHub</span>
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        ) : null}
                       </div>
                     </div>
                   );
@@ -438,41 +435,26 @@ export default function GitHubImporter({ onImportSuccess, defaultUsername = 'har
             </div>
           )}
         </div>
-      )}
-
-      {/* Manual JSON Flow */}
-      {activeTab === 'manual' && (
-        <form onSubmit={handleManualImport} className="admin-card p-6 space-y-4">
-          <div>
-            <label className="label text-xs font-mono text-base-content/70 pb-1">
-              PASTE PROJECTS JSON ARRAY
-            </label>
-            <textarea
-              rows={12}
-              value={jsonText}
-              onChange={(e) => setJsonText(e.target.value)}
-              className="textarea textarea-bordered w-full font-mono text-xs bg-base-100"
-              spellCheck="false"
-            ></textarea>
+      ) : (
+        <div className="studio-card p-5 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--st-text)]">
+            <FileJson className="w-4 h-4 text-[var(--st-accent)]" aria-hidden="true" />
+            <span>Batch JSON Project Import</span>
           </div>
-
+          <textarea
+            rows={12}
+            value={jsonText}
+            onChange={(e) => setJsonText(e.target.value)}
+            aria-label="Project JSON array"
+            className="studio-input w-full p-3 font-mono text-xs leading-relaxed"
+            spellCheck={false}
+          />
           <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={importing}
-              className="btn btn-primary text-black font-semibold text-xs gap-1.5 font-mono shadow-sm"
-            >
-              {importing ? (
-                <span className="loading loading-spinner loading-xs"></span>
-              ) : (
-                <>
-                  <DownloadCloud size={14} />
-                  <span>Parse & Import Array</span>
-                </>
-              )}
-            </button>
+            <Button variant="primary" loading={importing} onClick={handleImportJson}>
+              Import JSON Records
+            </Button>
           </div>
-        </form>
+        </div>
       )}
     </div>
   );

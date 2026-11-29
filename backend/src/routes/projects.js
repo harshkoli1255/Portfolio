@@ -2,6 +2,18 @@ const express = require('express');
 const router = express.Router();
 const { Project, Session, getNextId } = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { logActivity } = require('../utils/activityLogger');
+
+function normalizeRepoKey(url) {
+  if (!url) return '';
+  return String(url)
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\.git$/, '')
+    .replace(/\/+$/, '');
+}
 
 function formatProject(p) {
   if (!p) return null;
@@ -11,14 +23,15 @@ function formatProject(p) {
     metrics: typeof p.metrics === 'string' ? JSON.parse(p.metrics || '{}') : (p.metrics || {}),
     featured: Boolean(p.featured),
     published: Boolean(p.published),
+    archived: Boolean(p.archived),
     is_demo: Boolean(p.is_demo)
   };
 }
 
-// GET /api/projects - Public: returns only published projects, ordered by order_index
+// GET /api/projects - Public: returns only published, non-archived projects, ordered by order_index
 router.get('/', async (req, res) => {
   try {
-    const rows = await Project.find({ published: 1 })
+    const rows = await Project.find({ published: 1, archived: { $ne: 1 } })
       .sort({ order_index: 1, id: 1 })
       .lean();
     res.json(rows.map(formatProject));
@@ -36,6 +49,108 @@ router.get('/all', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Error fetching all projects:', err);
     res.status(500).json({ error: 'Failed to fetch all projects' });
+  }
+});
+
+// GET /api/projects/duplicates - ADMIN PROTECTED: detect duplicate groups by repository URL / GitHub ID
+router.get('/duplicates', requireAuth, async (req, res) => {
+  try {
+    const rows = await Project.find().sort({ id: 1 }).lean();
+    const groupsMap = new Map();
+
+    for (const row of rows) {
+      const repoKey = normalizeRepoKey(row.github_url);
+      const key = repoKey ? `repo:${repoKey}` : row.github_id ? `ghid:${row.github_id}` : null;
+      if (!key) continue;
+      if (!groupsMap.has(key)) groupsMap.set(key, []);
+      groupsMap.get(key).push(formatProject(row));
+    }
+
+    const groups = [];
+    for (const [key, items] of groupsMap.entries()) {
+      if (items.length < 2) continue;
+      const sorted = [...items].sort((a, b) => {
+        if (a.published !== b.published) return a.published ? -1 : 1;
+        if (Boolean(a.cover_image) !== Boolean(b.cover_image)) return a.cover_image ? -1 : 1;
+        return a.id - b.id;
+      });
+      groups.push({
+        key,
+        repoUrl: sorted[0].github_url || '',
+        title: sorted[0].title,
+        recommendedId: sorted[0].id,
+        count: items.length,
+        items: sorted,
+      });
+    }
+
+    res.json({ groups, totalDuplicates: groups.reduce((acc, g) => acc + (g.count - 1), 0) });
+  } catch (err) {
+    console.error('Error detecting duplicate projects:', err);
+    res.status(500).json({ error: 'Failed to detect duplicate projects' });
+  }
+});
+
+// POST /api/projects/bulk - ADMIN PROTECTED: authorized bulk actions
+router.post('/bulk', requireAuth, async (req, res) => {
+  try {
+    const { ids, action, category } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: 'ids array is required' });
+    }
+    const numericIds = ids.map((v) => Number(v)).filter((n) => Number.isFinite(n));
+    if (numericIds.length === 0) {
+      return res.status(400).json({ error: 'No valid project IDs provided' });
+    }
+
+    let updatedCount = 0;
+    const failed = [];
+
+    if (action === 'publish' || action === 'unpublish') {
+      const r = await Project.updateMany(
+        { id: { $in: numericIds } },
+        { $set: { published: action === 'publish' ? 1 : 0, archived: 0, updated_at: new Date() } }
+      );
+      updatedCount = r.modifiedCount || numericIds.length;
+    } else if (action === 'feature' || action === 'unfeature') {
+      const r = await Project.updateMany(
+        { id: { $in: numericIds } },
+        { $set: { featured: action === 'feature' ? 1 : 0, updated_at: new Date() } }
+      );
+      updatedCount = r.modifiedCount || numericIds.length;
+    } else if (action === 'archive' || action === 'unarchive') {
+      const setObj =
+        action === 'archive'
+          ? { archived: 1, published: 0, updated_at: new Date() }
+          : { archived: 0, updated_at: new Date() };
+      const r = await Project.updateMany({ id: { $in: numericIds } }, { $set: setObj });
+      updatedCount = r.modifiedCount || numericIds.length;
+    } else if (action === 'category') {
+      if (!category) return res.status(400).json({ error: 'category is required' });
+      const r = await Project.updateMany(
+        { id: { $in: numericIds } },
+        { $set: { category: String(category).trim(), updated_at: new Date() } }
+      );
+      updatedCount = r.modifiedCount || numericIds.length;
+    } else if (action === 'delete') {
+      const r = await Project.deleteMany({ id: { $in: numericIds } });
+      updatedCount = r.deletedCount || 0;
+    } else {
+      return res.status(400).json({ error: `Unsupported bulk action: ${action}` });
+    }
+
+    await logActivity({
+      action: `project.bulk_${action}`,
+      entity_type: 'project',
+      entity_id: numericIds.join(','),
+      summary: `Bulk ${action} applied to ${updatedCount} project(s)`,
+      actor: req.admin?.username || 'admin',
+    });
+
+    res.json({ success: true, updatedCount, failed });
+  } catch (err) {
+    console.error('Bulk project action error:', err);
+    res.status(500).json({ error: 'Failed to execute bulk action' });
   }
 });
 

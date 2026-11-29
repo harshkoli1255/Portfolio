@@ -1,132 +1,162 @@
 import React, { useState } from 'react';
-import { Shield, KeyRound, User, Eye, EyeOff, Lock, AlertCircle, ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Eye, EyeOff, Lock, User, ArrowRight } from 'lucide-react';
 import { loginAdmin } from '../services/api';
 
-export default function LoginView({ onLoginSuccess }) {
-  const [username, setUsername] = useState('admin');
+export default function LoginView({ onLoginSuccess, theme = 'dark', onToggleTheme }) {
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!username.trim() || !password) return;
-
-    setLoading(true);
-    setError(null);
-
+    if (!username.trim() || !password) {
+      setError('Please enter both username and password.');
+      return;
+    }
+    setSubmitting(true);
+    setError('');
     try {
-      const data = await loginAdmin(username.trim(), password);
-      if (data.success) {
-        onLoginSuccess(data.admin);
-      }
+      const res = await loginAdmin(username.trim(), password);
+      onLoginSuccess(res.admin);
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please verify credentials.');
+      setError(err.message || 'Sign in failed. Please check your credentials.');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-base-100 flex items-center justify-center p-4 relative overflow-hidden font-sans">
-      {/* Background ambient accents */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[140px] pointer-events-none"></div>
-
-      <div className="w-full max-w-md admin-card p-8 relative z-10 shadow-2xl border border-white/10">
-        {/* Header Monogram */}
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary mx-auto mb-4 shadow-sm">
-            <Shield size={28} />
+    <div
+      data-studio-theme={theme}
+      className="min-h-screen flex items-center justify-center px-4 py-12"
+      style={{ backgroundColor: 'var(--st-bg)', color: 'var(--st-text)' }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md studio-card p-7 sm:p-9 shadow-xl"
+      >
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand-logo.png"
+              alt="harsh.world Studio"
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded-xl object-contain"
+            />
+            <div>
+              <h1 className="text-lg font-bold tracking-tight" style={{ color: 'var(--st-text)' }}>
+                harsh.world Studio
+              </h1>
+              <p className="text-xs" style={{ color: 'var(--st-muted)' }}>
+                Portfolio Content Management
+              </p>
+            </div>
           </div>
-          <h1 className="text-2xl font-extrabold text-base-content tracking-tight">
-            Mirai Console Access
-          </h1>
-          <p className="text-xs text-base-content/50 font-mono mt-1">
-            Restricted Administrative Control Panel
-          </p>
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="text-xs px-2.5 py-1.5 rounded-lg border studio-focus cursor-pointer"
+              style={{ borderColor: 'var(--st-border)', color: 'var(--st-secondary)' }}
+            >
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+          )}
         </div>
 
-        {/* Error Alert */}
-        {error && (
-          <div className="alert alert-error text-xs font-mono mb-6 p-3 rounded-xl flex items-center gap-2 shadow-sm">
-            <AlertCircle size={16} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="label text-xs font-mono text-base-content/70 pb-1">
-              ADMINISTRATOR USERNAME
+            <label
+              htmlFor="studio-username"
+              className="block text-xs font-semibold mb-1.5"
+              style={{ color: 'var(--st-secondary)' }}
+            >
+              Username
             </label>
             <div className="relative">
-              <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <User
+                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ color: 'var(--st-muted)' }}
+              />
               <input
+                id="studio-username"
                 type="text"
-                required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
-                className="input input-bordered w-full pl-10 text-sm font-sans bg-base-100"
-                autoComplete="username"
+                placeholder="Enter admin username"
+                className="studio-input w-full pl-9 pr-3.5 py-2.5 text-sm"
+                required
               />
             </div>
           </div>
 
           <div>
-            <label className="label text-xs font-mono text-base-content/70 pb-1">
-              SECRET ACCESS KEY / PASSWORD
+            <label
+              htmlFor="studio-password"
+              className="block text-xs font-semibold mb-1.5"
+              style={{ color: 'var(--st-secondary)' }}
+            >
+              Password
             </label>
             <div className="relative">
-              <KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <Lock
+                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ color: 'var(--st-muted)' }}
+              />
               <input
+                id="studio-password"
                 type={showPassword ? 'text' : 'password'}
-                required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="input input-bordered w-full pl-10 pr-10 text-sm font-sans bg-base-100"
-                autoComplete="current-password"
+                placeholder="Enter password"
+                className="studio-input w-full pl-9 pr-10 py-2.5 text-sm"
+                required
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded studio-focus cursor-pointer"
+                style={{ color: 'var(--st-muted)' }}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
+          {error && (
+            <div
+              role="alert"
+              className="rounded-lg px-3.5 py-2.5 text-xs font-medium border"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--st-danger) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--st-danger) 35%, transparent)',
+                color: 'var(--st-danger)',
+              }}
+            >
+              {error}
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={loading}
-            className="btn btn-primary w-full text-black font-semibold text-xs gap-2 font-mono mt-2 shadow-sm"
+            disabled={submitting}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer studio-focus"
+            style={{ backgroundColor: 'var(--st-accent)', color: 'var(--st-accent-fg)' }}
           >
-            {loading ? (
-              <span className="loading loading-spinner loading-xs"></span>
-            ) : (
-              <>
-                <Lock size={14} />
-                <span>Authenticate Session</span>
-                <ArrowRight size={14} />
-              </>
-            )}
+            <span>{submitting ? 'Signing in...' : 'Sign in to Studio'}</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        {/* Provisioning Tip */}
-        <div className="mt-8 pt-6 border-t border-white/5 text-center">
-          <p className="text-[11px] font-mono text-base-content/40 leading-relaxed">
-            Need to initialize or reset credentials? Run CLI in backend:
-          </p>
-          <code className="text-[11px] font-mono text-primary/80 bg-base-300 px-2 py-0.5 rounded mt-1.5 inline-block">
-            npm run admin:init
-          </code>
-        </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
