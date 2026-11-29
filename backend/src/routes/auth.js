@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
+const { Admin, Session } = require('../db');
 const { requireAuth, rateLimitLogin, recordFailedLogin, resetLoginAttempts } = require('../middleware/auth');
 
 // POST /api/auth/login - Secure Administrator Authentication
@@ -14,35 +14,34 @@ router.post('/login', rateLimitLogin, async (req, res) => {
       return res.status(400).json({ error: 'Username and password are required' });
     }
 
-    const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username.trim());
+    const admin = await Admin.findOne({ username: username.trim() }).lean();
 
     if (!admin) {
-      recordFailedLogin(req);
+      await recordFailedLogin(req);
       return res.status(401).json({ error: 'Invalid administrative credentials' });
     }
 
     const isMatch = await bcrypt.compare(password, admin.password_hash);
     if (!isMatch) {
-      recordFailedLogin(req);
+      await recordFailedLogin(req);
       return res.status(401).json({ error: 'Invalid administrative credentials' });
     }
 
-    // Reset rate limiter on successful authentication
-    resetLoginAttempts(req);
+    await resetLoginAttempts(req);
 
-    // Generate secure session token (32 bytes cryptographically random hex)
     const sessionToken = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const ip = req.ip || req.socket.remoteAddress || '127.0.0.1';
     const userAgent = req.headers['user-agent'] || 'Unknown';
 
-    // Store session in SQLite
-    db.prepare(`
-      INSERT INTO sessions (id, admin_id, expires_at, ip_address, user_agent)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(sessionToken, admin.id, expiresAt, ip, userAgent);
+    await Session.create({
+      id: sessionToken,
+      admin_id: admin.id,
+      expires_at: expiresAt,
+      ip_address: ip,
+      user_agent: userAgent,
+    });
 
-    // Set secure HttpOnly cookie
     res.cookie('mirai_session', sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -74,11 +73,11 @@ router.get('/me', requireAuth, (req, res) => {
 });
 
 // POST /api/auth/logout - Securely revoke session
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   const token = req.cookies?.mirai_session || req.headers.authorization?.replace(/^Bearer\s+/i, '');
   if (token) {
     try {
-      db.prepare('DELETE FROM sessions WHERE id = ?').run(token);
+      await Session.deleteOne({ id: token });
     } catch (e) {}
   }
 
@@ -99,7 +98,11 @@ router.post('/change-password', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
     }
 
-    const admin = db.prepare('SELECT * FROM admins WHERE id = ?').get(req.admin.id);
+    const admin = await Admin.findOne({ id: req.admin.id }).lean();
+    if (!admin) {
+      return res.status(404).json({ error: 'Admin user not found' });
+    }
+
     const isMatch = await bcrypt.compare(currentPassword, admin.password_hash);
     if (!isMatch) {
       return res.status(401).json({ error: 'Current password is incorrect' });
@@ -108,10 +111,12 @@ router.post('/change-password', requireAuth, async (req, res) => {
     const salt = await bcrypt.genSalt(12);
     const newHash = await bcrypt.hash(newPassword, salt);
 
-    db.prepare('UPDATE admins SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(newHash, admin.id);
+    await Admin.updateOne(
+      { id: admin.id },
+      { $set: { password_hash: newHash, updated_at: new Date() } }
+    );
 
-    // Revoke all other sessions for security
-    db.prepare('DELETE FROM sessions WHERE admin_id = ? AND id != ?').run(admin.id, req.sessionId);
+    await Session.deleteMany({ admin_id: admin.id, id: { $ne: req.sessionId } });
 
     res.json({ success: true, message: 'Password updated successfully' });
   } catch (err) {

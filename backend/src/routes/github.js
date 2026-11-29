@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
+const { Project, getNextId } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 
 // GET /api/github/repos/:username - ADMIN PROTECTED: Fetch repositories from GitHub API with pagination & error handling
@@ -49,10 +49,8 @@ router.get('/repos/:username', requireAuth, async (req, res) => {
 
     const repos = await response.json();
 
-    // Query existing github_ids in projects table to flag duplicates
-    const existingGithubIds = new Set(
-      db.prepare('SELECT github_id FROM projects WHERE github_id IS NOT NULL').all().map(r => r.github_id)
-    );
+    const existingDocs = await Project.find({ github_id: { $ne: null } }).select('github_id').lean();
+    const existingGithubIds = new Set(existingDocs.map(r => r.github_id));
 
     const formattedRepos = repos.map(repo => ({
       github_id: repo.id,
@@ -89,9 +87,8 @@ router.get('/multi-repos', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'At least one username is required' });
     }
 
-    const existingGithubIds = new Set(
-      db.prepare('SELECT github_id FROM projects WHERE github_id IS NOT NULL').all().map(r => r.github_id)
-    );
+    const existingDocs = await Project.find({ github_id: { $ne: null } }).select('github_id').lean();
+    const existingGithubIds = new Set(existingDocs.map(r => r.github_id));
 
     const allRepos = [];
     const seenRepoIds = new Set();
@@ -148,22 +145,15 @@ router.get('/multi-repos', requireAuth, async (req, res) => {
 });
 
 // POST /api/github/import - ADMIN PROTECTED: Batch import selected GitHub repos into projects database
-router.post('/import', requireAuth, (req, res) => {
+router.post('/import', requireAuth, async (req, res) => {
   try {
     const { repos, publishImmediately = false } = req.body;
     if (!Array.isArray(repos) || repos.length === 0) {
       return res.status(400).json({ error: 'Repos array is required' });
     }
 
-    const maxOrder = db.prepare('SELECT COALESCE(MAX(order_index), 0) as max_order FROM projects').get();
-    let currentOrder = (maxOrder.max_order || 0);
-
-    const insertStmt = db.prepare(`
-      INSERT INTO projects (
-        title, slug, description, content, tags, category, cover_image, 
-        github_url, live_url, github_id, featured, published, order_index, is_demo, metrics
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
-    `);
+    const maxDoc = await Project.findOne().sort({ order_index: -1 }).select('order_index').lean();
+    let currentOrder = maxDoc?.order_index || 0;
 
     const imported = [];
     const skipped = [];
@@ -180,7 +170,7 @@ router.post('/import', requireAuth, (req, res) => {
 
       // DUPLICATE SAFEGUARD: Check if github_id already exists in projects
       if (repo.github_id) {
-        const existing = db.prepare('SELECT id, title FROM projects WHERE github_id = ?').get(repo.github_id);
+        const existing = await Project.findOne({ github_id: repo.github_id }).select('id title').lean();
         if (existing) {
           skipped.push({ name: repo.name, reason: `Already imported as "${existing.title}" (ID: ${existing.id})` });
           continue;
@@ -204,33 +194,36 @@ router.post('/import', requireAuth, (req, res) => {
       const cover_image = repo.cover_image || curatedImages[i % curatedImages.length];
 
       try {
-        const result = insertStmt.run(
-          repo.title || repo.name,
-          uniqueSlug,
-          repo.description || 'Engineered with modern architecture and performance-first design.',
-          `### ${repo.title || repo.name}\n${repo.description || ''}\n\n- **Repository**: [${repo.full_name || repo.name}](${repo.html_url})\n- **Primary Language**: ${repo.language || 'Modern Stack'}\n- **Stars**: ${repo.stars || 0}\n\n*Imported directly from GitHub via Admin Dashboard.*`,
-          JSON.stringify(tags),
+        const id = await getNextId('projects');
+        const created = await Project.create({
+          id,
+          title: repo.title || repo.name,
+          slug: uniqueSlug,
+          description: repo.description || 'Engineered with modern architecture and performance-first design.',
+          content: `### ${repo.title || repo.name}\n${repo.description || ''}\n\n- **Repository**: [${repo.full_name || repo.name}](${repo.html_url})\n- **Primary Language**: ${repo.language || 'Modern Stack'}\n- **Stars**: ${repo.stars || 0}\n\n*Imported directly from GitHub via Admin Dashboard.*`,
+          tags,
           category,
           cover_image,
-          repo.html_url || '',
-          repo.homepage || '',
-          repo.github_id || null,
-          0, // featured default
-          publishImmediately ? 1 : 0, // REQUIREMENT: Remain draft by default unless explicitly toggled
-          currentOrder,
-          JSON.stringify({
+          github_url: repo.html_url || '',
+          live_url: repo.homepage || '',
+          github_id: repo.github_id || null,
+          featured: 0,
+          published: publishImmediately ? 1 : 0,
+          order_index: currentOrder,
+          is_demo: 0,
+          metrics: {
             stars: repo.stars || 0,
             forks: repo.forks || 0,
             status: 'Draft',
             language: repo.language || 'TypeScript'
-          })
-        );
+          }
+        });
 
-        const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(result.lastInsertRowid);
+        const row = created.toObject();
         imported.push({
           ...row,
-          tags: JSON.parse(row.tags || '[]'),
-          metrics: JSON.parse(row.metrics || '{}'),
+          tags: row.tags || [],
+          metrics: row.metrics || {},
           featured: Boolean(row.featured),
           published: Boolean(row.published)
         });
@@ -255,8 +248,8 @@ router.post('/import', requireAuth, (req, res) => {
 // POST /api/github/refresh/:id - Refresh only external metrics (stars, forks) WITHOUT overwriting manual customizations
 router.post('/refresh/:id', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const project = await Project.findOne({ id }).lean();
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
     if (!project.github_url) {
@@ -282,7 +275,8 @@ router.post('/refresh/:id', requireAuth, async (req, res) => {
     }
 
     const data = await response.json();
-    const existingMetrics = JSON.parse(project.metrics || '{}');
+    const existingMetrics =
+      typeof project.metrics === 'string' ? JSON.parse(project.metrics || '{}') : (project.metrics || {});
     const updatedMetrics = {
       ...existingMetrics,
       stars: data.stargazers_count,
@@ -290,21 +284,25 @@ router.post('/refresh/:id', requireAuth, async (req, res) => {
       open_issues: data.open_issues_count
     };
 
-    // Update ONLY metrics and github_id, preserving all manual titles, descriptions, content, tags, images!
-    db.prepare(`
-      UPDATE projects 
-      SET metrics = ?, github_id = COALESCE(github_id, ?), updated_at = CURRENT_TIMESTAMP 
-      WHERE id = ?
-    `).run(JSON.stringify(updatedMetrics), data.id, id);
+    const updated = await Project.findOneAndUpdate(
+      { id },
+      {
+        $set: {
+          metrics: updatedMetrics,
+          github_id: project.github_id || data.id,
+          updated_at: new Date(),
+        }
+      },
+      { returnDocument: 'after' }
+    ).lean();
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
     res.json({
       success: true,
       message: 'GitHub telemetry refreshed without altering customized content',
       project: {
         ...updated,
-        tags: JSON.parse(updated.tags || '[]'),
-        metrics: JSON.parse(updated.metrics || '{}'),
+        tags: updated.tags || [],
+        metrics: updated.metrics || {},
         featured: Boolean(updated.featured),
         published: Boolean(updated.published)
       }

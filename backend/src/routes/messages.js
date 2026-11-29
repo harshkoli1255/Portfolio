@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
+const { Message, getNextId } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 
-// POST /api/messages - Public endpoint to submit contact messages (Rate-limited via client-side/input validation)
-router.post('/', (req, res) => {
+// POST /api/messages - Public endpoint to submit contact messages
+router.post('/', async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
 
@@ -12,24 +12,32 @@ router.post('/', (req, res) => {
       return res.status(400).json({ error: 'Name, email, and message are required' });
     }
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({ error: 'Please provide a valid email address' });
     }
 
-    const stmt = db.prepare(`
-      INSERT INTO messages (name, email, subject, message, read)
-      VALUES (?, ?, ?, ?, 0)
-    `);
-
-    const result = stmt.run(name.trim(), email.trim(), (subject || 'General Inquiry').trim(), message.trim());
-    const inserted = db.prepare('SELECT id, name, email, subject, created_at FROM messages WHERE id = ?').get(result.lastInsertRowid);
+    const id = await getNextId('messages');
+    const created = await Message.create({
+      id,
+      name: name.trim(),
+      email: email.trim(),
+      subject: (subject || 'General Inquiry').trim(),
+      message: message.trim(),
+      read: 0,
+      created_at: new Date(),
+    });
 
     res.status(201).json({
       success: true,
       message: 'Your message has been transmitted successfully. I will be in touch shortly!',
-      data: inserted
+      data: {
+        id: created.id,
+        name: created.name,
+        email: created.email,
+        subject: created.subject,
+        created_at: created.created_at,
+      }
     });
   } catch (err) {
     console.error('Error saving message:', err);
@@ -38,9 +46,9 @@ router.post('/', (req, res) => {
 });
 
 // GET /api/messages - ADMIN PROTECTED: view all contact inquiries
-router.get('/', requireAuth, (req, res) => {
+router.get('/', requireAuth, async (req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM messages ORDER BY created_at DESC').all();
+    const rows = await Message.find().sort({ created_at: -1 }).lean();
     res.json(rows.map(m => ({ ...m, read: Boolean(m.read) })));
   } catch (err) {
     console.error('Error fetching messages:', err);
@@ -49,18 +57,21 @@ router.get('/', requireAuth, (req, res) => {
 });
 
 // PATCH /api/messages/:id/read - ADMIN PROTECTED: toggle read status
-router.patch('/:id/read', requireAuth, (req, res) => {
+router.patch('/:id/read', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const msg = db.prepare('SELECT read FROM messages WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const msg = await Message.findOne({ id }).lean();
     if (!msg) {
       return res.status(404).json({ error: 'Message not found' });
     }
 
     const newRead = req.body.read !== undefined ? (req.body.read ? 1 : 0) : (msg.read ? 0 : 1);
-    db.prepare('UPDATE messages SET read = ? WHERE id = ?').run(newRead, id);
+    const updated = await Message.findOneAndUpdate(
+      { id },
+      { $set: { read: newRead } },
+      { returnDocument: 'after' }
+    ).lean();
 
-    const updated = db.prepare('SELECT * FROM messages WHERE id = ?').get(id);
     res.json({ ...updated, read: Boolean(updated.read) });
   } catch (err) {
     console.error('Error updating message status:', err);
@@ -69,15 +80,15 @@ router.patch('/:id/read', requireAuth, (req, res) => {
 });
 
 // DELETE /api/messages/:id - ADMIN PROTECTED: delete message
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const msg = db.prepare('SELECT id FROM messages WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const msg = await Message.findOne({ id }).lean();
     if (!msg) {
       return res.status(404).json({ error: 'Message not found' });
     }
 
-    db.prepare('DELETE FROM messages WHERE id = ?').run(id);
+    await Message.deleteOne({ id });
     res.json({ success: true, message: 'Message deleted' });
   } catch (err) {
     console.error('Error deleting message:', err);

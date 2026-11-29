@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const db = require('./db');
+const { connectDB, mongoose, getNextId, Admin } = require('./db');
 const bcrypt = require('bcryptjs');
 const readline = require('node:readline');
 
@@ -16,7 +16,7 @@ function parseArgs() {
   return options;
 }
 
-function prompt(query, isHidden = false) {
+function prompt(query) {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
@@ -62,25 +62,24 @@ async function main() {
   const hash = await bcrypt.hash(password, salt);
 
   try {
-    const existing = db.prepare('SELECT id, username FROM admins WHERE username = ?').get(username);
+    await connectDB();
+    const existing = await Admin.findOne({ username }).lean();
     if (existing) {
-      db.prepare(`
-        UPDATE admins 
-        SET password_hash = ?, updated_at = CURRENT_TIMESTAMP 
-        WHERE id = ?
-      `).run(hash, existing.id);
+      await Admin.updateOne(
+        { id: existing.id },
+        { $set: { password_hash: hash, updated_at: new Date() } }
+      );
       console.log(`\n✅ Administrator "${username}" updated successfully!`);
     } else {
-      db.prepare(`
-        INSERT INTO admins (username, password_hash) 
-        VALUES (?, ?)
-      `).run(username, hash);
+      const id = await getNextId('admins');
+      await Admin.create({ id, username, password_hash: hash });
       console.log(`\n✅ Administrator account "${username}" provisioned successfully!`);
     }
 
     console.log(`\n📋 Login at: http://localhost:5174`);
     console.log(`   Username: ${username}`);
     console.log('   Password: [SECURELY STORED AS BCRYPT HASH]\n');
+    await mongoose.disconnect();
     process.exit(0);
   } catch (err) {
     console.error('❌ Database error:', err.message);

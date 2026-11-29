@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
+const { OpenSourceContribution, getNextId } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { getDynamicContributions } = require('../services/githubContributionService');
 
@@ -22,11 +22,9 @@ router.get('/', async (req, res) => {
     return res.json(live);
   } catch (githubErr) {
     try {
-      const rows = db.prepare(`
-        SELECT * FROM open_source_contributions 
-        WHERE published = 1 
-        ORDER BY order_index ASC, id DESC
-      `).all();
+      const rows = await OpenSourceContribution.find({ published: 1 })
+        .sort({ order_index: 1, id: -1 })
+        .lean();
 
       const totalPublished = rows.length;
       const uniqueOrgs = new Set(rows.map(r => r.org.toLowerCase())).size;
@@ -54,12 +52,9 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/open-source/all - Admin: returns all contributions (published and drafts)
-router.get('/all', requireAuth, (req, res) => {
+router.get('/all', requireAuth, async (req, res) => {
   try {
-    const rows = db.prepare(`
-      SELECT * FROM open_source_contributions 
-      ORDER BY order_index ASC, id DESC
-    `).all();
+    const rows = await OpenSourceContribution.find().sort({ order_index: 1, id: -1 }).lean();
     res.json(rows.map(formatContribution));
   } catch (err) {
     console.error('Error fetching all open source contributions:', err);
@@ -76,9 +71,10 @@ router.get('/github-prs/:username', requireAuth, async (req, res) => {
     }
 
     const usernames = username.split(',').map(u => u.trim()).filter(Boolean);
-    const existingPrIds = new Set(
-      db.prepare('SELECT github_pr_id FROM open_source_contributions WHERE github_pr_id IS NOT NULL').all().map(r => r.github_pr_id)
-    );
+    const existingDocs = await OpenSourceContribution.find({ github_pr_id: { $ne: null } })
+      .select('github_pr_id')
+      .lean();
+    const existingPrIds = new Set(existingDocs.map(r => r.github_pr_id));
 
     const allItems = [];
     const seenIds = new Set();
@@ -108,7 +104,6 @@ router.get('/github-prs/:username', requireAuth, async (req, res) => {
     }
 
     const formattedPrs = allItems.map(item => {
-      // Extract owner and repo from html_url e.g. https://github.com/facebook/react/pull/1234
       const parts = item.html_url.split('/');
       const org = parts[3] || 'organization';
       const repo = parts[4] || 'repository';
@@ -145,29 +140,22 @@ router.get('/github-prs/:username', requireAuth, async (req, res) => {
 });
 
 // POST /api/open-source/import - Admin: batch import selected PRs
-router.post('/import', requireAuth, (req, res) => {
+router.post('/import', requireAuth, async (req, res) => {
   try {
     const { prs, publishImmediately = false } = req.body;
     if (!Array.isArray(prs) || prs.length === 0) {
       return res.status(400).json({ error: 'Pull requests array required' });
     }
 
-    const maxOrder = db.prepare('SELECT COALESCE(MAX(order_index), 0) as max_order FROM open_source_contributions').get();
-    let currentOrder = maxOrder.max_order || 0;
-
-    const insertStmt = db.prepare(`
-      INSERT INTO open_source_contributions (
-        github_pr_id, title, org, repo, pr_number, pr_url, issue_url,
-        language, description, date, status, featured, published, order_index, is_demo
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-    `);
+    const maxDoc = await OpenSourceContribution.findOne().sort({ order_index: -1 }).select('order_index').lean();
+    let currentOrder = maxDoc?.order_index || 0;
 
     const imported = [];
     const skipped = [];
 
     for (const pr of prs) {
       if (pr.github_pr_id) {
-        const existing = db.prepare('SELECT id FROM open_source_contributions WHERE github_pr_id = ?').get(pr.github_pr_id);
+        const existing = await OpenSourceContribution.findOne({ github_pr_id: pr.github_pr_id }).lean();
         if (existing) {
           skipped.push({ pr_number: pr.pr_number, reason: 'Duplicate (Already imported)' });
           continue;
@@ -176,23 +164,26 @@ router.post('/import', requireAuth, (req, res) => {
 
       currentOrder += 1;
       try {
-        const result = insertStmt.run(
-          pr.github_pr_id || null,
-          pr.title || `PR #${pr.pr_number}`,
-          pr.org || 'OpenSource',
-          pr.repo || 'Project',
-          pr.pr_number || 1,
-          pr.pr_url || '',
-          pr.issue_url || '',
-          pr.language || 'TypeScript',
-          pr.description || '',
-          pr.date || new Date().toISOString().substring(0, 10),
-          pr.status || 'merged',
-          0, // featured default
-          publishImmediately ? 1 : 0, // published
-          currentOrder
-        );
-        imported.push(db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(result.lastInsertRowid));
+        const id = await getNextId('open_source_contributions');
+        const created = await OpenSourceContribution.create({
+          id,
+          github_pr_id: pr.github_pr_id || null,
+          title: pr.title || `PR #${pr.pr_number}`,
+          org: pr.org || 'OpenSource',
+          repo: pr.repo || 'Project',
+          pr_number: pr.pr_number || 1,
+          pr_url: pr.pr_url || '',
+          issue_url: pr.issue_url || '',
+          language: pr.language || 'TypeScript',
+          description: pr.description || '',
+          date: pr.date || new Date().toISOString().substring(0, 10),
+          status: pr.status || 'merged',
+          featured: 0,
+          published: publishImmediately ? 1 : 0,
+          order_index: currentOrder,
+          is_demo: 0,
+        });
+        imported.push(created.toObject());
       } catch (e) {
         skipped.push({ pr_number: pr.pr_number, reason: e.message });
       }
@@ -212,7 +203,7 @@ router.post('/import', requireAuth, (req, res) => {
 });
 
 // POST /api/open-source - Admin: create manual contribution
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const {
       title, org, repo, pr_number, pr_url, issue_url, language, description,
@@ -223,23 +214,29 @@ router.post('/', requireAuth, (req, res) => {
       return res.status(400).json({ error: 'Title, organization, repo, and PR URL are required' });
     }
 
-    const maxOrder = db.prepare('SELECT COALESCE(MAX(order_index), 0) as max_order FROM open_source_contributions').get();
-    const orderIndex = (maxOrder.max_order || 0) + 1;
+    const maxDoc = await OpenSourceContribution.findOne().sort({ order_index: -1 }).select('order_index').lean();
+    const orderIndex = (maxDoc?.order_index || 0) + 1;
+    const id = await getNextId('open_source_contributions');
 
-    const result = db.prepare(`
-      INSERT INTO open_source_contributions (
-        title, org, repo, pr_number, pr_url, issue_url, language, description,
-        date, status, featured, published, order_index, is_demo
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-    `).run(
-      title, org, repo, pr_number || 1, pr_url, issue_url || '',
-      language || 'TypeScript', description || '',
-      date || new Date().toISOString().substring(0, 10),
-      status, featured ? 1 : 0, published ? 1 : 0, orderIndex
-    );
+    const created = await OpenSourceContribution.create({
+      id,
+      title,
+      org,
+      repo,
+      pr_number: pr_number || 1,
+      pr_url,
+      issue_url: issue_url || '',
+      language: language || 'TypeScript',
+      description: description || '',
+      date: date || new Date().toISOString().substring(0, 10),
+      status,
+      featured: featured ? 1 : 0,
+      published: published ? 1 : 0,
+      order_index: orderIndex,
+      is_demo: 0,
+    });
 
-    const created = db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(result.lastInsertRowid);
-    res.status(201).json(formatContribution(created));
+    res.status(201).json(formatContribution(created.toObject()));
   } catch (err) {
     console.error('Create contribution error:', err);
     res.status(500).json({ error: 'Failed to create contribution' });
@@ -247,10 +244,10 @@ router.post('/', requireAuth, (req, res) => {
 });
 
 // PUT /api/open-source/:id - Admin: update contribution
-router.put('/:id', requireAuth, (req, res) => {
+router.put('/:id', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const existing = db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const existing = await OpenSourceContribution.findOne({ id }).lean();
     if (!existing) return res.status(404).json({ error: 'Contribution not found' });
 
     const {
@@ -269,17 +266,17 @@ router.put('/:id', requireAuth, (req, res) => {
       order_index = existing.order_index
     } = req.body;
 
-    db.prepare(`
-      UPDATE open_source_contributions
-      SET title = ?, org = ?, repo = ?, pr_number = ?, pr_url = ?, issue_url = ?,
-          language = ?, description = ?, date = ?, status = ?, featured = ?, published = ?, order_index = ?
-      WHERE id = ?
-    `).run(
-      title, org, repo, pr_number, pr_url, issue_url, language, description,
-      date, status, featured ? 1 : 0, published ? 1 : 0, order_index, id
-    );
+    const updated = await OpenSourceContribution.findOneAndUpdate(
+      { id },
+      {
+        $set: {
+          title, org, repo, pr_number, pr_url, issue_url, language, description,
+          date, status, featured: featured ? 1 : 0, published: published ? 1 : 0, order_index
+        }
+      },
+      { returnDocument: 'after' }
+    ).lean();
 
-    const updated = db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(id);
     res.json(formatContribution(updated));
   } catch (err) {
     console.error('Update contribution error:', err);
@@ -288,16 +285,19 @@ router.put('/:id', requireAuth, (req, res) => {
 });
 
 // PATCH /api/open-source/:id/publish - Admin: toggle publish
-router.patch('/:id/publish', requireAuth, (req, res) => {
+router.patch('/:id/publish', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const existing = db.prepare('SELECT published FROM open_source_contributions WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const existing = await OpenSourceContribution.findOne({ id }).lean();
     if (!existing) return res.status(404).json({ error: 'Contribution not found' });
 
     const newPub = req.body.published !== undefined ? (req.body.published ? 1 : 0) : (existing.published ? 0 : 1);
-    db.prepare('UPDATE open_source_contributions SET published = ? WHERE id = ?').run(newPub, id);
+    const updated = await OpenSourceContribution.findOneAndUpdate(
+      { id },
+      { $set: { published: newPub } },
+      { returnDocument: 'after' }
+    ).lean();
 
-    const updated = db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(id);
     res.json(formatContribution(updated));
   } catch (err) {
     res.status(500).json({ error: 'Failed to toggle publish status' });
@@ -305,16 +305,19 @@ router.patch('/:id/publish', requireAuth, (req, res) => {
 });
 
 // PATCH /api/open-source/:id/feature - Admin: toggle feature
-router.patch('/:id/feature', requireAuth, (req, res) => {
+router.patch('/:id/feature', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    const existing = db.prepare('SELECT featured FROM open_source_contributions WHERE id = ?').get(id);
+    const id = Number(req.params.id);
+    const existing = await OpenSourceContribution.findOne({ id }).lean();
     if (!existing) return res.status(404).json({ error: 'Contribution not found' });
 
     const newFeat = req.body.featured !== undefined ? (req.body.featured ? 1 : 0) : (existing.featured ? 0 : 1);
-    db.prepare('UPDATE open_source_contributions SET featured = ? WHERE id = ?').run(newFeat, id);
+    const updated = await OpenSourceContribution.findOneAndUpdate(
+      { id },
+      { $set: { featured: newFeat } },
+      { returnDocument: 'after' }
+    ).lean();
 
-    const updated = db.prepare('SELECT * FROM open_source_contributions WHERE id = ?').get(id);
     res.json(formatContribution(updated));
   } catch (err) {
     res.status(500).json({ error: 'Failed to toggle featured status' });
@@ -322,17 +325,21 @@ router.patch('/:id/feature', requireAuth, (req, res) => {
 });
 
 // POST /api/open-source/reorder - Admin: batch reorder
-router.post('/reorder', requireAuth, (req, res) => {
+router.post('/reorder', requireAuth, async (req, res) => {
   try {
     const { items } = req.body;
     if (!Array.isArray(items)) return res.status(400).json({ error: 'Items array required' });
 
-    const stmt = db.prepare('UPDATE open_source_contributions SET order_index = ? WHERE id = ?');
-    for (const item of items) {
-      stmt.run(item.order_index, item.id);
-    }
+    await Promise.all(
+      items.map((item) =>
+        OpenSourceContribution.updateOne(
+          { id: Number(item.id) },
+          { $set: { order_index: item.order_index } }
+        )
+      )
+    );
 
-    const rows = db.prepare('SELECT * FROM open_source_contributions ORDER BY order_index ASC').all();
+    const rows = await OpenSourceContribution.find().sort({ order_index: 1 }).lean();
     res.json({ success: true, contributions: rows.map(formatContribution) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to reorder contributions' });
@@ -340,10 +347,10 @@ router.post('/reorder', requireAuth, (req, res) => {
 });
 
 // DELETE /api/open-source/:id - Admin: delete
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
   try {
-    const id = req.params.id;
-    db.prepare('DELETE FROM open_source_contributions WHERE id = ?').run(id);
+    const id = Number(req.params.id);
+    await OpenSourceContribution.deleteOne({ id });
     res.json({ success: true, message: 'Contribution deleted' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to delete contribution' });

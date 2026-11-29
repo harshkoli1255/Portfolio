@@ -1,5 +1,4 @@
-const db = require('../db');
-const crypto = require('node:crypto');
+const { Session, Admin, LoginAttempt } = require('../db');
 
 // Allowed Origins for CORS and CSRF Protection
 const extraOrigins = (process.env.CORS_ORIGIN || '')
@@ -43,8 +42,7 @@ function getClientIp(req) {
 }
 
 // Authentication Middleware: Strictly guards administrative endpoints
-function requireAuth(req, res, next) {
-  // 1. Origin verification for state-changing requests (CSRF mitigation)
+async function requireAuth(req, res, next) {
   const origin = req.headers.origin || req.headers.referer;
   if (origin && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
     try {
@@ -58,7 +56,6 @@ function requireAuth(req, res, next) {
     }
   }
 
-  // 2. Token extraction from HttpOnly Cookie or Bearer header
   const token = req.cookies?.mirai_session || req.headers.authorization?.replace(/^Bearer\s+/i, '');
 
   if (!token) {
@@ -69,15 +66,12 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    const session = db.prepare(`
-      SELECT s.id, s.admin_id, s.expires_at, a.username
-      FROM sessions s
-      JOIN admins a ON s.admin_id = a.id
-      WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `).get(token);
+    const session = await Session.findOne({
+      id: token,
+      expires_at: { $gt: new Date() }
+    }).lean();
 
     if (!session) {
-      // Clear invalid cookie
       res.clearCookie('mirai_session', {
         httpOnly: true,
         sameSite: 'lax',
@@ -89,14 +83,20 @@ function requireAuth(req, res, next) {
       });
     }
 
-    // Slide expiration window forward (7 days)
-    const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-    db.prepare('UPDATE sessions SET expires_at = ? WHERE id = ?').run(newExpiresAt, token);
+    const admin = await Admin.findOne({ id: session.admin_id }).lean();
+    if (!admin) {
+      return res.status(401).json({
+        error: 'Session expired or invalid. Please sign in again.',
+        code: 'SESSION_EXPIRED'
+      });
+    }
 
-    // Attach admin context
+    const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await Session.updateOne({ id: token }, { $set: { expires_at: newExpiresAt } });
+
     req.admin = {
-      id: session.admin_id,
-      username: session.username
+      id: admin.id,
+      username: admin.username
     };
     req.sessionId = token;
 
@@ -108,15 +108,13 @@ function requireAuth(req, res, next) {
 }
 
 // Rate Limiting Middleware for Login (Brute-force protection)
-function rateLimitLogin(req, res, next) {
+async function rateLimitLogin(req, res, next) {
   const ip = getClientIp(req);
   const now = Date.now();
-  const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-  const MAX_ATTEMPTS = 5;
-  const LOCKOUT_MS = 15 * 60 * 1000;
+  const WINDOW_MS = 15 * 60 * 1000;
 
   try {
-    const record = db.prepare('SELECT * FROM login_attempts WHERE ip = ?').get(ip);
+    const record = await LoginAttempt.findOne({ ip }).lean();
 
     if (record) {
       if (record.locked_until > now) {
@@ -127,12 +125,10 @@ function rateLimitLogin(req, res, next) {
         });
       }
 
-      // If window passed, reset attempts
       if (now - record.last_attempt > WINDOW_MS) {
-        db.prepare('UPDATE login_attempts SET attempts = 0, locked_until = 0 WHERE ip = ?').run(ip);
+        await LoginAttempt.updateOne({ ip }, { $set: { attempts: 0, locked_until: 0 } });
       }
     }
-
     next();
   } catch (err) {
     console.error('Rate limit error:', err);
@@ -140,21 +136,24 @@ function rateLimitLogin(req, res, next) {
   }
 }
 
-// Helper to record failed login
-function recordFailedLogin(req) {
+// Helper to record failed login attempt
+async function recordFailedLogin(req) {
   const ip = getClientIp(req);
   const now = Date.now();
   const MAX_ATTEMPTS = 5;
   const LOCKOUT_MS = 15 * 60 * 1000;
 
   try {
-    const record = db.prepare('SELECT * FROM login_attempts WHERE ip = ?').get(ip);
+    const record = await LoginAttempt.findOne({ ip }).lean();
     if (!record) {
-      db.prepare('INSERT INTO login_attempts (ip, attempts, last_attempt, locked_until) VALUES (?, 1, ?, 0)').run(ip, now);
+      await LoginAttempt.create({ ip, attempts: 1, last_attempt: now, locked_until: 0 });
     } else {
       const attempts = record.attempts + 1;
       const lockedUntil = attempts >= MAX_ATTEMPTS ? now + LOCKOUT_MS : 0;
-      db.prepare('UPDATE login_attempts SET attempts = ?, last_attempt = ?, locked_until = ? WHERE ip = ?').run(attempts, now, lockedUntil, ip);
+      await LoginAttempt.updateOne(
+        { ip },
+        { $set: { attempts, last_attempt: now, locked_until: lockedUntil } }
+      );
     }
   } catch (err) {
     console.error('Record failed login error:', err);
@@ -162,10 +161,10 @@ function recordFailedLogin(req) {
 }
 
 // Helper to reset failed login upon successful authentication
-function resetLoginAttempts(req) {
+async function resetLoginAttempts(req) {
   const ip = getClientIp(req);
   try {
-    db.prepare('DELETE FROM login_attempts WHERE ip = ?').run(ip);
+    await LoginAttempt.deleteOne({ ip });
   } catch (err) {}
 }
 

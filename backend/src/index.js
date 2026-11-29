@@ -2,6 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('node:path');
+const {
+  connectDB,
+  Project,
+  Message,
+  OpenSourceContribution,
+} = require('./db');
 const seedDatabase = require('./seed');
 const { requireAuth, isOriginAllowed } = require('./middleware/auth');
 
@@ -14,20 +20,16 @@ const contentRouter = require('./routes/content');
 const uploadRouter = require('./routes/upload');
 const messagesRouter = require('./routes/messages');
 const profileRouter = require('./routes/profile');
-const db = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Validate Environment
 if (!process.env.SESSION_SECRET) {
   process.env.SESSION_SECRET = 'mirai-abyss-session-key-v5-' + Buffer.from(PORT.toString()).toString('base64');
 }
 
-// Strict CORS with credentials support for HttpOnly cookies
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow non-browser requests (curl, server-to-server) or matched origins
     if (!origin || isOriginAllowed(origin)) {
       callback(null, true);
     } else {
@@ -43,34 +45,38 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve persistent uploads statically
 const uploadsDir = path.resolve(__dirname, '../uploads');
 app.use('/uploads', express.static(uploadsDir));
 
-// Seed initial database state if empty
-seedDatabase();
-
-// Health check endpoint (Public)
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     port: PORT,
-    database: 'sqlite-wal-active'
+    database: 'mongodb-atlas-active'
   });
 });
 
-// Stats summary for admin dashboard - ADMIN PROTECTED
-app.get('/api/stats', requireAuth, (req, res) => {
+app.get('/api/stats', requireAuth, async (req, res) => {
   try {
-    const totalProjects = db.prepare('SELECT COUNT(*) as count FROM projects').get().count;
-    const publishedProjects = db.prepare('SELECT COUNT(*) as count FROM projects WHERE published = 1').get().count;
-    const featuredProjects = db.prepare('SELECT COUNT(*) as count FROM projects WHERE featured = 1').get().count;
-    const unreadMessages = db.prepare('SELECT COUNT(*) as count FROM messages WHERE read = 0').get().count;
-    const totalMessages = db.prepare('SELECT COUNT(*) as count FROM messages').get().count;
-    const totalPRs = db.prepare('SELECT COUNT(*) as count FROM open_source_contributions').get().count;
-    const publishedPRs = db.prepare('SELECT COUNT(*) as count FROM open_source_contributions WHERE published = 1').get().count;
+    const [
+      totalProjects,
+      publishedProjects,
+      featuredProjects,
+      unreadMessages,
+      totalMessages,
+      totalPRs,
+      publishedPRs
+    ] = await Promise.all([
+      Project.countDocuments(),
+      Project.countDocuments({ published: 1 }),
+      Project.countDocuments({ featured: 1 }),
+      Message.countDocuments({ read: 0 }),
+      Message.countDocuments(),
+      OpenSourceContribution.countDocuments(),
+      OpenSourceContribution.countDocuments({ published: 1 }),
+    ]);
 
     res.json({
       totalProjects,
@@ -87,7 +93,6 @@ app.get('/api/stats', requireAuth, (req, res) => {
   }
 });
 
-// Mount Routes
 app.use('/api/auth', authRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/github', githubRouter);
@@ -97,28 +102,37 @@ app.use('/api/upload', uploadRouter);
 app.use('/api/messages', messagesRouter);
 app.use('/api/profile', profileRouter);
 
-// Fallback 404
 app.use((req, res) => {
   res.status(404).json({ error: `Route ${req.method} ${req.url} not found` });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error('Server error:', err.message);
   res.status(500).json({ error: 'Internal server error', message: err.message });
 });
 
 const HOST = process.env.HOST || '0.0.0.0';
-const server = app.listen(PORT, HOST, () => {
-  console.log(`🚀 Mirai Portfolio Backend running on http://${HOST}:${PORT}`);
-  console.log(`   - Public Portfolio API: http://${HOST}:${PORT}/api/projects (published only)`);
-  console.log(`   - Protected Admin API: http://${HOST}:${PORT}/api/projects/all`);
-  console.log(`   - Auth Endpoints: http://${HOST}:${PORT}/api/auth`);
-  console.log(`   - Open Source API: http://${HOST}:${PORT}/api/open-source`);
+let server = null;
+
+async function startServer() {
+  await connectDB();
+  await seedDatabase();
+  server = app.listen(PORT, HOST, () => {
+    console.log(`🚀 Mirai Portfolio Backend running on http://${HOST}:${PORT}`);
+    console.log(`   - Public Portfolio API: http://${HOST}:${PORT}/api/projects (published only)`);
+    console.log(`   - Protected Admin API: http://${HOST}:${PORT}/api/projects/all`);
+    console.log(`   - Auth Endpoints: http://${HOST}:${PORT}/api/auth`);
+    console.log(`   - Open Source API: http://${HOST}:${PORT}/api/open-source`);
+  });
+
+  server.on('error', (err) => {
+    console.error('Server listen error:', err);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });
 
-server.on('error', (err) => {
-  console.error('Server listen error:', err);
-});
-
-module.exports = { app, server };
+module.exports = { app, getServer: () => server };
