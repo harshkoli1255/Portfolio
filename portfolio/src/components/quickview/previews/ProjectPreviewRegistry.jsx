@@ -1,4 +1,9 @@
 import React from 'react';
+import AttendifyPreview from './AttendifyPreview';
+import VivaAIPreview from './VivaAIPreview';
+import MernAuthPreview from './MernAuthPreview';
+import AirbnbPreview from './AirbnbPreview';
+import QuizAppPreview from './QuizAppPreview';
 import WeatherPreview from './WeatherPreview';
 import TerminalPreview from './TerminalPreview';
 import RAGPreview from './RAGPreview';
@@ -9,29 +14,46 @@ import ProjectFallbackPreview from './ProjectFallbackPreview';
 
 /**
  * Maps any project (by slug, title, or tags) to its dedicated interactive preview.
- * Returns null if no interactive match is found so standard cover image can render.
  */
 export function getInteractiveProjectPreview(project) {
   if (!project) return null;
 
-  const haystack = `${project.slug || ''} ${project.title || ''} ${(project.tags || []).join(' ')} ${project.description || ''}`.toLowerCase();
+  const slug = String(project.slug || '').toLowerCase();
+  const title = String(project.title || '').toLowerCase();
+  const identity = `${slug} ${title}`;
+  const haystack = `${identity} ${(project.tags || []).join(' ')} ${project.description || ''}`.toLowerCase();
 
-  if (haystack.includes('weather')) {
-    return <WeatherPreview />;
+  if (identity.includes('attendify')) {
+    return <AttendifyPreview />;
+  }
+  if (identity.includes('viva')) {
+    return <VivaAIPreview />;
+  }
+  if (identity.includes('mern-auth') || identity.includes('auth')) {
+    return <MernAuthPreview />;
+  }
+  if (identity.includes('airbnb')) {
+    return <AirbnbPreview />;
+  }
+  if (identity.includes('quiz')) {
+    return <QuizAppPreview />;
   }
   if (haystack.includes('jio') || haystack.includes('fiber') || haystack.includes('cli') || haystack.includes('terminal')) {
     return <TerminalPreview />;
   }
-  if (haystack.includes('rag') || haystack.includes('philosophy') || haystack.includes('vector') || haystack.includes('orchestrator') || haystack.includes('distributed agent')) {
+  if (haystack.includes('weather')) {
+    return <WeatherPreview />;
+  }
+  if (haystack.includes('rag') || haystack.includes('philosophy') || haystack.includes('vector') || haystack.includes('orchestrator')) {
     return <RAGPreview />;
   }
-  if (haystack.includes('campus') || haystack.includes('university') || haystack.includes('academic') || haystack.includes('student')) {
+  if (haystack.includes('campus') || haystack.includes('university') || haystack.includes('academic')) {
     return <CampusPreview />;
   }
-  if (haystack.includes('smartplate') || haystack.includes('plate') || haystack.includes('nutrition') || haystack.includes('food')) {
+  if (haystack.includes('smartplate') || haystack.includes('nutrition') || haystack.includes('food')) {
     return <SmartplatePreview />;
   }
-  if (haystack.includes('fit') || haystack.includes('fuel') || haystack.includes('workout') || haystack.includes('gym')) {
+  if (haystack.includes('fitfuel') || haystack.includes('workout') || haystack.includes('gym')) {
     return <FitnessPreview />;
   }
 
