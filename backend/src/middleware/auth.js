@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 // Allowed Origins for CORS and CSRF Protection
 const extraOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 const ALLOWED_ORIGINS = new Set([
@@ -12,8 +12,26 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:5174',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174',
-  ...extraOrigins,
+  'https://portfolio-harsh.vercel.app',
+  ...extraOrigins.filter((entry) => !entry.includes('*')),
 ]);
+
+const WILDCARD_ORIGIN_PATTERNS = [
+  /^https:\/\/portfolio-harsh(-[a-z0-9-]+)?\.vercel\.app$/i,
+  ...extraOrigins
+    .filter((entry) => entry.includes('*'))
+    .map((pattern) => {
+      const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+      return new RegExp(`^${escaped}$`, 'i');
+    }),
+];
+
+function isOriginAllowed(origin) {
+  if (!origin) return true;
+  const normalized = String(origin).trim().replace(/\/+$/, '');
+  if (ALLOWED_ORIGINS.has(normalized)) return true;
+  return WILDCARD_ORIGIN_PATTERNS.some((regex) => regex.test(normalized));
+}
 
 // Extract client IP address
 function getClientIp(req) {
@@ -32,7 +50,7 @@ function requireAuth(req, res, next) {
     try {
       const parsed = new URL(origin);
       const originBase = `${parsed.protocol}//${parsed.host}`;
-      if (!ALLOWED_ORIGINS.has(originBase)) {
+      if (!isOriginAllowed(originBase)) {
         return res.status(403).json({ error: 'CSRF Protection: Untrusted Origin Rejected' });
       }
     } catch (e) {
@@ -156,5 +174,6 @@ module.exports = {
   rateLimitLogin,
   recordFailedLogin,
   resetLoginAttempts,
-  ALLOWED_ORIGINS
+  ALLOWED_ORIGINS,
+  isOriginAllowed
 };

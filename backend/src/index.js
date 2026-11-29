@@ -3,7 +3,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('node:path');
 const seedDatabase = require('./seed');
-const { requireAuth, ALLOWED_ORIGINS } = require('./middleware/auth');
+const { requireAuth, isOriginAllowed } = require('./middleware/auth');
 
 // Routers
 const authRouter = require('./routes/auth');
@@ -28,7 +28,7 @@ if (!process.env.SESSION_SECRET) {
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser requests (curl, server-to-server) or matched origins
-    if (!origin || ALLOWED_ORIGINS.has(origin)) {
+    if (!origin || isOriginAllowed(origin)) {
       callback(null, true);
     } else {
       callback(new Error(`CORS policy rejection: Origin ${origin} not permitted`));
