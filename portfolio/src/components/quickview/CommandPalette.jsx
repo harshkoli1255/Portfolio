@@ -190,7 +190,7 @@ export default function CommandPalette({
           transition={{ duration: 0.16, ease: EASE_OUT }}
           onClick={onClose}
           onKeyDown={handleKeyDown}
-          className="fixed inset-0 z-50 bg-[#12261E]/55 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
+          className="fixed inset-0 z-50 bg-[#0B0F16]/65 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
         >
           <motion.div
             initial={{ opacity: 0, y: -12, scale: 0.97 }}

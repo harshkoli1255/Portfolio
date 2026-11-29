@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Sparkles } from 'lucide-react';
+import { Layers, Code2 } from 'lucide-react';
 
 export default function ProjectFallbackPreview({ title = 'Project Preview', category = 'Software Engineering' }) {
   return (
@@ -20,7 +20,7 @@ export default function ProjectFallbackPreview({ title = 'Project Preview', cate
         </h4>
         <div className="flex items-center gap-2 pt-1">
           <span className="inline-flex items-center gap-1 text-xs text-[#38BDF8] font-medium">
-            <Sparkles className="w-3.5 h-3.5" /> Full-Stack Architecture
+            <Code2 className="w-3.5 h-3.5" aria-hidden="true" /> Full-Stack Architecture
           </span>
         </div>
       </div>

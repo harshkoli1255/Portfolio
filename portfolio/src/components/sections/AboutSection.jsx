@@ -7,7 +7,7 @@ import {
   BookOpen,
   GitPullRequest,
   GraduationCap,
-  Sparkles,
+  Compass,
 } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../BrandIcons';
 import { EASE_OUT } from '../../experience/motionTokens';
@@ -241,7 +241,7 @@ export default function AboutSection({
                     </div>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#4164AD] mb-2 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Currently Exploring &amp; Learning</span>
                       </p>
                       <div className="flex flex-wrap gap-1.5">

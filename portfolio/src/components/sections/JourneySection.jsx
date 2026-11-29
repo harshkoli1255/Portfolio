@@ -7,7 +7,6 @@ import {
   Calendar,
   ArrowUpRight,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import {
   JOURNEY_CATEGORIES,
@@ -188,7 +187,7 @@ export default function JourneySection({
                       style={isSel ? { color: '#FBF8EE' } : undefined}
                       className={`w-full text-left rounded-xl p-3.5 border transition-colors town-focus cursor-pointer ${
                         isSel
-                          ? 'bg-[#244C3C] border-[#244C3C] text-[#FBF8EE] shadow-sm'
+                          ? 'bg-[var(--qv-pill-active,#244C3C)] border-[var(--qv-pill-active,#244C3C)] text-[var(--qv-pill-active-text,#FBF8EE)] shadow-sm'
                           : `${cardSurface} hover:border-[#B45309]/45`
                       }`}
                     >
@@ -225,7 +224,7 @@ export default function JourneySection({
                       <span className="px-3 py-1 rounded-full bg-[#B45309]/12 text-[#B45309] text-xs font-mono font-bold">
                         {selectedMilestone.date}
                       </span>
-                      <Sparkles className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
+                      <Award className="w-4 h-4 text-[#244C3C]" aria-hidden="true" />
                     </div>
 
                     <h3 className="font-display font-bold text-xl sm:text-2xl">

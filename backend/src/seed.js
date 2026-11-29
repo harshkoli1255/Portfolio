@@ -32,7 +32,7 @@ async function seedDatabase() {
       github: 'https://github.com/harshkoli1255',
       twitter: 'https://x.com',
       linkedin: 'https://www.linkedin.com/in/koliharsh/',
-      status: 'Available for software engineering roles & open-source collaboration',
+      status: 'AI & ML Engineering Student · Open to internships & open-source collaboration',
       avatar_url: '',
       resume_url: '/Harsh_Koli_Resume.pdf',
       is_demo: 0,

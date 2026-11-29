@@ -40,7 +40,7 @@ export default function ContactSection({ profile }) {
       ? 'harshkoli1255@gmail.com'
       : profile.email;
   const location = profile?.location || 'San Francisco & Mumbai';
-  const statusText = profile?.status || 'Available for software engineering roles and open-source collaboration.';
+  const statusText = profile?.status || 'AI & ML Engineering Student · Open to internships & open-source collaboration.';
 
   return (
     <section id="contact" className="py-16 sm:py-24 px-6 max-w-[1200px] mx-auto">

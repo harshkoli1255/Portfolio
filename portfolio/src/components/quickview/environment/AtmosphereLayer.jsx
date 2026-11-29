@@ -9,7 +9,7 @@ export default function AtmosphereLayer({ scrollProgress, theme = 'day', reduced
     scrollProgress,
     [0, 0.16, 0.36, 0.54, 0.72, 0.86, 1],
     isNight
-      ? ['#10231B', '#12261E', '#142923', '#13281F', '#152A26', '#182A22', '#212529']
+      ? ['#0F141C', '#101827', '#131A24', '#121B28', '#131D2B', '#141B26', '#0D1219']
       : ['#D6EBFA', '#EEF4E9', '#E6F0FA', '#EAF2E6', '#E4F2F6', '#FAF0D8', '#F5C3B0']
   );
 
@@ -56,7 +56,7 @@ export default function AtmosphereLayer({ scrollProgress, theme = 'day', reduced
       >
         <path
           d="M0 160 Q240 70 520 140 T1040 120 T1440 150 L1440 260 L0 260 Z"
-          fill={isNight ? '#1B3A2C' : '#9CCB81'}
+          fill={isNight ? '#202E40' : '#9CCB81'}
         />
       </motion.svg>
 
@@ -68,7 +68,7 @@ export default function AtmosphereLayer({ scrollProgress, theme = 'day', reduced
       >
         <path
           d="M0 110 Q360 40 720 100 T1440 85 L1440 200 L0 200 Z"
-          fill={isNight ? '#163024' : '#7CB062'}
+          fill={isNight ? '#293A4B' : '#7CB062'}
         />
       </motion.svg>
     </motion.div>

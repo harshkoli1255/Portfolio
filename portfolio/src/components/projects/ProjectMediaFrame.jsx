@@ -40,6 +40,9 @@ export default function ProjectMediaFrame({
   const activeShot = gallery[galleryIdx] || gallery[0] || null;
   const activeSrc = activeShot?.src || '';
   const demoAvailable = hasInteractiveDemo(project);
+  const isVisualization =
+    project?.metrics?.preview_type === 'visualization' ||
+    /\/(jiofibercli|glorax-logistics)\.webp$/i.test(activeSrc);
 
   useEffect(() => {
     setMode('screenshot');
@@ -87,7 +90,7 @@ export default function ProjectMediaFrame({
     <div
       className={`relative w-full ${aspectClass} overflow-hidden flex flex-col ${
         darkTheme
-          ? 'bg-[#12261E] border-b border-[var(--qv-border)]'
+          ? 'bg-[#0F141C] border-b border-[var(--qv-border)]'
           : 'bg-[#EEF3F8] border-b border-[#243E32]/12'
       }`}
     >
@@ -115,6 +118,17 @@ export default function ProjectMediaFrame({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {mode === 'screenshot' && !showUnavailable && isVisualization && (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide ${
+                darkTheme
+                  ? 'bg-white/10 text-[var(--qv-muted)] border border-white/10'
+                  : 'bg-[#243E32]/8 text-[#466155] border border-[#243E32]/12'
+              }`}
+            >
+              Project Visualization
+            </span>
+          )}
           {mode === 'screenshot' && gallery.length > 1 && (
             <div className="flex items-center gap-1 rounded-full bg-black/5 dark:bg-white/10 p-0.5">
               {gallery.map((g, i) => (
@@ -196,7 +210,7 @@ export default function ProjectMediaFrame({
                 onInspect ? 'cursor-pointer' : ''
               } ${
                 darkTheme
-                  ? 'bg-[#162C23] text-[var(--qv-text)]'
+                  ? 'bg-[#131A24] text-[var(--qv-text)]'
                   : 'bg-[#F4F6F9] text-[#243E32]'
               }`}
             >
@@ -229,16 +243,22 @@ export default function ProjectMediaFrame({
               exit={{ opacity: 0 }}
               transition={IMAGE_CROSSFADE}
               onClick={() => onInspect?.(project)}
-              className={`w-full h-full ${onInspect ? 'cursor-pointer' : ''}`}
+              className={`w-full h-full ${isVisualization ? 'bg-[#0B1218]' : ''} ${onInspect ? 'cursor-pointer' : ''}`}
             >
               <img
                 src={readySrc || activeSrc}
-                alt={`${project?.title || 'Project'} live application screenshot`}
+                alt={
+                  isVisualization
+                    ? `${project?.title || 'Project'} project visualization`
+                    : `${project?.title || 'Project'} live application screenshot`
+                }
                 loading="lazy"
                 width={1280}
                 height={800}
                 onError={() => setHasError(true)}
-                className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+                  isVisualization ? 'object-contain' : 'object-cover object-top'
+                }`}
               />
             </motion.div>
           )}

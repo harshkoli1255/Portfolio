@@ -11,7 +11,7 @@ export function MovingCloud({ className = '', duration = 28, delay = 0, scale = 
       transition={{ duration, delay, repeat: Infinity, ease: 'easeInOut' }}
       aria-hidden="true"
     >
-      <g fill={night ? '#2A4D3E' : '#FFFDF6'} fillOpacity={night ? '0.65' : '0.88'}>
+      <g fill={night ? '#34465C' : '#FFFDF6'} fillOpacity={night ? '0.65' : '0.88'}>
         <ellipse cx="52" cy="34" rx="34" ry="15" />
         <ellipse cx="78" cy="24" rx="26" ry="15" />
         <ellipse cx="102" cy="35" rx="24" ry="13" />

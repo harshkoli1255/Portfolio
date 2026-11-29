@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Lightbulb, Terminal } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import { EASE_OUT } from '../../experience/motionTokens';
 
 export function TinyTownIllustration() {
@@ -29,9 +29,8 @@ export function TinyTownIllustration() {
       className="relative rounded-3xl bg-[var(--qv-pastel-blue,#DCE8F4)] border border-[var(--qv-border,#DCE1D5)] p-5 sm:p-6 overflow-hidden"
     >
       <div className="flex items-center justify-between gap-2 mb-3">
-        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#244C3C]">
-          <Terminal className="w-3.5 h-3.5 text-[#D45A45]" aria-hidden="true" />
-          <span>workstation.tsx</span>
+        <span className="text-xs font-semibold text-[var(--qv-text,#244C3C)]">
+          Developer Studio
         </span>
         <button
           type="button"

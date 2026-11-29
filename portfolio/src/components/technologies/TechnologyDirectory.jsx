@@ -123,7 +123,7 @@ export default function TechnologyDirectory({
                 <motion.span
                   layoutId={darkTheme ? 'qv-tech-cat-pill' : 'town-tech-cat-pill'}
                   transition={FILTER_LAYOUT_SPRING}
-                  className="absolute inset-0 rounded-full bg-[#244C3C]"
+                  className="absolute inset-0 rounded-full bg-[var(--qv-pill-active,#244C3C)]"
                 />
               )}
               <span className="relative z-10">{cat}</span>
@@ -150,7 +150,7 @@ export default function TechnologyDirectory({
                 style={isSelected ? { color: '#FBF8EE' } : undefined}
                 className={`text-left rounded-xl p-3 border transition-colors town-focus cursor-pointer flex flex-col gap-1.5 ${
                   isSelected
-                    ? 'bg-[#244C3C] text-[#FBF8EE] border-[#244C3C] shadow-sm'
+                    ? 'bg-[var(--qv-pill-active,#244C3C)] text-[var(--qv-pill-active-text,#FBF8EE)] border-[var(--qv-pill-active,#244C3C)] shadow-sm'
                     : darkTheme
                       ? 'bg-[var(--qv-surface)] border-[var(--qv-border)] text-[var(--qv-text)] hover:border-[var(--qv-link)]'
                       : 'bg-[#FBF8EE] border-[#243E32]/12 text-[#243E32] hover:border-[#244C3C]/40'

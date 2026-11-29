@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Database, Search, Sparkles, BookOpen, ChevronRight } from 'lucide-react';
+import { Database, Search, BookOpen, ChevronRight } from 'lucide-react';
 
 const QUERIES = [
   {
@@ -93,7 +93,7 @@ export default function RAGPreview() {
           {/* Synthesized Output */}
           <div className="rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 p-2.5 space-y-1">
             <div className="flex items-center gap-1 text-[10px] font-semibold text-[#C4B5FD]">
-              <Sparkles className="w-3 h-3" /> Synthesized Answer
+              <BookOpen className="w-3 h-3" aria-hidden="true" /> Synthesized Answer
             </div>
             <p className="text-xs text-white leading-relaxed font-medium">
               {item.synthesis}

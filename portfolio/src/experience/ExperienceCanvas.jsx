@@ -73,6 +73,15 @@ export default function ExperienceCanvas({
   const [isHidden, setIsHidden] = useState(false);
   const [hoveredProjectId, setHoveredProjectId] = useState(null);
   const [webglSupported] = useState(() => isWebGLAvailable());
+  const [isCompactViewport, setIsCompactViewport] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsCompactViewport(window.innerWidth < 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const exteriorInteractive = arrivedChapter === null && activeChapter === 0;
 
@@ -119,9 +128,9 @@ export default function ExperienceCanvas({
       >
         <Canvas
           shadows="percentage"
-          dpr={[1, 1.75]}
+          dpr={isCompactViewport ? [1, 1.35] : [1, 1.75]}
           frameloop={isHidden ? 'never' : reducedMotion ? 'demand' : 'always'}
-          camera={{ position: CHAPTERS[0].cameraPos, fov: 45, near: 0.15, far: 120 }}
+          camera={{ position: CHAPTERS[0].cameraPos, fov: isCompactViewport ? 50 : 45, near: 0.15, far: 120 }}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
           onPointerMissed={() => {
             setHoveredProjectId(null);

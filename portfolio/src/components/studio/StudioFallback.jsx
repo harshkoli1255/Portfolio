@@ -1,5 +1,5 @@
 import React from 'react';
-import { Monitor, Sparkles } from 'lucide-react';
+import { Monitor, Compass } from 'lucide-react';
 
 export default function StudioFallback() {
   return (
@@ -15,7 +15,7 @@ export default function StudioFallback() {
         </div>
         <p className="font-display font-bold text-lg text-[#27271F]">Harsh&apos;s Developer Studio</p>
         <p className="text-sm text-[#5C5B50] mt-1 flex items-center gap-1.5 justify-center">
-          <Sparkles className="w-3.5 h-3.5 text-[#FF8800]" />
+          <Compass className="w-3.5 h-3.5 text-[#244C3C]" aria-hidden="true" />
           Static daylight studio view active
         </p>
       </div>

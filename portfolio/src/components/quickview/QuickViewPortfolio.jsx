@@ -321,11 +321,8 @@ export default function QuickViewPortfolio({
             className="lg:col-span-7 space-y-5"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--qv-surface)] border border-[var(--qv-border)] text-xs font-semibold text-[var(--qv-text)] shadow-xs">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4E9B6F] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2E7D32]"></span>
-              </span>
-              <span>Open to Full-Time Engineering Roles</span>
+              <span className="inline-flex rounded-full h-2 w-2 bg-[#2E7D32]" aria-hidden="true" />
+              <span>AI &amp; ML Engineering Student</span>
             </div>
 
             <p className="text-sm font-semibold text-[var(--qv-accent)]">
@@ -345,7 +342,7 @@ export default function QuickViewPortfolio({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#work"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--qv-accent)] text-[#FFFDF6] text-sm font-semibold hover:opacity-90 transition-opacity town-focus min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--qv-accent)] text-[var(--qv-accent-fg)] text-sm font-semibold hover:opacity-90 transition-opacity town-focus min-h-[44px]"
               >
                 <span>View My Work</span>
                 <span aria-hidden="true">↓</span>
@@ -573,7 +570,7 @@ export default function QuickViewPortfolio({
                     <motion.span
                       layoutId="qv-work-filter-pill"
                       transition={FILTER_LAYOUT_SPRING}
-                      className="absolute inset-0 rounded-full bg-[#244C3C] z-0"
+                      className="absolute inset-0 rounded-full bg-[var(--qv-pill-active)] z-0"
                     />
                   )}
                   <span className="relative z-10">{label}</span>
@@ -837,7 +834,7 @@ export default function QuickViewPortfolio({
                   onClick={() => setOssStatusFilter(f)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border capitalize transition-colors town-focus cursor-pointer min-h-[38px] ${
                     active
-                      ? 'bg-[#244C3C] text-[#FFFDF6] border-[#244C3C]'
+                      ? 'bg-[var(--qv-pill-active)] text-[var(--qv-pill-active-text)] border-[var(--qv-pill-active)]'
                       : 'bg-[var(--qv-surface)] text-[var(--qv-text)] border-[var(--qv-border)] hover:border-[var(--qv-accent)]'
                   }`}
                 >
@@ -1117,7 +1114,7 @@ export default function QuickViewPortfolio({
             <button
               type="submit"
               disabled={contactStatus.type === 'submitting' || contactCooldown > 0}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--qv-accent)] text-[#FFFDF6] text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity town-focus cursor-pointer min-h-[44px]"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--qv-accent)] text-[var(--qv-accent-fg)] text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity town-focus cursor-pointer min-h-[44px]"
             >
               {contactCooldown > 0 ? (
                 <>
@@ -1138,11 +1135,20 @@ export default function QuickViewPortfolio({
       {/* 8. Editorial Footer */}
       <footer className="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-10 py-10 border-t border-[var(--qv-border)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <p className="font-display font-bold text-base text-[var(--qv-text)]">harsh.world</p>
-            <p className="text-xs text-[var(--qv-muted)] mt-0.5">
-              Software Developer &amp; Open Source Contributor.
-            </p>
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand-logo.png"
+              alt="Tiny Tech Town cottage logo"
+              width={32}
+              height={32}
+              className="w-8 h-8 shrink-0 rounded-lg object-contain select-none"
+            />
+            <div>
+              <p className="font-display font-bold text-base text-[var(--qv-text)]">harsh.world</p>
+              <p className="text-xs text-[var(--qv-muted)] mt-0.5">
+                Software Developer &amp; Open Source Contributor.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--qv-text)]">
             <a href={github} target="_blank" rel="noreferrer" className="hover:text-[var(--qv-accent)] town-focus rounded py-1">
@@ -1159,7 +1165,7 @@ export default function QuickViewPortfolio({
             <button
               type="button"
               onClick={onExploreTown}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#244C3C] text-[#FFFDF6] hover:bg-[#1a382c] transition-colors cursor-pointer town-focus"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--qv-pill-active)] text-[var(--qv-pill-active-text)] hover:opacity-90 transition-opacity cursor-pointer town-focus"
             >
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Explore Town</span>

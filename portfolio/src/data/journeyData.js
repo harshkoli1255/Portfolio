@@ -7,11 +7,11 @@ export const JOURNEY_CATEGORIES = [
 
 export const VERIFIED_TIMELINE_MILESTONES = [
   {
-    id: 'mirai-cse',
+    id: 'be-aiml',
     date: '2025 – 2029',
-    title: 'Started Computer Science & Engineering',
+    title: 'Started B.E. in Artificial Intelligence & Machine Learning',
     summary:
-      'Enrolled at Mirai School of Technology to build strong foundations in data structures, algorithms, operating systems, and software engineering.',
+      'Enrolled in the Bachelor of Engineering (B.E.) program in Artificial Intelligence and Machine Learning (currently in Second Year) to build strong foundations in data structures, algorithms, software engineering, and applied AI.',
     tech: ['C++', 'Data Structures', 'Algorithms'],
     linkLabel: 'Explore Technology Directory',
     linkAnchor: '#skills',

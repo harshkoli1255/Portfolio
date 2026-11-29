@@ -4,12 +4,13 @@ export const VERIFIED_PROFILE = {
   title: 'Software Developer & Open Source Contributor',
   statement: 'Build with curiosity, engineer with purpose, and improve through iteration.',
   education: {
-    institution: 'Mirai School of Technology',
-    degree: 'Computer Science and Engineering',
-    period: '2025 – 2029',
+    institution: 'Rathinam Institute of Technology',
+    degree: 'Bachelor of Engineering (B.E.) in Artificial Intelligence and Machine Learning',
+    currentYear: 'Second Year',
+    period: '2025 – 2029 (Second Year)',
   },
   paragraphs: [
-    "I'm a Computer Science and Engineering student at Mirai School of Technology with a passion for building reliable software, designing intuitive interfaces, and understanding how complex systems work behind the scenes.",
+    "I'm a second-year Bachelor of Engineering (B.E.) student specializing in Artificial Intelligence and Machine Learning, focused on building reliable software, designing intuitive interfaces, and understanding how complex systems work behind the scenes.",
     'My work spans full-stack development, backend engineering, AI-powered applications, developer tooling, and cloud-native observability. I enjoy turning technical challenges into practical solutions while focusing on maintainable architecture, performance, and accessibility.',
     'Beyond personal projects, I actively contribute to OpenTelemetry, working on improvements related to telemetry collection, networking, cloud integrations, and software reliability. Collaborating with open-source maintainers has strengthened my understanding of code reviews, regression testing, and large-scale software development.',
     "I'm continuously expanding my knowledge of distributed systems, system design, algorithms, and AI engineering through hands-on projects and open-source collaboration.",

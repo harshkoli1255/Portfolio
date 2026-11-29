@@ -85,7 +85,7 @@ export default function ContactSection({ profile, onMailSent }) {
               Let&apos;s build something together
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#466155]">
-              Available for software engineering roles, full-stack product work, and open-source
+              Open to internships, collaborative engineering projects, and open-source
               collaboration.
             </p>
 

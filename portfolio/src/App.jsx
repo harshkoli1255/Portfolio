@@ -8,6 +8,11 @@ import {
   interpolateChapterCssColor,
   measureSectionAnchors,
 } from './experience/ScrollDirector';
+import {
+  computeQuickViewActiveIndex,
+  getNavbarActivationOffset,
+  measureQuickViewSections,
+} from './experience/QuickViewScrollSpy';
 import Navbar from './components/Navbar';
 import TownMap from './components/TownMap';
 import QuickViewPortfolio from './components/quickview/QuickViewPortfolio';
@@ -65,6 +70,8 @@ export default function App() {
   const sectionAnchorsRef = useRef(CHAPTERS.map((_, i) => i * 900));
   const chapterFloatRef = useRef(0);
   const lastChapterRef = useRef(0);
+  const navLockRef = useRef(null);
+  const quickViewRafRef = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -142,7 +149,91 @@ export default function App() {
     };
   }, []);
 
+  const clearNavLock = useCallback(() => {
+    if (navLockRef.current?.timer) {
+      clearTimeout(navLockRef.current.timer);
+    }
+    navLockRef.current = null;
+  }, []);
+
+  const handleQuickViewNavigate = useCallback(
+    (anchor, e) => {
+      if (!quickView) return;
+      if (e) e.preventDefault();
+
+      const idx = CHAPTERS.findIndex((c) => c.anchor === anchor);
+      if (idx === -1) return;
+
+      const offset = getNavbarActivationOffset(12);
+      const targetEl = document.getElementById(anchor);
+      const targetY =
+        anchor === 'hero' || !targetEl
+          ? 0
+          : Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - offset));
+
+      clearNavLock();
+      lastChapterRef.current = idx;
+      setActiveChapter(idx);
+
+      if (window.location.hash !== `#${anchor}`) {
+        window.history.pushState(null, '', `#${anchor}`);
+      }
+
+      const timer = setTimeout(() => {
+        navLockRef.current = null;
+      }, 900);
+      navLockRef.current = { targetY, timer };
+
+      window.scrollTo({
+        top: targetY,
+        behavior: reducedMotion ? 'instant' : 'smooth',
+      });
+    },
+    [quickView, reducedMotion, clearNavLock]
+  );
+
+  const syncQuickViewSpy = useCallback(() => {
+    const offset = getNavbarActivationOffset(12);
+    document.documentElement.style.scrollPaddingTop = `${offset}px`;
+
+    if (navLockRef.current) {
+      if (Math.abs(window.scrollY - navLockRef.current.targetY) <= 4) {
+        clearNavLock();
+      } else {
+        return;
+      }
+    }
+
+    const sections = measureQuickViewSections(CHAPTERS.map((c) => c.anchor));
+    const activationY = getNavbarActivationOffset(28);
+    const nextIdx = computeQuickViewActiveIndex({
+      sections,
+      activationY,
+      scrollY: window.scrollY,
+      innerHeight: window.innerHeight,
+      scrollHeight: document.documentElement.scrollHeight,
+    });
+
+    if (nextIdx !== lastChapterRef.current || !window.location.hash) {
+      lastChapterRef.current = nextIdx;
+      setActiveChapter(nextIdx);
+      const nextHash = `#${CHAPTERS[nextIdx].anchor}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash);
+      }
+    }
+  }, [clearNavLock]);
+
+  const scheduleQuickViewSpy = useCallback(() => {
+    if (quickViewRafRef.current) return;
+    quickViewRafRef.current = window.requestAnimationFrame(() => {
+      quickViewRafRef.current = null;
+      syncQuickViewSpy();
+    });
+  }, [syncQuickViewSpy]);
+
   const syncScrollState = useCallback(() => {
+    if (quickView) return;
     const f = computeChapterFloat(window.scrollY, sectionAnchorsRef.current);
     chapterFloatRef.current = f;
 
@@ -155,29 +246,69 @@ export default function App() {
       lastChapterRef.current = rounded;
       setActiveChapter(rounded);
     }
-  }, []);
+  }, [quickView]);
 
   const remeasure = useCallback(() => {
+    if (quickView) {
+      scheduleQuickViewSpy();
+      return;
+    }
     sectionAnchorsRef.current = measureSectionAnchors(mainRef.current);
     syncScrollState();
     ScrollTrigger.refresh();
-  }, [syncScrollState]);
+  }, [quickView, scheduleQuickViewSpy, syncScrollState]);
 
   useEffect(() => {
     if (!mainRef.current) return;
+
+    if (quickView) {
+      clearNavLock();
+      syncQuickViewSpy();
+
+      const onUserInterrupt = () => clearNavLock();
+      window.addEventListener('scroll', scheduleQuickViewSpy, { passive: true });
+      window.addEventListener('resize', scheduleQuickViewSpy, { passive: true });
+      window.addEventListener('wheel', onUserInterrupt, { passive: true });
+      window.addEventListener('touchmove', onUserInterrupt, { passive: true });
+
+      let ro = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(() => scheduleQuickViewSpy());
+        ro.observe(mainRef.current);
+        const headerEl = document.querySelector('header');
+        if (headerEl) ro.observe(headerEl);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleQuickViewSpy);
+      }
+
+      return () => {
+        clearNavLock();
+        if (quickViewRafRef.current) {
+          window.cancelAnimationFrame(quickViewRafRef.current);
+          quickViewRafRef.current = null;
+        }
+        document.documentElement.style.scrollPaddingTop = '';
+        window.removeEventListener('scroll', scheduleQuickViewSpy);
+        window.removeEventListener('resize', scheduleQuickViewSpy);
+        window.removeEventListener('wheel', onUserInterrupt);
+        window.removeEventListener('touchmove', onUserInterrupt);
+        if (ro) ro.disconnect();
+      };
+    }
+
     remeasure();
 
-    const ctx = !quickView
-      ? gsap.context(() => {
-          ScrollTrigger.create({
-            trigger: mainRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.35,
-            onUpdate: () => syncScrollState(),
-          });
-        }, mainRef)
-      : null;
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: mainRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.35,
+        onUpdate: () => syncScrollState(),
+      });
+    }, mainRef);
 
     window.addEventListener('scroll', syncScrollState, { passive: true });
     window.addEventListener('resize', remeasure, { passive: true });
@@ -198,7 +329,7 @@ export default function App() {
       window.removeEventListener('resize', remeasure);
       if (ro) ro.disconnect();
     };
-  }, [remeasure, syncScrollState, loading, quickView]);
+  }, [quickView, remeasure, syncScrollState, syncQuickViewSpy, scheduleQuickViewSpy, clearNavLock, loading]);
 
   const skills = publicContent?.skills || [];
   const ossCount = Array.isArray(openSource?.contributions)
@@ -257,6 +388,7 @@ export default function App() {
           theme={qvTheme}
           onToggleTheme={toggleQvTheme}
           onOpenCommandPalette={() => setCommandOpen(true)}
+          onNavigateAnchor={handleQuickViewNavigate}
         />
         <TownMap
           open={mapOpen && !quickView}
