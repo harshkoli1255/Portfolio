@@ -108,12 +108,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error', message: err.message });
 });
 
-const server = app.listen(PORT, '127.0.0.1', () => {
-  console.log(`🚀 Mirai Portfolio Backend running on http://127.0.0.1:${PORT}`);
-  console.log(`   - Public Portfolio API: http://127.0.0.1:${PORT}/api/projects (published only)`);
-  console.log(`   - Protected Admin API: http://127.0.0.1:${PORT}/api/projects/all`);
-  console.log(`   - Auth Endpoints: http://127.0.0.1:${PORT}/api/auth`);
-  console.log(`   - Open Source API: http://127.0.0.1:${PORT}/api/open-source`);
+const HOST = process.env.HOST || '0.0.0.0';
+const server = app.listen(PORT, HOST, () => {
+  console.log(`🚀 Mirai Portfolio Backend running on http://${HOST}:${PORT}`);
+  console.log(`   - Public Portfolio API: http://${HOST}:${PORT}/api/projects (published only)`);
+  console.log(`   - Protected Admin API: http://${HOST}:${PORT}/api/projects/all`);
+  console.log(`   - Auth Endpoints: http://${HOST}:${PORT}/api/auth`);
+  console.log(`   - Open Source API: http://${HOST}:${PORT}/api/open-source`);
 });
 
 server.on('error', (err) => {
