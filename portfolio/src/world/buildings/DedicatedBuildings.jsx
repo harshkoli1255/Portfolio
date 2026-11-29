@@ -6,7 +6,14 @@ import { DeskLamp, InteractiveProp, PottedPlant } from '../interiors/RoomFurnitu
 import { TOWN_COLORS } from '../TownMaterials';
 import { DISPLAY_SPECS } from '../../experience/CameraFramingController';
 
-export function DeveloperCottageBuilding({ smoothFloatRef }) {
+export function DeveloperCottageBuilding({
+  smoothFloatRef,
+  arrivedChapter,
+  profile,
+  publicContent,
+  projects = [],
+  openSource = [],
+}) {
   const spec = DISPLAY_SPECS[1];
 
   const exteriorExtras = (
@@ -56,6 +63,12 @@ export function DeveloperCottageBuilding({ smoothFloatRef }) {
         accentColor="#D45A45"
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.wood}
+        chapterIndex={1}
+        arrivedChapter={arrivedChapter}
+        profile={profile}
+        publicContent={publicContent}
+        projects={projects}
+        openSource={openSource}
       />
 
       {/* Cozy side workstation, bookshelf & warm rug tucked clear of the display */}
@@ -87,7 +100,14 @@ export function DeveloperCottageBuilding({ smoothFloatRef }) {
   );
 }
 
-export function SoftwareStudioBuilding({ smoothFloatRef }) {
+export function SoftwareStudioBuilding({
+  smoothFloatRef,
+  arrivedChapter,
+  projects = [],
+  loading = false,
+  onSelectProject,
+  onFilterChange,
+}) {
   const spec = DISPLAY_SPECS[2];
 
   return (
@@ -132,6 +152,12 @@ export function SoftwareStudioBuilding({ smoothFloatRef }) {
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.ink}
         withStand
+        chapterIndex={2}
+        arrivedChapter={arrivedChapter}
+        projects={projects}
+        loading={loading}
+        onSelectProject={onSelectProject}
+        onFilterChange={onFilterChange}
       />
 
       {/* Flanking Exhibition Project Pedestals */}
@@ -152,7 +178,12 @@ export function SoftwareStudioBuilding({ smoothFloatRef }) {
 
 export function EngineeringWorkshopBuilding({
   smoothFloatRef,
+  arrivedChapter,
+  skills = [],
+  projects = [],
+  activeCategory = null,
   onSelectCategory,
+  onSelectProject,
   reducedMotion = false,
 }) {
   const spec = DISPLAY_SPECS[3];
@@ -206,6 +237,13 @@ export function EngineeringWorkshopBuilding({
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.ink}
         withStand
+        chapterIndex={3}
+        arrivedChapter={arrivedChapter}
+        skills={skills}
+        projects={projects}
+        activeSkillCategory={activeCategory}
+        onSelectSkillCategory={onSelectCategory}
+        onSelectProject={onSelectProject}
       />
 
       {/* Server Rack & Database Cylinder */}
@@ -225,7 +263,12 @@ export function EngineeringWorkshopBuilding({
   );
 }
 
-export function CollaborationHQBuilding({ smoothFloatRef }) {
+export function CollaborationHQBuilding({
+  smoothFloatRef,
+  arrivedChapter,
+  openSource = [],
+  loading = false,
+}) {
   const spec = DISPLAY_SPECS[4];
 
   return (
@@ -253,6 +296,10 @@ export function CollaborationHQBuilding({ smoothFloatRef }) {
         accentColor="#244C3C"
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.woodLight}
+        chapterIndex={4}
+        arrivedChapter={arrivedChapter}
+        openSource={openSource}
+        loading={loading}
       />
 
       {/* Flanking Exhibition Project Pedestals */}
@@ -271,7 +318,12 @@ export function CollaborationHQBuilding({ smoothFloatRef }) {
   );
 }
 
-export function TownLibraryBuilding({ smoothFloatRef }) {
+export function TownLibraryBuilding({
+  smoothFloatRef,
+  arrivedChapter,
+  publicContent,
+  profile,
+}) {
   const spec = DISPLAY_SPECS[5];
   const bookColors = [TOWN_COLORS.terracotta, TOWN_COLORS.roofBlue, TOWN_COLORS.forest, TOWN_COLORS.sunshine];
 
@@ -315,6 +367,10 @@ export function TownLibraryBuilding({ smoothFloatRef }) {
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.wood}
         withStand
+        chapterIndex={5}
+        arrivedChapter={arrivedChapter}
+        publicContent={publicContent}
+        profile={profile}
       />
 
       <PottedPlant position={[-2.15, 0, -1.25]} />
@@ -325,6 +381,9 @@ export function TownLibraryBuilding({ smoothFloatRef }) {
 
 export function PostOfficeBuilding({
   smoothFloatRef,
+  arrivedChapter,
+  profile,
+  onMailSent,
   mailSent = false,
   reducedMotion = false,
 }) {
@@ -380,6 +439,10 @@ export function PostOfficeBuilding({
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.wood}
         withStand
+        chapterIndex={6}
+        arrivedChapter={arrivedChapter}
+        profile={profile}
+        onMailSent={onMailSent}
       />
 
       {/* Animated Envelope */}

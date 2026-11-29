@@ -65,6 +65,7 @@ export default function ExperienceCanvas({
   mailSent = false,
   onSelectProject,
   onSelectSkillCategory,
+  onFilterChange,
   onMailSent,
   reducedMotion = false,
 }) {
@@ -169,8 +170,8 @@ export default function ExperienceCanvas({
             smoothFloatRef={smoothFloatRef}
             profile={profile}
             publicContent={publicContent}
-            projectCount={projects.length}
-            ossCount={ossCount}
+            projects={projects}
+            openSource={openSource}
           />
 
           <SoftwareStudioBuilding
@@ -179,6 +180,7 @@ export default function ExperienceCanvas({
             projects={projects}
             loading={loading}
             onSelectProject={onSelectProject}
+            onFilterChange={onFilterChange}
           />
 
           <group name="project-avenue">
@@ -197,8 +199,10 @@ export default function ExperienceCanvas({
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             skills={skills}
+            projects={projects}
             activeCategory={activeSkillCategory}
             onSelectCategory={onSelectSkillCategory}
+            onSelectProject={onSelectProject}
             reducedMotion={reducedMotion}
           />
 
@@ -207,12 +211,14 @@ export default function ExperienceCanvas({
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             openSource={openSource}
+            loading={loading}
           />
 
           <TownLibraryBuilding
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             publicContent={publicContent}
+            profile={profile}
           />
 
           <SunsetSquare lampIntensityRef={lampIntensityRef} windowGlowRef={windowGlowRef} />

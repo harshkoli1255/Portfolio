@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'framer-motion';
-import ExperienceCanvas from './experience/ExperienceCanvas';
 import { CHAPTERS } from './experience/ChapterRegistry';
 import {
   computeChapterFloat,
@@ -11,8 +10,11 @@ import {
 } from './experience/ScrollDirector';
 import Navbar from './components/Navbar';
 import TownMap from './components/TownMap';
-import FocusedSectionOverlay from './components/interfaces/FocusedSectionOverlay';
+import QuickViewPortfolio from './components/quickview/QuickViewPortfolio';
+import CommandPalette from './components/quickview/CommandPalette';
 import HeroSection from './components/HeroSection';
+
+const ExperienceCanvas = lazy(() => import('./experience/ExperienceCanvas'));
 import AboutSection from './components/sections/AboutSection';
 import ProjectsSection from './components/sections/ProjectsSection';
 import ProjectModal from './components/sections/ProjectModal';
@@ -44,6 +46,14 @@ export default function App() {
   const [mailSent, setMailSent] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [quickView, setQuickView] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [selectedSkill, setSelectedSkill] = useState(null);
+  const [qvTheme, setQvTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'day';
+    const saved = window.localStorage.getItem('qv-theme');
+    if (saved === 'day' || saved === 'night') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+  });
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -61,6 +71,29 @@ export default function App() {
     const onChange = (e) => setReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const toggleQvTheme = useCallback(() => {
+    setQvTheme((prev) => {
+      const next = prev === 'day' ? 'night' : 'day';
+      try {
+        window.localStorage.setItem('qv-theme', next);
+      } catch {
+        // Storage unavailable
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -120,15 +153,17 @@ export default function App() {
     if (!mainRef.current) return;
     remeasure();
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: mainRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.35,
-        onUpdate: () => syncScrollState(),
-      });
-    }, mainRef);
+    const ctx = !quickView
+      ? gsap.context(() => {
+          ScrollTrigger.create({
+            trigger: mainRef.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.35,
+            onUpdate: () => syncScrollState(),
+          });
+        }, mainRef)
+      : null;
 
     window.addEventListener('scroll', syncScrollState, { passive: true });
     window.addEventListener('resize', remeasure, { passive: true });
@@ -144,12 +179,12 @@ export default function App() {
     }
 
     return () => {
-      ctx.revert();
+      if (ctx) ctx.revert();
       window.removeEventListener('scroll', syncScrollState);
       window.removeEventListener('resize', remeasure);
       if (ro) ro.disconnect();
     };
-  }, [remeasure, syncScrollState, loading]);
+  }, [remeasure, syncScrollState, loading, quickView]);
 
   const skills = publicContent?.skills || [];
   const ossCount = Array.isArray(openSource?.contributions)
@@ -166,28 +201,31 @@ export default function App() {
         style={{ backgroundColor: CHAPTERS[0].bgColor }}
       >
         {!quickView && (
-          <ExperienceCanvas
-            activeChapter={activeChapter}
-            arrivedChapter={arrivedChapter}
-            onArrivedChapterChange={(ch) => {
-              setArrivedChapter(ch);
-              setScreenMinimized(false);
-            }}
-            onDisplayBoundsChange={setDisplayBounds}
-            chapterFloatRef={chapterFloatRef}
-            profile={profile}
-            publicContent={publicContent}
-            projects={projects}
-            skills={skills}
-            openSource={openSource}
-            loading={loading}
-            activeSkillCategory={activeSkillCategory}
-            mailSent={mailSent}
-            onSelectProject={setSelectedProject}
-            onSelectSkillCategory={setActiveSkillCategory}
-            onMailSent={() => setMailSent(true)}
-            reducedMotion={reducedMotion}
-          />
+          <Suspense fallback={null}>
+            <ExperienceCanvas
+              activeChapter={activeChapter}
+              arrivedChapter={arrivedChapter}
+              onArrivedChapterChange={(ch) => {
+                setArrivedChapter(ch);
+                setScreenMinimized(false);
+              }}
+              onDisplayBoundsChange={setDisplayBounds}
+              chapterFloatRef={chapterFloatRef}
+              profile={profile}
+              publicContent={publicContent}
+              projects={projects}
+              skills={skills}
+              openSource={openSource}
+              loading={loading}
+              activeSkillCategory={activeSkillCategory}
+              mailSent={mailSent}
+              onSelectProject={setSelectedProject}
+              onSelectSkillCategory={setActiveSkillCategory}
+              onFilterChange={remeasure}
+              onMailSent={() => setMailSent(true)}
+              reducedMotion={reducedMotion}
+            />
+          </Suspense>
         )}
 
         <Navbar
@@ -199,7 +237,12 @@ export default function App() {
           onToggleQuickView={() => {
             setQuickView((prev) => !prev);
             setMapOpen(false);
+            setArrivedChapter(null);
+            window.scrollTo({ top: 0, behavior: 'instant' });
           }}
+          theme={qvTheme}
+          onToggleTheme={toggleQvTheme}
+          onOpenCommandPalette={() => setCommandOpen(true)}
         />
         <TownMap
           open={mapOpen && !quickView}
@@ -208,52 +251,71 @@ export default function App() {
           onClose={() => setMapOpen(false)}
         />
 
-        {/* On desktop (lg+) in Explore Town mode, chapters 1..6 act as clean scroll anchors; in Quick View or mobile (< lg), full readable HTML sections are shown */}
-        <main ref={mainRef} className={`relative z-10 overflow-x-clip ${quickView ? 'pointer-events-auto pt-20' : 'pointer-events-none'}`}>
-          {!quickView && (
-            <div className="pointer-events-auto">
-              <HeroSection profile={profile} />
-            </div>
-          )}
-
-          {!quickView && (
-            <div className="hidden lg:block">
-              {CHAPTERS.filter((c) => c.id !== 'hero').map((ch) => (
-                <section
-                  key={ch.id}
-                  id={ch.anchor}
-                  data-chapter={ch.id}
-                  aria-label={ch.district}
-                  className="min-h-[100svh] w-full pointer-events-none"
-                />
-              ))}
-            </div>
-          )}
-
-          <div className={`${quickView ? 'block' : 'lg:hidden'} pointer-events-auto`}>
-            <AboutSection
+        {/* In Quick View, render the dedicated editorial portfolio; in Explore Town, render the 3D world + scroll anchors */}
+        <main ref={mainRef} className={`relative z-10 overflow-x-clip ${quickView ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+          {quickView ? (
+            <QuickViewPortfolio
               profile={profile}
               publicContent={publicContent}
-              projectCount={projects.length}
-              ossCount={ossCount}
-            />
-            <ProjectsSection
               projects={projects}
-              loading={loading}
-              onSelectProject={setSelectedProject}
-              onFilterChange={remeasure}
-            />
-            <SkillsSection
               skills={skills}
-              projects={projects}
-              activeCategory={activeSkillCategory}
-              onSelectCategory={setActiveSkillCategory}
+              openSource={openSource}
+              loading={loading}
+              theme={qvTheme}
+              reducedMotion={reducedMotion}
+              selectedSkill={selectedSkill}
+              onSelectSkill={setSelectedSkill}
               onSelectProject={setSelectedProject}
+              onExploreTown={() => {
+                setQuickView(false);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              onMailSent={() => setMailSent(true)}
             />
-            <OpenSourceSection openSource={openSource} loading={loading} />
-            <BlogSection publicContent={publicContent} profile={profile} />
-            <ContactSection profile={profile} onMailSent={() => setMailSent(true)} />
-          </div>
+          ) : (
+            <>
+              <div className="pointer-events-auto">
+                <HeroSection profile={profile} />
+              </div>
+
+              <div className="hidden lg:block">
+                {CHAPTERS.filter((c) => c.id !== 'hero').map((ch) => (
+                  <section
+                    key={ch.id}
+                    id={ch.anchor}
+                    data-chapter={ch.id}
+                    aria-label={ch.district}
+                    className="min-h-[100svh] w-full pointer-events-none"
+                  />
+                ))}
+              </div>
+
+              <div className="lg:hidden pointer-events-auto">
+                <AboutSection
+                  profile={profile}
+                  publicContent={publicContent}
+                  projectCount={projects.length}
+                  ossCount={ossCount}
+                />
+                <ProjectsSection
+                  projects={projects}
+                  loading={loading}
+                  onSelectProject={setSelectedProject}
+                  onFilterChange={remeasure}
+                />
+                <SkillsSection
+                  skills={skills}
+                  projects={projects}
+                  activeCategory={activeSkillCategory}
+                  onSelectCategory={setActiveSkillCategory}
+                  onSelectProject={setSelectedProject}
+                />
+                <OpenSourceSection openSource={openSource} loading={loading} />
+                <BlogSection publicContent={publicContent} profile={profile} />
+                <ContactSection profile={profile} onMailSent={() => setMailSent(true)} />
+              </div>
+            </>
+          )}
         </main>
 
         <ProjectModal
@@ -261,25 +323,30 @@ export default function App() {
           onClose={() => setSelectedProject(null)}
         />
 
-        {!quickView && (
-          <FocusedSectionOverlay
-            arrivedChapter={arrivedChapter}
-            displayBounds={displayBounds}
-            minimized={screenMinimized}
-            onToggleMinimize={() => setScreenMinimized((prev) => !prev)}
-            profile={profile}
-            publicContent={publicContent}
-            projects={projects}
-            skills={skills}
-            openSource={openSource}
-            loading={loading}
-            activeSkillCategory={activeSkillCategory}
-            onSelectSkillCategory={setActiveSkillCategory}
-            onSelectProject={setSelectedProject}
-            onFilterChange={remeasure}
-            onMailSent={() => setMailSent(true)}
-          />
-        )}
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          projects={projects}
+          skills={skills}
+          openSource={openSource}
+          profile={profile}
+          quickView={quickView}
+          theme={qvTheme}
+          onToggleTheme={toggleQvTheme}
+          onToggleMode={() => {
+            setQuickView((prev) => !prev);
+            setMapOpen(false);
+            setArrivedChapter(null);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+          onSelectProject={setSelectedProject}
+          onSelectSkill={setSelectedSkill}
+          onNavigateSection={(anchor) => {
+            const els = Array.from(document.querySelectorAll(`#${anchor}`));
+            const vis = els.find((el) => el.getBoundingClientRect().height > 0) || els[0];
+            if (vis) vis.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
       </div>
     </MotionConfig>
   );

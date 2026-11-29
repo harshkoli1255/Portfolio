@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { TOWN_COLORS } from '../TownMaterials';
+import SpatialPortfolioDisplay from './SpatialPortfolioDisplay';
 
 /**
  * Generates a crisp procedural CanvasTexture preview for the 3D physical screen
@@ -113,6 +114,19 @@ export default function LargePhysicalScreen({
   bgColor = '#FBF8EE',
   frameColor = TOWN_COLORS.ink,
   withStand = false,
+  chapterIndex = null,
+  arrivedChapter = null,
+  profile,
+  publicContent,
+  projects = [],
+  skills = [],
+  openSource = [],
+  loading = false,
+  activeSkillCategory = null,
+  onSelectSkillCategory,
+  onSelectProject,
+  onFilterChange,
+  onMailSent,
 }) {
   const texture = useMemo(
     () =>
@@ -133,38 +147,28 @@ export default function LargePhysicalScreen({
   }, [texture]);
 
   return (
-    <group position={position}>
-      {/* Optional monitor stand / pedestal */}
-      {withStand && (
-        <group position={[0, -frameH / 2 - 0.14, -0.02]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.16, 0.34, 0.08]} />
-            <meshStandardMaterial color={frameColor} roughness={0.5} />
-          </mesh>
-          <mesh position={[0, -0.18, 0.06]} castShadow receiveShadow>
-            <boxGeometry args={[0.78, 0.05, 0.32]} />
-            <meshStandardMaterial color={frameColor} roughness={0.5} />
-          </mesh>
-        </group>
-      )}
-
-      {/* Architectural Outer Frame / Bezel */}
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[frameW, frameH, 0.065]} />
-        <meshStandardMaterial color={frameColor} roughness={0.55} />
-      </mesh>
-
-      {/* Inner Display Surface with Live Procedural UI Preview Texture */}
-      <mesh position={[0, 0, 0.036]}>
-        <planeGeometry args={[screenW, screenH]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-
-      {/* Subtle Bottom Status LED */}
-      <mesh position={[frameW / 2 - 0.18, -frameH / 2 + 0.045, 0.036]}>
-        <circleGeometry args={[0.018, 12]} />
-        <meshBasicMaterial color="#9CCB81" />
-      </mesh>
-    </group>
+    <SpatialPortfolioDisplay
+      position={position}
+      frameW={frameW}
+      frameH={frameH}
+      screenW={screenW}
+      screenH={screenH}
+      frameColor={frameColor}
+      withStand={withStand}
+      texture={texture}
+      chapterIndex={chapterIndex}
+      arrivedChapter={arrivedChapter}
+      profile={profile}
+      publicContent={publicContent}
+      projects={projects}
+      skills={skills}
+      openSource={openSource}
+      loading={loading}
+      activeSkillCategory={activeSkillCategory}
+      onSelectSkillCategory={onSelectSkillCategory}
+      onSelectProject={onSelectProject}
+      onFilterChange={onFilterChange}
+      onMailSent={onMailSent}
+    />
   );
 }
