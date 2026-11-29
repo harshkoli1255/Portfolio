@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Send, CheckCircle2, AlertCircle, Copy, Check } from 'lucide-react';
+import { Mail, Send, CheckCircle2, AlertCircle, Copy, Check, Clock } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../BrandIcons';
 import { postContactMessage } from '../../services/api';
 import { BUTTON_SPRING, EASE_OUT } from '../../experience/motionTokens';
@@ -9,6 +9,15 @@ export default function ContactSection({ profile, onMailSent }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ type: 'idle', text: '' });
   const [copied, setCopied] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => {
+      setCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
 
   const email = profile?.email || 'harsh@mirai.dev';
   const github = profile?.github || 'https://github.com/harshkoli1255';
@@ -26,6 +35,8 @@ export default function ContactSection({ profile, onMailSent }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (cooldown > 0 || status.type === 'submitting') return;
+
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setStatus({ type: 'error', text: 'Please fill out your name, email, and message.' });
       return;
@@ -36,6 +47,7 @@ export default function ContactSection({ profile, onMailSent }) {
       await postContactMessage(form);
       setStatus({ type: 'success', text: 'Message delivered. Thank you for reaching out!' });
       setForm({ name: '', email: '', message: '' });
+      setCooldown(30);
       onMailSent?.();
     } catch (err) {
       setStatus({
@@ -198,13 +210,22 @@ export default function ContactSection({ profile, onMailSent }) {
               <div>
                 <motion.button
                   type="submit"
-                  disabled={status.type === 'submitting'}
+                  disabled={status.type === 'submitting' || cooldown > 0}
                   whileTap={{ scale: 0.97 }}
                   transition={BUTTON_SPRING}
-                  className="town-press inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#D45A45] text-white font-semibold text-sm hover:bg-[#B84734] disabled:opacity-60 town-focus min-h-[44px] cursor-pointer"
+                  className="town-press inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#D45A45] text-white font-semibold text-sm hover:bg-[#B84734] disabled:opacity-60 disabled:cursor-not-allowed town-focus min-h-[44px] cursor-pointer"
                 >
-                  <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>{status.type === 'submitting' ? 'Sending...' : 'Send message'}</span>
+                  {cooldown > 0 ? (
+                    <>
+                      <Clock className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>Sent! Resend in {cooldown}s</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>{status.type === 'submitting' ? 'Sending...' : 'Send message'}</span>
+                    </>
+                  )}
                 </motion.button>
               </div>
             </form>

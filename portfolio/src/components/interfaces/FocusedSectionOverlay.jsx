@@ -182,9 +182,9 @@ export default function FocusedSectionOverlay({
 
   return (
     <>
-      {/* ── Fullscreen Overlay ─────────────────────────────────────────── */}
+      {/* ── Fullscreen Overlay (all viewports) ─────────────────────────── */}
       {/* z-50 sits above the navbar (z-40) */}
-      <div className="hidden lg:block fixed inset-0 z-50 pointer-events-none">
+      <div className="fixed inset-0 z-50 pointer-events-none">
         <AnimatePresence mode="wait">
           {isVisible && (
             <motion.div
@@ -205,13 +205,18 @@ export default function FocusedSectionOverlay({
               />
               <ScreenVignette />
 
+              {/* Mobile top pull indicator */}
+              <div className="sm:hidden flex justify-center pt-2 pb-1 bg-white/70 backdrop-blur-md">
+                <div className="w-10 h-1 rounded-full bg-black/20" />
+              </div>
+
               {/* ── macOS-style Window Header Bar ───────────────────── */}
               <motion.header
                 variants={HEADER_VARIANTS}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="relative z-10 shrink-0 flex items-center justify-between gap-4 px-6 py-3.5 border-b border-black/[0.07]"
+                className="relative z-10 shrink-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5 border-b border-black/[0.07]"
                 style={{
                   background: 'rgba(255,255,255,0.72)',
                   backdropFilter: 'blur(20px) saturate(1.4)',

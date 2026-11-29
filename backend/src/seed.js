@@ -1,6 +1,16 @@
 const db = require('./db');
 
 function seedDatabase() {
+  // Guard: If the database already has real (non-demo) projects or content, do not add demo data
+  try {
+    const hasRealProjects = db.prepare('SELECT COUNT(*) as count FROM projects WHERE is_demo = 0').get();
+    if (hasRealProjects && hasRealProjects.count > 0) {
+      return;
+    }
+  } catch {
+    // Table may not have is_demo column in legacy schemas
+  }
+
   // Check if profile exists
   const checkProfile = db.prepare('SELECT COUNT(*) as count FROM profile').get();
   if (checkProfile.count === 0) {

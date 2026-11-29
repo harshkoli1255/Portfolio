@@ -1,35 +1,59 @@
 const API_BASE = '/api';
-const readOptions = () => ({ signal: AbortSignal.timeout(12000), cache: 'no-store' });
 
-export async function getPublishedProjects() {
-  const res = await fetch(`${API_BASE}/projects?published_only=true`, readOptions());
-  if (!res.ok) throw new Error('Failed to fetch projects');
-  return res.json();
+// In-memory cache for API reads with 60-second TTL
+const cache = new Map();
+const CACHE_TTL_MS = 60 * 1000;
+
+async function fetchWithCache(url, options = {}, ttl = CACHE_TTL_MS) {
+  const now = Date.now();
+  const cached = cache.get(url);
+  if (cached && now - cached.timestamp < ttl) {
+    return cached.data;
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(12000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`API request failed with status ${res.status}`);
+  }
+
+  const data = await res.json();
+  cache.set(url, { data, timestamp: now });
+  return data;
 }
 
-export async function getProfileData() {
-  const res = await fetch(`${API_BASE}/profile`, readOptions());
-  if (!res.ok) throw new Error('Failed to fetch profile');
-  return res.json();
+export function clearApiCache() {
+  cache.clear();
 }
 
-export async function getOpenSourceData() {
-  const res = await fetch(`${API_BASE}/open-source`, readOptions());
-  if (!res.ok) throw new Error('Failed to fetch open source contributions');
-  return res.json();
+export async function getPublishedProjects(force = false) {
+  if (force) cache.delete(`${API_BASE}/projects?published_only=true`);
+  return fetchWithCache(`${API_BASE}/projects?published_only=true`);
 }
 
-export async function getPublicContent() {
-  const res = await fetch(`${API_BASE}/content/public`, readOptions());
-  if (!res.ok) throw new Error('Failed to fetch public curriculum content');
-  return res.json();
+export async function getProfileData(force = false) {
+  if (force) cache.delete(`${API_BASE}/profile`);
+  return fetchWithCache(`${API_BASE}/profile`);
+}
+
+export async function getOpenSourceData(force = false) {
+  if (force) cache.delete(`${API_BASE}/open-source`);
+  return fetchWithCache(`${API_BASE}/open-source`);
+}
+
+export async function getPublicContent(force = false) {
+  if (force) cache.delete(`${API_BASE}/content/public`);
+  return fetchWithCache(`${API_BASE}/content/public`);
 }
 
 export async function postContactMessage(payload) {
   const res = await fetch(`${API_BASE}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   const data = await res.json();
   if (!res.ok) {

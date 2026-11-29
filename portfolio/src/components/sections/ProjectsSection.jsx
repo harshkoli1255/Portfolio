@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Layers } from 'lucide-react';
 import { GitHubIcon } from '../BrandIcons';
+import ProjectSkeletonGrid from '../common/ProjectSkeleton';
+import { getInteractiveProjectPreview } from '../quickview/previews/ProjectPreviewRegistry';
 import {
   deriveProjectCategories,
   normalizeProjectCategory,
@@ -9,8 +11,13 @@ import {
 import { getStructureArchetype } from '../../utils/projectWorld';
 import { BUTTON_SPRING, EASE_OUT, FILTER_LAYOUT_SPRING } from '../../experience/motionTokens';
 
-function ProjectCover({ src, title }) {
+function ProjectCover({ src, title, project }) {
   const [failed, setFailed] = useState(false);
+
+  const interactive = getInteractiveProjectPreview(project);
+  if (interactive) {
+    return interactive;
+  }
 
   if (!src || failed) {
     return (
@@ -120,7 +127,7 @@ export default function ProjectsSection({
 
         {/* Clean editorial project showcase */}
         {loading ? (
-          <p className="mt-8 text-sm text-[#466155]">Loading projects...</p>
+          <ProjectSkeletonGrid />
         ) : filteredProjects.length === 0 ? (
           <p className="mt-8 text-sm text-[#466155]">
             No published projects match this filter.
@@ -133,7 +140,7 @@ export default function ProjectsSection({
               return (
                 <article className="rounded-2xl bg-[#E6F2FB]/75 border border-[#4164AD]/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
                   <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto min-h-[210px] bg-[#D6EBFA]/50 overflow-hidden">
-                    <ProjectCover src={featured.cover_image} title={featured.title} />
+                    <ProjectCover src={featured.cover_image} title={featured.title} project={featured} />
                   </div>
                   <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div>
@@ -218,7 +225,7 @@ export default function ProjectsSection({
                     aria-label={`Inspect ${project.title} project details`}
                     className="relative aspect-[16/10] w-full overflow-hidden bg-[#D6EBFA]/50 text-left town-focus cursor-pointer"
                   >
-                    <ProjectCover src={project.cover_image} title={project.title} />
+                    <ProjectCover src={project.cover_image} title={project.title} project={project} />
                   </button>
 
                   <div className="p-5 flex-1 flex flex-col">

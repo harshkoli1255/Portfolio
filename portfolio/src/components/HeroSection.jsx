@@ -22,10 +22,23 @@ export default function HeroSection({ profile }) {
       className="relative z-10 min-h-[100svh] flex flex-col items-center justify-start pt-24 sm:pt-28 pb-24 px-5 sm:px-8 lg:px-12 scroll-mt-24"
     >
       <div className="max-w-3xl mx-auto w-full text-center flex flex-col items-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.28, ease: EASE_OUT }}
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF5EE] border border-[#244C3C]/20 text-[#244C3C] text-xs font-semibold shadow-xs mb-3.5"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4E9B6F] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2E7D32]"></span>
+          </span>
+          <span>Open to Full-Time Engineering Roles</span>
+        </motion.div>
+
         <motion.p
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: EASE_OUT }}
+          transition={{ duration: 0.28, delay: 0.02, ease: EASE_OUT }}
           className="text-sm sm:text-base font-medium text-[#244C3C] tracking-tight"
         >
           Welcome to my little world
