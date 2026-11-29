@@ -1,0 +1,36 @@
+:root {
+  /* Tiny Tech Town — Sunlit Architectural Palette */
+  --ttt-sky: #D6EBFA;
+  --ttt-cream: #F6F1E2;
+  --ttt-paper: #FBF8EE;
+  --ttt-forest: #244C3C;
+  --ttt-grass: #9CCB81;
+  --ttt-sunshine: #FBE1A0;
+  --ttt-terracotta: #D45A45;
+  --ttt-terracotta-deep: #B84734;
+  --ttt-roof-blue: #4164AD;
+  --ttt-peach: #F2B8A6;
+  --ttt-ink: #243E32;
+  --ttt-ink-muted: #466155;
+
+  /* Borders & Soft Miniature Shadows */
+  --ttt-border: rgba(36, 62, 50, 0.12);
+  --ttt-border-strong: rgba(36, 62, 50, 0.22);
+  --ttt-shadow-sm: 0 8px 24px rgba(36, 62, 50, 0.07);
+  --ttt-shadow-md: 0 18px 42px rgba(36, 62, 50, 0.1);
+  --ttt-shadow-lg: 0 28px 64px rgba(36, 62, 50, 0.14);
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-card: 1.375rem;
+  --radius-pill: 9999px;
+
+  /* Coordinated Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}

@@ -1,129 +1,176 @@
-import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X, ArrowUpRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X, ArrowUpRight, Map as MapIcon, LayoutList, Compass } from 'lucide-react';
+import { CHAPTERS } from '../experience/ChapterRegistry';
+import { BUTTON_SPRING, NAV_SPRING } from '../experience/motionTokens';
 
-export default function Navbar({ profile, currentTheme, onToggleTheme, activeChapter = 0 }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export default function Navbar({
+  activeChapter = 0,
+  resumeUrl = '',
+  mapOpen = false,
+  onToggleMap,
+  quickView = false,
+  onToggleQuickView,
+}) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const activeId = CHAPTERS[activeChapter]?.id || 'hero';
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navItems = [
-    { id: 'hero', label: 'Home', index: 0 },
-    { id: 'about', label: 'About', index: 1 },
-    { id: 'projects', label: 'Projects', index: 2 },
-    { id: 'opensource', label: 'Open Source', index: 3 },
-    { id: 'skills', label: 'Skills', index: 4 },
-    { id: 'experience', label: 'Experience', index: 5 },
-    { id: 'contact', label: 'Contact', index: 6 },
-  ];
-
-  const name = profile?.name || 'Harsh Koli';
-  const initials = name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2);
+  const handleLinkClick = () => setMobileOpen(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-none transition-all duration-300">
-      <nav
-        className={`max-w-5xl mx-auto pointer-events-auto transition-all duration-300 px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between rounded-full border ${
-          scrolled
-            ? 'bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-white/60 dark:border-slate-800 shadow-lg shadow-black/5 dark:shadow-black/25'
-            : 'bg-white/65 dark:bg-slate-900/65 backdrop-blur-sm border-white/40 dark:border-slate-800/60 shadow-sm'
-        }`}
-      >
-        {/* Brand Monogram */}
+    <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pointer-events-none">
+      <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto rounded-full bg-[#FBF8EE]/88 backdrop-blur-md border border-[#243E32]/12 px-3.5 sm:px-5 py-2 shadow-[0_10px_28px_rgba(36,62,50,0.08)]">
         <a
           href="#hero"
-          className="flex items-center gap-2.5 group cursor-pointer focus:outline-none"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-[#243E32] font-display font-bold text-sm sm:text-base tracking-tight town-focus rounded-full pr-1.5"
         >
-          <div className="w-8 h-8 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center tracking-wider shadow-sm group-hover:scale-105 transition-transform">
-            {initials}
-          </div>
-          <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-            {name}
+          <span
+            aria-hidden="true"
+            className="w-7 h-7 shrink-0 rounded-full bg-[#D45A45] text-[#FBF8EE] inline-flex items-center justify-center text-[11px] font-extrabold shadow-xs"
+          >
+            HK
           </span>
+          <span className="truncate whitespace-nowrap">harsh.world</span>
         </a>
 
-        {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center gap-1 text-xs font-semibold">
-          {navItems.map((item) => {
-            const isActive = activeChapter === item.index;
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 isolate">
+          {CHAPTERS.map((item) => {
+            const isActive = item.id === activeId;
             return (
               <a
                 key={item.id}
-                href={`#${item.id}`}
-                className={`px-3 py-1.5 rounded-full transition-all ${
-                  isActive
-                    ? 'text-white bg-slate-900 dark:bg-purple-600 shadow-sm font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10'
-                }`}
+                href={`#${item.anchor}`}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 town-focus whitespace-nowrap ${isActive ? 'text-[#FBF8EE]' : 'text-[#243E32]/85 hover:text-[#243E32]'
+                  }`}
               >
-                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="town-nav-active-pill"
+                    transition={NAV_SPRING}
+                    className="absolute inset-0 rounded-full bg-[#244C3C] z-0"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
               </a>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Actions: Theme Switcher & Mobile Menu Trigger */}
         <div className="flex items-center gap-2">
-          {/* Theme Switcher Button */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
-            aria-label="Toggle theme"
-            title="Toggle theme"
-          >
-            {currentTheme === 'portfolio-pastel' ? (
-              <Moon size={16} className="text-slate-700" />
-            ) : (
-              <Sun size={16} className="text-amber-400" />
-            )}
-          </button>
+          {onToggleQuickView ? (
+            <button
+              type="button"
+              onClick={onToggleQuickView}
+              aria-pressed={quickView}
+              aria-label={quickView ? 'Switch to Explore Town 3D mode' : 'Switch to Quick View mode'}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors duration-150 town-focus min-h-[38px] cursor-pointer ${
+                quickView
+                  ? 'bg-[#244C3C] border-[#244C3C] text-[#FBF8EE]'
+                  : 'border-[#243E32]/15 text-[#243E32] hover:bg-[#243E32]/6'
+              }`}
+            >
+              {quickView ? (
+                <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <LayoutList className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{quickView ? 'Explore Town' : 'Quick View'}</span>
+            </button>
+          ) : null}
 
-          {/* Mobile Menu Toggle Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer focus:outline-none"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden mt-2 max-w-5xl mx-auto pointer-events-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-white/60 dark:border-slate-800 p-4 shadow-xl space-y-1">
-          {navItems.map((item) => {
-            const isActive = activeChapter === item.index;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive
-                    ? 'bg-slate-900 dark:bg-purple-600 text-white'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+          {onToggleMap && !quickView ? (
+            <button
+              type="button"
+              onClick={onToggleMap}
+              aria-expanded={mapOpen}
+              aria-label="Toggle town map"
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors duration-150 town-focus min-h-[38px] cursor-pointer ${mapOpen
+                ? 'bg-[#4164AD] border-[#4164AD] text-white'
+                : 'border-[#243E32]/15 text-[#243E32] hover:bg-[#243E32]/6'
                 }`}
-              >
-                <span>{item.label}</span>
-                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>}
-              </a>
-            );
-          })}
+            >
+              <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Map</span>
+            </button>
+          ) : null}
+
+          {resumeUrl ? (
+            <motion.a
+              href={resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={BUTTON_SPRING}
+              className="hidden sm:inline-flex items-center gap-1 px-4 py-1.5 rounded-full border border-[#243E32]/20 text-[#243E32] text-sm font-semibold hover:bg-[#D45A45] hover:border-[#D45A45] hover:text-white transition-colors duration-150 town-focus min-h-[38px]"
+            >
+              <span>Resume</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </motion.a>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-town-nav"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#243E32]/6 text-[#243E32] hover:bg-[#D45A45]/15 transition-colors town-focus cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
-      )}
+      </div>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            id="mobile-town-nav"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="lg:hidden pointer-events-auto mt-2 mx-auto max-w-7xl rounded-3xl bg-[#FBF8EE]/96 backdrop-blur-lg border border-[#243E32]/12 p-4 shadow-[0_18px_40px_rgba(36,62,50,0.14)]"
+          >
+            <div className="flex flex-col gap-1">
+              {CHAPTERS.map((item) => {
+                const isActive = item.id === activeId;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.anchor}`}
+                    onClick={handleLinkClick}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`px-4 py-3 rounded-2xl text-base font-medium transition-colors min-h-[44px] flex items-center justify-between ${isActive
+                      ? 'bg-[#244C3C] text-[#FBF8EE]'
+                      : 'text-[#243E32] hover:bg-[#243E32]/6'
+                      }`}
+                  >
+                    <span>{item.label}</span>
+                    <span className={`text-xs ${isActive ? 'text-[#FBE1A0]' : 'text-[#466155]'}`}>
+                      {item.district}
+                    </span>
+                  </a>
+                );
+              })}
+              {resumeUrl ? (
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={handleLinkClick}
+                  className="mt-2 px-4 py-3 rounded-2xl bg-[#D45A45] text-white text-base font-semibold flex items-center justify-between min-h-[44px]"
+                >
+                  <span>Resume</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              ) : null}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, Mail, MapPin, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Send, Mail, MapPin, CheckCircle2, AlertCircle, Loader2, ArrowUpRight } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { postContactMessage } from '../services/api';
 
@@ -20,10 +20,16 @@ export default function ContactSection({ profile }) {
 
     try {
       const res = await postContactMessage(formData);
-      setStatus({ success: true, msg: res.message || 'Signal received! Your message was transmitted into the realm successfully.' });
+      setStatus({
+        success: true,
+        msg: res.message || 'Message received. Thank you for reaching out.',
+      });
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err) {
-      setStatus({ success: false, msg: err.message || 'Signal interrupted. Please check redstone repeaters or email directly.' });
+      setStatus({
+        success: false,
+        msg: err.message || 'Unable to send message right now. Please email directly.',
+      });
     } finally {
       setLoading(false);
     }
@@ -31,87 +37,49 @@ export default function ContactSection({ profile }) {
 
   const email = profile?.email || 'harsh@mirai.dev';
   const location = profile?.location || 'San Francisco & Mumbai';
-  const statusText = profile?.status || 'Available for full-time engineering roles & GSoC/LFX 2026';
+  const statusText = profile?.status || 'Available for software engineering roles and open-source collaboration.';
 
   return (
-    <section id="contact" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
-      
+    <section id="contact" className="py-16 sm:py-24 px-6 max-w-[1200px] mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        
-        {/* Left Column (5 cols): Intro & Direct Channels */}
         <div className="lg:col-span-5 space-y-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-jersey text-[#EF4444] tracking-wider">
-              <span>✉️ Chapter 07 // Redstone Signal Transmission</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-jersey text-white mt-3 leading-tight tracking-wide">
-              Let's craft something remarkable.
-            </h2>
-            <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
-              Whether you are recruiting for a systems engineering team, exploring CNCF open-source collaboration, or developing an ambitious product, my transmitter is online.
-            </p>
-          </div>
-
-          {/* Availability Badge */}
-          <div className="surface-card p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-pixel text-emerald-400">
-              <span className="w-2 h-2 bg-emerald-400 animate-ping" />
-              <span>CURRENT BEACON STATUS</span>
-            </div>
-            <p className="text-xs sm:text-sm text-zinc-300 font-sans">
+          <div className="space-y-3">
+            <p className="text-xs font-mono text-[#A8C5AD]">Contact</p>
+            <h1 className="text-3xl sm:text-5xl font-semibold text-[#F4F5F2] leading-tight">
+              Get in touch.
+            </h1>
+            <p className="text-base text-[#A1AAA3] leading-relaxed">
               {statusText}
             </p>
           </div>
 
-          {/* Direct Communication Channels */}
-          <div className="space-y-3">
+          <div className="space-y-3 pt-2 text-sm">
             <a
               href={`mailto:${email}`}
-              className="surface-card p-4 flex items-center justify-between group cursor-pointer"
+              className="flex items-center justify-between p-4 rounded-lg bg-[#161917] border border-[#292E2A] hover:border-[#A8C5AD] transition-colors group"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 mc-slot text-[#EF4444]">
-                  <Mail size={18} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-pixel text-zinc-400 uppercase tracking-wider">Direct Mail</div>
-                  <div className="text-sm font-pixel font-bold text-white group-hover:text-[#00F0FF] transition-colors">{email}</div>
-                </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <Mail size={16} className="text-[#A8C5AD] flex-shrink-0" aria-hidden="true" />
+                <span className="text-[#F4F5F2] group-hover:text-[#A8C5AD] transition-colors truncate">{email}</span>
               </div>
-              <span className="text-xs font-pixel text-[#00F0FF]">Send ↗</span>
+              <ArrowUpRight size={15} className="text-[#7D877F] flex-shrink-0" aria-hidden="true" />
             </a>
 
-            <div className="surface-card p-4 flex items-center gap-3">
-              <div className="w-10 h-10 mc-slot text-[#F59E0B]">
-                <MapPin size={18} />
-              </div>
-              <div>
-                <div className="text-[10px] font-pixel text-zinc-400 uppercase tracking-wider">Realm Coordinates</div>
-                <div className="text-sm font-pixel font-bold text-white">{location}</div>
-              </div>
+            <div className="flex items-center gap-3 p-4 rounded-lg bg-[#161917] border border-[#292E2A]">
+              <MapPin size={16} className="text-[#D1BA96] flex-shrink-0" aria-hidden="true" />
+              <span className="text-[#A1AAA3]">{location}</span>
             </div>
           </div>
 
-          {/* Social Links */}
-          <div className="pt-2 flex items-center gap-3">
+          <div className="pt-1 flex flex-wrap items-center gap-3">
             {profile?.github && (
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                className="mc-button text-xs"
-              >
+              <a href={profile.github} target="_blank" rel="noreferrer" className="btn-secondary text-xs py-2 px-3.5 min-h-[40px]">
                 <GithubIcon size={14} />
-                <span>GitHub Profile</span>
+                <span>GitHub</span>
               </a>
             )}
             {profile?.linkedin && (
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="mc-button text-xs"
-              >
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn-secondary text-xs py-2 px-3.5 min-h-[40px]">
                 <LinkedinIcon size={14} />
                 <span>LinkedIn</span>
               </a>
@@ -119,32 +87,22 @@ export default function ContactSection({ profile }) {
           </div>
         </div>
 
-        {/* Right Column (7 cols): Functional Redstone Contact Form */}
         <div className="lg:col-span-7">
-          <div className="surface-card p-6 sm:p-8 space-y-6">
-            <div>
-              <h3 className="text-lg sm:text-xl font-pixel font-bold text-white">
-                Transmit Redstone Signal
-              </h3>
-              <p className="text-xs text-zinc-400 mt-1 font-sans">
-                Delivered directly to my dashboard inbox and real-time alerts.
-              </p>
-            </div>
-
+          <div className="p-6 sm:p-8 rounded-lg bg-[#161917] border border-[#292E2A] space-y-5">
             {status && (
               <div
                 role="status"
                 aria-live="polite"
-                className={`p-4 flex items-start gap-3 text-xs sm:text-sm font-pixel border-2 ${
+                className={`p-4 rounded-md flex items-start gap-3 text-sm border ${
                   status.success
-                    ? 'bg-[#064E3B] text-[#A7F3D0] border-[#10B981]'
-                    : 'bg-[#4C0519] text-[#FECDD3] border-[#F43F5E]'
+                    ? 'bg-[#A8C5AD]/10 text-[#A8C5AD] border-[#A8C5AD]/30'
+                    : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
                 }`}
               >
                 {status.success ? (
-                  <CheckCircle2 size={18} className="text-[#34D399] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 size={18} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
                 ) : (
-                  <AlertCircle size={18} className="text-[#FB7185] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertCircle size={18} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
                 )}
                 <span>{status.msg}</span>
               </div>
@@ -153,28 +111,28 @@ export default function ContactSection({ profile }) {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="mc-contact-name" className="text-xs font-pixel text-zinc-300 uppercase tracking-wider">
-                    Player Name *
+                  <label htmlFor="contact-name" className="block text-xs font-medium text-[#A1AAA3]">
+                    Name
                   </label>
                   <input
-                    id="mc-contact-name"
+                    id="contact-name"
                     name="name"
                     type="text"
                     required
                     autoComplete="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Steve / Recruiter…"
-                    className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E]"
+                    placeholder="Your name"
+                    className="w-full px-3.5 py-2.5 rounded-md bg-[#111411] text-[#F4F5F2] border border-[#292E2A] focus:outline-none focus:border-[#A8C5AD] text-sm placeholder:text-[#7D877F]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="mc-contact-email" className="text-xs font-pixel text-zinc-300 uppercase tracking-wider">
-                    Email Address *
+                  <label htmlFor="contact-email" className="block text-xs font-medium text-[#A1AAA3]">
+                    Email
                   </label>
                   <input
-                    id="mc-contact-email"
+                    id="contact-email"
                     name="email"
                     type="email"
                     required
@@ -182,67 +140,62 @@ export default function ContactSection({ profile }) {
                     spellCheck={false}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="steve@realm.dev"
-                    className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E]"
+                    placeholder="you@company.com"
+                    className="w-full px-3.5 py-2.5 rounded-md bg-[#111411] text-[#F4F5F2] border border-[#292E2A] focus:outline-none focus:border-[#A8C5AD] text-sm placeholder:text-[#7D877F]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="mc-contact-subject" className="text-xs font-pixel text-zinc-300 uppercase tracking-wider">
-                  Transmission Subject *
+                <label htmlFor="contact-subject" className="block text-xs font-medium text-[#A1AAA3]">
+                  Subject
                 </label>
                 <input
-                  id="mc-contact-subject"
+                  id="contact-subject"
                   name="subject"
                   type="text"
                   required
                   autoComplete="off"
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="Systems Engineer role / Open source collaboration…"
-                  className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E]"
+                  placeholder="Engineering role or collaboration"
+                  className="w-full px-3.5 py-2.5 rounded-md bg-[#111411] text-[#F4F5F2] border border-[#292E2A] focus:outline-none focus:border-[#A8C5AD] text-sm placeholder:text-[#7D877F]"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="mc-contact-message" className="text-xs font-pixel text-zinc-300 uppercase tracking-wider">
-                  Signal Payload (Message) *
+                <label htmlFor="contact-message" className="block text-xs font-medium text-[#A1AAA3]">
+                  Message
                 </label>
                 <textarea
-                  id="mc-contact-message"
+                  id="contact-message"
                   name="message"
                   required
                   rows={5}
                   autoComplete="off"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Transmit your message specifications, team details, or collaboration ideas…"
-                  className="w-full px-4 py-2.5 bg-[#141622] text-white border-2 border-black focus:outline-none focus:border-[#00F0FF] font-mono text-sm shadow-[inset_2px_2px_0px_#0A0B0E] resize-none"
-                ></textarea>
+                  placeholder="Share role details, project scope, or collaboration ideas..."
+                  className="w-full px-3.5 py-2.5 rounded-md bg-[#111411] text-[#F4F5F2] border border-[#292E2A] focus:outline-none focus:border-[#A8C5AD] text-sm placeholder:text-[#7D877F] resize-none"
+                />
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="mc-button mc-button-primary w-full py-3 text-sm cursor-pointer"
-              >
+              <button type="submit" disabled={loading} className="btn-primary w-full">
                 {loading ? (
                   <>
-                    <Loader2 size={16} className="animate-spin text-[#00F0FF]" aria-hidden="true" />
-                    <span>Broadcasting Signal…</span>
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                    <span>Sending…</span>
                   </>
                 ) : (
                   <>
                     <Send size={15} aria-hidden="true" />
-                    <span>⚡ Broadcast Signal to Harsh Koli</span>
+                    <span>Send Message</span>
                   </>
                 )}
               </button>
             </form>
           </div>
         </div>
-
       </div>
     </section>
   );

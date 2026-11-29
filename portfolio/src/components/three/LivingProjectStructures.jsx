@@ -1,111 +1,42 @@
 import React, { useMemo, useState } from 'react';
 import { Html } from '@react-three/drei';
-import * as THREE from 'three';
+import VoxelBatch from './VoxelBatch';
+import { projectStructure } from '../../utils/projectWorld';
 
-/**
- * Maps real project metadata (category / tags) to a procedural voxel architecture style.
- * Never fabricates project data — strictly derived from published backend project fields.
- */
-function getStructureArchetype(project) {
-  const text = `${project.category || ''} ${(project.tags || []).join(' ')}`.toLowerCase();
-  if (text.includes('ai') || text.includes('rag') || text.includes('vision') || text.includes('ml')) {
-    return { type: 'Research Lab', color: '#9B72D9', accent: '#64DDE5', height: 1.5 };
-  }
-  if (text.includes('backend') || text.includes('system') || text.includes('go') || text.includes('distributed')) {
-    return { type: 'Server Tower', color: '#38BDF8', accent: '#10B981', height: 1.9 };
-  }
-  if (text.includes('tool') || text.includes('cli') || text.includes('dev')) {
-    return { type: 'Workshop', color: '#F58B42', accent: '#FFD58A', height: 1.2 };
-  }
-  return { type: 'Web Pavilion', color: '#64DDE5', accent: '#F1E2BF', height: 1.35 };
-}
-
-export default function LivingProjectStructures({
-  projects = [],
-  exploreMode = false,
-  onSelectProject,
-}) {
+export default function LivingProjectStructures({ projects = [], onSelectProject }) {
   const [hoveredId, setHoveredId] = useState(null);
-
-  const structures = useMemo(() => {
-    const published = projects.filter((p) => p.published).slice(0, 6);
-    return published.map((project, idx) => {
-      const angle = (idx / Math.max(1, published.length)) * Math.PI * 1.4 - Math.PI * 0.7;
-      const radius = 6.8;
-      const x = Math.sin(angle) * radius;
-      const z = -Math.cos(angle) * 3.5 - 3.5;
-      const y = -1.6 + (idx % 2) * 0.6;
-      const archetype = getStructureArchetype(project);
-
-      return { project, pos: [x, y, z], archetype };
-    });
-  }, [projects]);
-
-  if (!exploreMode || structures.length === 0) return null;
-
-  return (
-    <group>
-      {structures.map(({ project, pos, archetype }) => {
-        const isHovered = hoveredId === (project.id || project.title);
-        return (
-          <group
-            key={project.id || project.slug || project.title}
-            position={pos}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              setHoveredId(project.id || project.title);
-              document.body.style.cursor = 'pointer';
-            }}
-            onPointerOut={() => {
-              setHoveredId(null);
-              document.body.style.cursor = 'auto';
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onSelectProject) onSelectProject(project);
-            }}
-          >
-            {/* Island Pedestal */}
-            <mesh position={[0, -0.45, 0]} receiveShadow>
-              <boxGeometry args={[1.6, 0.35, 1.6]} />
-              <meshStandardMaterial color="#4D7837" roughness={0.85} />
-            </mesh>
-
-            {/* Procedural Structure Body */}
-            <mesh position={[0, archetype.height / 2 - 0.25, 0]} castShadow>
-              <boxGeometry args={[0.95, archetype.height, 0.95]} />
-              <meshStandardMaterial
-                color={archetype.color}
-                emissive={archetype.color}
-                emissiveIntensity={isHovered ? 0.5 : 0.18}
-                roughness={0.35}
-                metalness={0.25}
-              />
-            </mesh>
-
-            {/* Glowing Beacon Cap */}
-            <mesh position={[0, archetype.height + 0.05, 0]}>
-              <octahedronGeometry args={[0.28, 0]} />
-              <meshStandardMaterial
-                color={archetype.accent}
-                emissive={archetype.accent}
-                emissiveIntensity={isHovered ? 1.8 : 0.9}
-              />
-            </mesh>
-
-            {/* Accessible World Label */}
-            <Html position={[0, archetype.height + 0.65, 0]} center distanceFactor={10}>
-              <button
-                type="button"
-                onClick={() => onSelectProject && onSelectProject(project)}
-                className="mc-panel px-2.5 py-1 text-[11px] font-pixel text-white whitespace-nowrap hover:border-[#00F0FF] cursor-pointer shadow-lg"
-              >
-                <span className="text-[#00F0FF]">{archetype.type}:</span> {project.title}
-              </button>
-            </Html>
-          </group>
-        );
-      })}
-    </group>
-  );
+  const structures = useMemo(() => projects.filter(p => p.published).map(projectStructure), [projects]);
+  return <group>{structures.map(({ project, position, height, archetype, seed }) => {
+    const isHovered = hoveredId === project.id;
+    const blocks = [
+      { p: [0, -.4, 0], s: [2.3, .4, 2.1], c: '#607945' },
+      { p: [0, -.9, 0], s: [1.8, .6, 1.6], c: '#5E6B5F' },
+      { p: [0, height / 2, 0], s: [1.3, height, 1], c: archetype.color },
+      { p: [0, height + .1, 0], s: [1.6, .2, 1.3], c: archetype.accent },
+      { p: [-.3, .65, .52], s: [.3, .3, .05], c: '#FAE1A7' },
+      { p: [.3, .65, .52], s: [.3, .3, .05], c: '#FAE1A7' },
+    ];
+    if (archetype.kind === 'tower') for (let n = 0; n < 3; n++) blocks.push({ p: [0, height + .3 + n * .28, 0], s: [.8, .2, .8], c: n % 2 ? '#294B45' : archetype.accent });
+    if (archetype.kind === 'workshop') for (let n = 0; n < 3; n++) blocks.push({ p: [0, height + .3 + n * .18, 0], s: [1.4 - n * .4, .18, 1.5], c: '#9C633E' });
+    if (archetype.kind === 'lab') blocks.push({ p: [.4, height + .5, 0], s: [.25, .8, .25], c: '#64DDE5' });
+    if (archetype.kind === 'vault') blocks.push({ p: [0, .6, .57], s: [.6, .8, .1], c: '#334A4B' });
+    return (
+      <group
+        key={seed + ':' + project.id}
+        position={position}
+        onPointerOver={(e) => { e.stopPropagation(); setHoveredId(project.id); document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { setHoveredId(null); document.body.style.cursor = 'auto'; }}
+        onClick={(e) => { e.stopPropagation(); onSelectProject?.(project); }}
+      >
+        <VoxelBatch blocks={blocks} />
+        {isHovered && (
+          <Html position={[0, height + 1.1, 0]} center distanceFactor={14} style={{ pointerEvents: 'none' }}>
+            <div className="px-2.5 py-1 bg-[#15261B]/95 border border-[#B5CA88] text-[#F1E2BF] text-[11px] font-mono whitespace-nowrap shadow-lg">
+              {project.title} · Inspect ↗
+            </div>
+          </Html>
+        )}
+      </group>
+    );
+  })}</group>;
 }

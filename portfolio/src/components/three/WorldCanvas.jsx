@@ -1,97 +1,88 @@
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import SceneExperience from './SceneExperience';
+import ConnectedSystems from './ConnectedSystems';
+import useReducedMotion from '../../hooks/useReducedMotion';
 
 function checkWebGLSupport() {
   try {
     const canvas = document.createElement('canvas');
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+    const context = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    return !!context;
   } catch {
     return false;
   }
 }
 
-export default function WorldCanvas({
-  scrollProgress = 0,
-  chapter = 0,
-  isNight = true,
-  quality = 'balanced',
-  exploreMode = false,
-  projects = [],
-  onSelectProject,
-}) {
+class CanvasBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export default function WorldCanvas({ scrollProgressRef }) {
+  const reducedMotion = useReducedMotion();
+  const containerRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
-  const [isTabHidden, setIsTabHidden] = useState(false);
-  const [webglSupported] = useState(() => (typeof window !== 'undefined' ? checkWebGLSupport() : true));
+  const [hidden, setHidden] = useState(typeof document !== 'undefined' ? document.hidden : false);
+  const [inView, setInView] = useState(true);
+  const [webgl] = useState(checkWebGLSupport);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    const handleMouseMove = (e) => {
+    const onMove = (e) => {
       setMousePos({
         x: (e.clientX / window.innerWidth) * 2 - 1,
         y: (e.clientY / window.innerHeight) * 2 - 1,
       });
     };
-    const handleVisibility = () => setIsTabHidden(document.hidden);
+    const onVis = () => setHidden(document.hidden);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
 
-    window.addEventListener('resize', handleResize, { passive: true });
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    document.addEventListener('visibilitychange', handleVisibility);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    if (containerRef.current) observer.observe(containerRef.current);
+
     return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('visibilitychange', onVis);
+      observer.disconnect();
     };
   }, []);
 
-  if (!webglSupported) {
-    return (
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-gradient-to-b from-[#0A192F] via-[#12131A] to-[#0E0F16] pointer-events-none"
-      />
-    );
-  }
+  const fallback = (
+    <div className="w-full h-full flex items-center justify-center p-6 text-center bg-[#111411]">
+      <div className="space-y-2">
+        <div className="w-8 h-8 mx-auto rounded border border-[#292E2A] bg-[#161917] flex items-center justify-center">
+          <span className="w-2.5 h-2.5 rounded-xs bg-[#A8C5AD]" />
+        </div>
+        <p className="text-xs font-mono text-[#7D877F]">Connected Systems Architecture</p>
+      </div>
+    </div>
+  );
 
-  const dpr = quality === 'cinematic' ? [1, 2] : quality === 'performance' ? 1 : [1, 1.5];
+  if (!webgl) return fallback;
 
   return (
-    <div
-      className={`fixed inset-0 overflow-hidden transition-all duration-300 ${
-        exploreMode ? 'pointer-events-auto z-30 bg-[#0A192F]/85 backdrop-blur-xs' : 'pointer-events-none z-0'
-      }`}
-    >
-      <Canvas
-        shadows={quality === 'performance' ? false : 'percentage'}
-        dpr={dpr}
-        frameloop={isTabHidden ? 'never' : 'always'}
-        camera={{
-          position: [0, isMobile ? 0.2 : 0, isMobile ? 14.5 : 11],
-          fov: isMobile ? 48 : 44,
-        }}
-        gl={{
-          antialias: quality !== 'performance',
-          alpha: true,
-          powerPreference: 'high-performance',
-        }}
-      >
-        <Suspense fallback={null}>
-          <SceneExperience
-            scrollProgress={scrollProgress}
-            chapter={chapter}
-            mousePos={mousePos}
-            isNight={isNight}
-            quality={quality}
-            exploreMode={exploreMode}
-            projects={projects}
-            onSelectProject={onSelectProject}
-          />
-        </Suspense>
-      </Canvas>
+    <div ref={containerRef} className="w-full h-full relative" aria-hidden="true">
+      <CanvasBoundary fallback={fallback}>
+        <Canvas
+          camera={{ position: [0, 0, 6.2], fov: 40 }}
+          dpr={[1, 1.5]}
+          frameloop={hidden || !inView ? 'never' : reducedMotion ? 'demand' : 'always'}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        >
+          <Suspense fallback={null}>
+            <ConnectedSystems
+              mousePos={mousePos}
+              scrollProgressRef={scrollProgressRef}
+              reducedMotion={reducedMotion}
+            />
+          </Suspense>
+        </Canvas>
+      </CanvasBoundary>
     </div>
   );
 }

@@ -1,234 +1,115 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, OrbitControls } from '@react-three/drei';
+import { OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
-import VoxelDeveloper from './DeveloperCharacter';
-import Typography3D from './Typography3D';
-import FloatingSculptures from './FloatingSculptures';
-import VoxelTerrain from './VoxelTerrain';
+import FieldStation from './FieldStation';
 import LivingProjectStructures from './LivingProjectStructures';
 
-/**
- * Procedural Voxel Clouds
- * Floating cubic clouds drifting in the background sky
- */
-function VoxelClouds({ isNight = true, quality = 'balanced' }) {
-  const cloudsRef = useRef();
+const TARGETS = [[0,0,0], [0,1,-1], [0,0,-8], [-6,0,-4], [-6,1,-4], [0,0,0], [-5,0,4], [5,1,4], [5.6,1,-3]];
 
-  const cloudBlocks = useMemo(() => {
-    const blocks = [
-      { pos: [-12, 6, -10], scale: [4.5, 0.6, 2.2] },
-      { pos: [-9.5, 6.4, -9.8], scale: [3.2, 0.8, 1.8] },
-      { pos: [8, 5.5, -12], scale: [5.2, 0.7, 2.5] },
-      { pos: [10, 6.0, -11.6], scale: [3.6, 0.9, 2.0] },
-      { pos: [-2, 7.2, -14], scale: [6.0, 0.8, 3.0] },
-      { pos: [14, 4.8, -9], scale: [3.8, 0.6, 1.9] },
-    ];
-    return quality === 'performance' ? blocks.slice(0, 3) : blocks;
-  }, [quality]);
+export default function SceneExperience({ chapter = 0, lighting = 'day', quality, exploreMode, projects, onSelectProject, reducedMotion, paused, travel, scrollProgressRef, onDecline }) {
+  const { camera, invalidate, size, gl } = useThree();
+  const controls = useRef();
+  const keys = useRef({});
+  const focus = useRef(new THREE.Vector3());
+  const destination = useRef(new THREE.Vector3());
+  const currentLook = useRef(new THREE.Vector3());
+  const travelling = useRef(false);
+  const movement = useRef(new THREE.Vector3());
+  const night = lighting === 'night';
+  const sunset = lighting === 'sunset';
 
-  useFrame((state) => {
-    if (cloudsRef.current && quality !== 'performance') {
-      const t = state.clock.getElapsedTime();
-      cloudsRef.current.position.x = Math.sin(t * 0.05) * 1.5;
-    }
-  });
-
-  return (
-    <group ref={cloudsRef}>
-      {cloudBlocks.map((c, i) => (
-        <mesh key={i} position={c.pos} scale={c.scale}>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial
-            color={isNight ? '#CBD5E1' : '#FFFFFF'}
-            transparent
-            opacity={isNight ? 0.55 : 0.85}
-            roughness={1.0}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-export default function SceneExperience({
-  scrollProgress = 0,
-  chapter = 0,
-  mousePos = { x: 0, y: 0 },
-  isNight = true,
-  quality = 'balanced',
-  exploreMode = false,
-  projects = [],
-  onSelectProject,
-}) {
-  const { camera } = useThree();
-  const sceneGroupRef = useRef();
-  const keysPressed = useRef({});
+  const { cameraPath, lookPath } = useMemo(() => ({
+    cameraPath: new THREE.CatmullRomCurve3([
+      new THREE.Vector3(12, 11, 16),     // 0% Spawn point wide angle
+      new THREE.Vector3(6.5, 5.2, 8.5),  // 15% Builder's cabin & deck
+      new THREE.Vector3(-4.5, 6.5, 2.5), // 35% The forge (project outposts)
+      new THREE.Vector3(-10.5, 4.8, 3.2),// 55% Crystal mines
+      new THREE.Vector3(0, 12.5, 10.5),  // 70% Open-source overworld above clouds
+      new THREE.Vector3(10.5, 5.2, 4.5), // 85% Enchanted archives
+      new THREE.Vector3(9.2, 3.6, 11.2), // 100% The portal
+    ]),
+    lookPath: new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 1, -1),
+      new THREE.Vector3(0, 0, -6),
+      new THREE.Vector3(-6, 1, -4),
+      new THREE.Vector3(0, 0, -2),
+      new THREE.Vector3(5.6, 1, -3),
+      new THREE.Vector3(5, 1, 4),
+    ]),
+  }), []);
 
   useEffect(() => {
     if (!exploreMode) return;
-    const onKeyDown = (e) => {
-      keysPressed.current[e.code] = true;
+    const target = TARGETS[travel?.chapter ?? 0] || TARGETS[0];
+    focus.current.fromArray(target);
+    destination.current.set(target[0] + 12, target[1] + 11, target[2] + 16);
+    if (size.width < 650) destination.current.multiplyScalar(1.2);
+    if (reducedMotion || paused) {
+      camera.position.copy(destination.current);
+      camera.lookAt(focus.current);
+      controls.current?.target.copy(focus.current);
+    } else travelling.current = true;
+    invalidate();
+  }, [exploreMode, travel, reducedMotion, paused, size.width, camera, invalidate]);
+  useEffect(() => {
+    if (!exploreMode) return;
+    const down = event => {
+      if (event.target.closest('input,textarea,select,button,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return;
+      if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)) {
+        event.preventDefault(); keys.current[event.code] = true; invalidate();
+      }
     };
-    const onKeyUp = (e) => {
-      keysPressed.current[e.code] = false;
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      keysPressed.current = {};
-    };
-  }, [exploreMode]);
-
+    const up = e => { keys.current[e.code] = false; };
+    const reset = () => { keys.current = {}; };
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', reset);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', reset); reset(); };
+  }, [exploreMode, invalidate]);
   useFrame((_, delta) => {
-    if (exploreMode) {
-      // Interactive WASD / Arrow Key movement in Explore World Mode
-      const speed = Math.min(delta, 0.05) * 6;
-      const keys = keysPressed.current;
-      if (keys.KeyW || keys.ArrowUp) camera.position.z -= speed;
-      if (keys.KeyS || keys.ArrowDown) camera.position.z += speed;
-      if (keys.KeyA || keys.ArrowLeft) camera.position.x -= speed;
-      if (keys.KeyD || keys.ArrowRight) camera.position.x += speed;
+    const dt = Math.min(delta, 0.05);
+    if (!exploreMode) {
+      const t = THREE.MathUtils.clamp(scrollProgressRef?.current ?? 0, 0, 1);
+      cameraPath.getPointAt(t, destination.current);
+      lookPath.getPointAt(t, focus.current);
+      if (size.width < 650) destination.current.multiplyScalar(1.18);
+      const damp = reducedMotion || paused ? 1 : 1 - Math.exp(-dt * 6);
+      camera.position.lerp(destination.current, damp);
+      currentLook.current.lerp(focus.current, damp);
+      camera.lookAt(currentLook.current);
       return;
     }
-
-    let targetCamX = mousePos.x * 0.35;
-    let targetCamY = -mousePos.y * 0.25;
-    let targetCamZ = 11;
-
-    if (chapter === 1) {
-      targetCamX += 1.4;
-      targetCamY += -0.2;
-      targetCamZ = 10.5;
-    } else if (chapter === 2) {
-      targetCamX += -1.5;
-      targetCamY += -0.4;
-      targetCamZ = 10.8;
-    } else if (chapter === 3) {
-      targetCamX += 1.2;
-      targetCamY += 0.2;
-      targetCamZ = 11.2;
-    } else if (chapter === 4) {
-      targetCamX += -1.0;
-      targetCamY += 0.4;
-      targetCamZ = 10.6;
-    } else if (chapter >= 5) {
-      targetCamX += 0;
-      targetCamY += 0.2;
-      targetCamZ = 10.2;
+    if (travelling.current) {
+      camera.position.lerp(destination.current, 1 - Math.exp(-dt * 6));
+      camera.lookAt(focus.current);
+      controls.current?.target.copy(focus.current);
+      travelling.current = camera.position.distanceToSquared(destination.current) > .001;
+      invalidate();
     }
-
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.05);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.05);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.05);
-    camera.lookAt(0, 0, 0);
-
-    if (sceneGroupRef.current) {
-      sceneGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        sceneGroupRef.current.rotation.y,
-        mousePos.x * 0.04,
-        0.05
-      );
-      sceneGroupRef.current.rotation.x = THREE.MathUtils.lerp(
-        sceneGroupRef.current.rotation.x,
-        -mousePos.y * 0.03,
-        0.05
-      );
+    if (!controls.current) return;
+    const k = keys.current;
+    movement.current.set(Number(!!(k.KeyD || k.ArrowRight)) - Number(!!(k.KeyA || k.ArrowLeft)), 0, Number(!!(k.KeyS || k.ArrowDown)) - Number(!!(k.KeyW || k.ArrowUp))).multiplyScalar(dt * 5);
+    if (movement.current.lengthSq() && !document.querySelector('dialog[open]')) {
+      camera.position.add(movement.current); controls.current.target.add(movement.current); invalidate();
     }
   });
-
-  return (
-    <>
-      <fog attach="fog" args={[isNight ? '#0D1321' : '#DBEAFE', 14, 34]} />
-
-      {/* ================= DAY / NIGHT LIGHTING ================= */}
-      <ambientLight intensity={isNight ? 0.9 : 1.35} color={isNight ? '#CBD5E1' : '#FFFBF5'} />
-
-      <directionalLight
-        position={[7, 10, 8]}
-        intensity={isNight ? 1.8 : 2.6}
-        color={isNight ? '#93C5FD' : '#FFF9E6'}
-        castShadow={quality !== 'performance'}
-        shadow-mapSize-width={quality === 'cinematic' ? 1024 : 512}
-        shadow-mapSize-height={quality === 'cinematic' ? 1024 : 512}
-        shadow-camera-far={25}
-        shadow-camera-left={-8}
-        shadow-camera-right={8}
-        shadow-camera-top={8}
-        shadow-camera-bottom={-8}
-        shadow-bias={-0.0001}
-      />
-
-      <directionalLight
-        position={[-7, -3, -5]}
-        intensity={isNight ? 0.7 : 0.9}
-        color={isNight ? '#64DDE5' : '#BAE6FD'}
-      />
-
-      <pointLight
-        position={[0, -3.5, 3]}
-        intensity={isNight ? 1.4 : 0.6}
-        color={isNight ? '#FFD58A' : '#FDE047'}
-        distance={14}
-      />
-
-      {exploreMode && (
-        <OrbitControls
-          makeDefault
-          enableDamping
-          dampingFactor={0.08}
-          maxDistance={22}
-          minDistance={5}
-        />
-      )}
-
-      {/* Voxel Clouds in the background */}
-      <VoxelClouds isNight={isNight} quality={quality} />
-
-      {/* Instanced Procedural Voxel Terrain Island + Water + Bridge + Tree */}
-      <VoxelTerrain isNight={isNight} quality={quality} visible={exploreMode || chapter >= 2} />
-
-      {/* Living World Project Structures (Explore Mode) */}
-      <LivingProjectStructures
-        projects={projects}
-        exploreMode={exploreMode}
-        onSelectProject={onSelectProject}
-      />
-
-      {/* ================= 3D MESH GROUP ================= */}
-      <group ref={sceneGroupRef}>
-        {(exploreMode || (chapter === 0 && scrollProgress < 0.75)) && (
-          <VoxelDeveloper
-            scrollProgress={exploreMode ? 0 : scrollProgress}
-            mousePos={mousePos}
-          />
-        )}
-
-        {exploreMode && (
-          <Typography3D
-            scrollProgress={0}
-            mousePos={mousePos}
-          />
-        )}
-
-        <FloatingSculptures
-          scrollProgress={scrollProgress}
-          mousePos={mousePos}
-        />
-
-        {quality !== 'performance' && (
-          <ContactShadows
-            position={[0, -3.2, 0]}
-            opacity={0.35}
-            scale={16}
-            blur={2.0}
-            far={6}
-            color="#1E1B4B"
-          />
-        )}
-      </group>
-    </>
-  );
+  // Opt-in local diagnostics, rendered into the DOM for reproducible QA, no telemetry.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const id = setInterval(() => {
+      const node = document.getElementById('world-metrics');
+      if (node) node.textContent = `${gl.info.render.calls} draw calls · ${gl.info.render.triangles} triangles · ${gl.info.memory.geometries} geometries`;
+    }, 1500);
+    return () => clearInterval(id);
+  }, [gl]);
+  return <>
+    <fog attach="fog" args={[night ? '#0B0D14' : sunset ? '#231D18' : '#1B221D', 32, 78]} />
+    <hemisphereLight args={[night ? '#BAE6FD' : '#FFFBF2', '#334155', night ? 1.6 : 1.9]} />
+    <directionalLight position={[4, 11, 6]} color={night ? '#FDE68A' : sunset ? '#FFAD72' : '#FFF1CC'} intensity={night ? 2.1 : 2.6} castShadow={quality !== 'performance'} shadow-mapSize={[quality === 'cinematic' ? 2048 : 1024, quality === 'cinematic' ? 2048 : 1024]} shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-normalBias={.05} />
+    <pointLight position={[.5, 1, 0]} color="#FFD58A" intensity={night ? 4 : .5} distance={5} />
+    <FieldStation reducedMotion={reducedMotion || paused} />
+    <LivingProjectStructures projects={projects} onSelectProject={onSelectProject} />
+    {exploreMode && <OrbitControls ref={controls} makeDefault enableDamping={!reducedMotion} minDistance={5} maxDistance={50} maxPolarAngle={Math.PI * .48} />}
+    <PerformanceMonitor onDecline={onDecline} flipflops={3} onFallback={onDecline} />
+  </>;
 }

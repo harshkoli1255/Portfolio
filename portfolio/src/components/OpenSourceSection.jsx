@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GitPullRequest, GitMerge, GitCommit, ExternalLink, Building2, GitBranch } from 'lucide-react';
+import { GitPullRequest, GitMerge, ExternalLink } from 'lucide-react';
 
 export default function OpenSourceSection({ openSourceData }) {
   const contributions = openSourceData?.contributions || [];
@@ -7,62 +7,60 @@ export default function OpenSourceSection({ openSourceData }) {
 
   const orgs = ['ALL', ...new Set(contributions.map((c) => c.org).filter(Boolean))];
 
-  const filteredContributions = activeOrg === 'ALL'
-    ? contributions
-    : contributions.filter((c) => c.org === activeOrg);
+  const filteredContributions =
+    activeOrg === 'ALL'
+      ? contributions
+      : contributions.filter((c) => c.org === activeOrg);
 
   if (contributions.length === 0) return null;
 
   const getStatusBadge = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'merged':
-        return (
-          <span className="badge-tag bg-[#4A044E] text-[#E879F9] border border-[#E879F9]/50 font-pixel">
-            ✨ ENCHANTED / MERGED
-          </span>
-        );
-      case 'open':
-        return (
-          <span className="badge-tag bg-[#064E3B] text-[#34D399] border border-[#34D399]/50 font-pixel">
-            🟢 IN FORGE / OPEN
-          </span>
-        );
-      default:
-        return (
-          <span className="badge-tag bg-[#1E293B] text-zinc-300 border border-zinc-700 font-pixel">
-            ◆ {status || 'PR'}
-          </span>
-        );
+    const normalized = status?.toLowerCase();
+    if (normalized === 'merged') {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#A8C5AD]/10 text-[#A8C5AD] border border-[#A8C5AD]/30">
+          <GitMerge size={12} aria-hidden="true" />
+          <span>Merged</span>
+        </span>
+      );
     }
+    if (normalized === 'open') {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#D1BA96]/10 text-[#D1BA96] border border-[#D1BA96]/30">
+          <GitPullRequest size={12} aria-hidden="true" />
+          <span>Open</span>
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#161917] text-[#A1AAA3] border border-[#292E2A]">
+        <span>{status || 'PR'}</span>
+      </span>
+    );
   };
 
   return (
-    <section id="opensource" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
-      
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#1A1016] border border-[#EF4444]/30 text-xs font-jersey text-[#EF4444] tracking-wider">
-            <span>💎 Chapter 03 // Upstream Realm & CNCF Contributions</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-jersey text-white mt-3 leading-tight tracking-wide">
-            Upstream contributions to core ecosystems
-          </h2>
-          <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
-            Real peer-reviewed pull requests to CNCF OpenTelemetry, improving telemetry collectors and SDK performance.
-          </p>
-        </div>
+    <section id="opensource" className="py-16 sm:py-24 px-6 max-w-[1200px] mx-auto">
+      <header className="space-y-4 mb-14 pb-8 border-b border-[#292E2A]">
+        <p className="text-xs font-mono text-[#A8C5AD]">Open Source</p>
+        <h1 className="text-3xl sm:text-5xl font-semibold text-[#F4F5F2] leading-tight">
+          Upstream Contributions
+        </h1>
+        <p className="text-base text-[#A1AAA3] leading-relaxed max-w-[60ch]">
+          Peer-reviewed pull requests to CNCF OpenTelemetry and cloud-native infrastructure repositories.
+        </p>
 
-        {/* Org Filter Pills */}
         {orgs.length > 2 && (
-          <div className="flex flex-wrap gap-1.5 self-start md:self-end">
+          <div className="pt-3 flex items-center gap-2 overflow-x-auto pb-1">
             {orgs.map((org) => (
               <button
                 key={org}
                 type="button"
                 onClick={() => setActiveOrg(org)}
-                className={`mc-button text-xs py-1.5 px-3 ${
-                  activeOrg === org ? 'mc-button-primary' : ''
+                className={`px-3.5 py-2 rounded-md text-xs font-mono border whitespace-nowrap transition-colors cursor-pointer min-h-[38px] ${
+                  activeOrg === org
+                    ? 'bg-[#A8C5AD] text-[#0D0F0E] border-[#A8C5AD] font-semibold'
+                    : 'bg-[#161917] text-[#A1AAA3] border-[#292E2A] hover:text-[#F4F5F2]'
                 }`}
               >
                 {org}
@@ -70,69 +68,50 @@ export default function OpenSourceSection({ openSourceData }) {
             ))}
           </div>
         )}
-      </div>
+      </header>
 
-      {/* Upstream Contributions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="divide-y divide-[#292E2A]">
         {filteredContributions.map((pr, idx) => (
-          <div
+          <article
             key={pr.id || pr.pr_number || idx}
-            className="surface-card p-6 sm:p-7 flex flex-col justify-between space-y-6"
+            className="py-7 flex flex-col sm:flex-row sm:items-start justify-between gap-6 group"
           >
-            <div className="space-y-4">
-              {/* Top Meta: Org & Status */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="badge-tag bg-[#1C1A2E] text-[#A78BFA] border border-[#A78BFA]/40 font-pixel">
-                  🏛️ {pr.org || 'open-telemetry'}
-                </span>
+            <div className="space-y-2 max-w-3xl min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+                <span className="text-[#D1BA96]">{pr.org || 'open-telemetry'}</span>
+                <span className="text-[#7D877F]">/</span>
+                <span className="text-[#A1AAA3] break-all">{pr.repo}</span>
+                {pr.pr_number && <span className="text-[#7D877F]">#{pr.pr_number}</span>}
                 {getStatusBadge(pr.status)}
               </div>
 
-              {/* Title & PR Number */}
-              <div>
-                <a
-                  href={pr.pr_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-start justify-between gap-2"
-                >
-                  <h3 className="text-sm sm:text-base font-bold font-pixel text-white group-hover:text-[#00F0FF] transition-colors leading-snug">
-                    {pr.title}
-                  </h3>
-                  <ExternalLink size={16} className="text-zinc-400 group-hover:text-[#00F0FF] flex-shrink-0 mt-1 transition-colors" />
+              <h2 className="text-lg font-medium text-[#F4F5F2] group-hover:text-[#A8C5AD] transition-colors leading-snug">
+                <a href={pr.pr_url} target="_blank" rel="noreferrer">
+                  {pr.title}
                 </a>
-                <div className="flex items-center gap-2 mt-2 text-xs font-mono text-zinc-400">
-                  <span className="font-bold text-[#00F0FF]">#{pr.pr_number}</span>
-                  <span>•</span>
-                  <span className="truncate">{pr.repo}</span>
-                </div>
-              </div>
+              </h2>
 
-              {/* Description */}
               {pr.description && (
-                <p className="text-xs text-zinc-300 leading-relaxed font-sans line-clamp-3">
+                <p className="text-sm text-[#A1AAA3] leading-relaxed">
                   {pr.description}
                 </p>
               )}
             </div>
 
-            {/* Bottom Details & Link */}
-            <div className="pt-4 border-t border-black/60 flex items-center justify-between text-xs font-pixel text-zinc-400">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <GitBranch size={13} />
-                <span>Upstream PR</span>
-              </span>
-
-              <a
-                href={pr.pr_url}
-                target="_blank"
-                rel="noreferrer"
-                className="mc-button text-xs py-1 px-2.5"
-              >
-                Inspect on GitHub →
-              </a>
-            </div>
-          </div>
+            {pr.pr_url && (
+              <div className="flex-shrink-0 pt-1">
+                <a
+                  href={pr.pr_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1AAA3] hover:text-[#F4F5F2] border border-[#292E2A] bg-[#161917] hover:border-[#A8C5AD] px-3 py-2 rounded-md transition-colors min-h-[38px]"
+                >
+                  <span>View PR</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              </div>
+            )}
+          </article>
         ))}
       </div>
     </section>

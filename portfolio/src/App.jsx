@@ -1,365 +1,286 @@
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
-import MinecraftHUD from './components/MinecraftHUD';
-import MinecraftHotbar from './components/MinecraftHotbar';
-import MinecraftAdvancement from './components/MinecraftAdvancement';
-import Hero from './components/Hero';
-import AboutSection from './components/AboutSection';
-import Projects from './components/Projects';
-import ProjectModal from './components/ProjectModal';
-import OpenSourceSection from './components/OpenSourceSection';
-import SkillsRadar from './components/SkillsRadar';
-import EducationAchievements from './components/EducationAchievements';
-import ExperienceTimeline from './components/ExperienceTimeline';
-import ContactSection from './components/ContactSection';
-import Footer from './components/Footer';
-import WorldControls from './components/WorldControls';
-import TerminalConsole from './components/TerminalConsole';
-import { getPublishedProjects, getProfileData, getOpenSourceData, getPublicContent } from './services/api';
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
-import Lenis from 'lenis';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-const WorldCanvas = lazy(() => import('./components/three/WorldCanvas'));
+import { MotionConfig } from 'framer-motion';
+import ExperienceCanvas from './experience/ExperienceCanvas';
+import { CHAPTERS } from './experience/ChapterRegistry';
+import {
+  computeChapterFloat,
+  interpolateChapterCssColor,
+  measureSectionAnchors,
+} from './experience/ScrollDirector';
+import Navbar from './components/Navbar';
+import TownMap from './components/TownMap';
+import FocusedSectionOverlay from './components/interfaces/FocusedSectionOverlay';
+import HeroSection from './components/HeroSection';
+import AboutSection from './components/sections/AboutSection';
+import ProjectsSection from './components/sections/ProjectsSection';
+import ProjectModal from './components/sections/ProjectModal';
+import SkillsSection from './components/sections/SkillsSection';
+import OpenSourceSection from './components/sections/OpenSourceSection';
+import BlogSection from './components/sections/BlogSection';
+import ContactSection from './components/sections/ContactSection';
+import {
+  getProfileData,
+  getPublishedProjects,
+  getOpenSourceData,
+  getPublicContent,
+} from './services/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Minecraft Biome Background Ambience
-const BIOME_COLORS = {
-  hero: '#13151F',        // Overworld Night Sky
-  about: '#181520',       // Dark Oak Library
-  projects: '#10151E',    // Deepslate Diamond Mine
-  opensource: '#1A1016',  // Nether Fortress & Redstone Core
-  skills: '#151124',      // Enchantment Room & Amethyst Geode
-  experience: '#141720',  // Mountain Stronghold
-  contact: '#0E1719',     // Ender Beacon Portal
-};
-
 export default function App() {
+  const [profile, setProfile] = useState(null);
   const [projects, setProjects] = useState([]);
-  const [profileData, setProfileData] = useState(null);
-  const [openSourceData, setOpenSourceData] = useState(null);
-  const [contentData, setContentData] = useState(null);
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [openSource, setOpenSource] = useState([]);
+  const [publicContent, setPublicContent] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // 3D Scene scroll & world mode state
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
-  const [exploreMode, setExploreMode] = useState(false);
-  const [terminalOpen, setTerminalOpen] = useState(false);
-  const [isNight, setIsNight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('commitcraft_night');
-      return saved === null ? true : saved === 'true';
-    } catch {
-      return true;
-    }
-  });
-  const [quality, setQuality] = useState(() => {
-    try {
-      return localStorage.getItem('commitcraft_quality') || 'balanced';
-    } catch {
-      return 'balanced';
-    }
-  });
+  const [arrivedChapter, setArrivedChapter] = useState(null);
+  const [displayBounds, setDisplayBounds] = useState(null);
+  const [screenMinimized, setScreenMinimized] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [activeSkillCategory, setActiveSkillCategory] = useState(null);
+  const [mailSent, setMailSent] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [quickView, setQuickView] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
-  const handleToggleNight = (next) => {
-    setIsNight(next);
-    try { localStorage.setItem('commitcraft_night', String(next)); } catch {}
-  };
-
-  const handleChangeQuality = (next) => {
-    setQuality(next);
-    try { localStorage.setItem('commitcraft_quality', next); } catch {}
-  };
-
-  const containerRef = useRef(null);
-
-  const loadData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [projData, profData, osData, contData] = await Promise.all([
-        getPublishedProjects(),
-        getProfileData(),
-        getOpenSourceData().catch(() => ({ contributions: [], stats: {} })),
-        getPublicContent().catch(() => ({}))
-      ]);
-      setProjects(projData);
-      setProfileData(profData);
-      setOpenSourceData(osData);
-      setContentData(contData);
-    } catch (err) {
-      console.error('Failed to load portfolio data:', err);
-      setError(err.message || 'Unable to connect to backend server on port 5000');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const rootRef = useRef(null);
+  const mainRef = useRef(null);
+  const sectionAnchorsRef = useRef(CHAPTERS.map((_, i) => i * 900));
+  const chapterFloatRef = useRef(0);
+  const lastChapterRef = useRef(0);
 
   useEffect(() => {
-    loadData();
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // GSAP ScrollTrigger + Lenis Integration
   useEffect(() => {
-    if (loading || error) return;
+    let active = true;
+    async function loadData() {
+      const [profRes, projRes, ossRes, contentRes] = await Promise.allSettled([
+        getProfileData(),
+        getPublishedProjects(),
+        getOpenSourceData(),
+        getPublicContent(),
+      ]);
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!active) return;
+      if (profRes.status === 'fulfilled') {
+        setProfile(profRes.value?.profile || profRes.value || null);
+      }
+      if (projRes.status === 'fulfilled') {
+        const list = projRes.value?.projects || projRes.value || [];
+        setProjects(Array.isArray(list) ? list : []);
+      }
+      if (ossRes.status === 'fulfilled') {
+        setOpenSource(ossRes.value || []);
+      }
+      if (contentRes.status === 'fulfilled') {
+        setPublicContent(contentRes.value?.content || contentRes.value || null);
+      }
+      setLoading(false);
+    }
+    loadData();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    let lenis = null;
-    if (!prefersReducedMotion) {
-      lenis = new Lenis({
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        orientation: 'vertical',
-        smoothWheel: true,
-      });
+  const syncScrollState = useCallback(() => {
+    const f = computeChapterFloat(window.scrollY, sectionAnchorsRef.current);
+    chapterFloatRef.current = f;
 
-      window.__lenis = lenis;
-
-      lenis.on('scroll', ScrollTrigger.update);
-
-      const tickerCallback = (time) => {
-        lenis.raf(time * 1000);
-      };
-
-      gsap.ticker.add(tickerCallback);
-      gsap.ticker.lagSmoothing(0);
+    if (rootRef.current) {
+      rootRef.current.style.backgroundColor = interpolateChapterCssColor(f);
     }
 
-    // Scroll listener for hero 3D letter dispersal (0 to 1)
-    const heroEl = document.getElementById('hero');
-    let heroTrigger = null;
+    const rounded = Math.round(f);
+    if (rounded !== lastChapterRef.current) {
+      lastChapterRef.current = rounded;
+      setActiveChapter(rounded);
+    }
+  }, []);
 
-    if (heroEl) {
-      heroTrigger = ScrollTrigger.create({
-        trigger: heroEl,
+  const remeasure = useCallback(() => {
+    sectionAnchorsRef.current = measureSectionAnchors(mainRef.current);
+    syncScrollState();
+    ScrollTrigger.refresh();
+  }, [syncScrollState]);
+
+  useEffect(() => {
+    if (!mainRef.current) return;
+    remeasure();
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: mainRef.current,
         start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          setScrollProgress(self.progress);
-        }
+        end: 'bottom bottom',
+        scrub: 0.35,
+        onUpdate: () => syncScrollState(),
       });
+    }, mainRef);
+
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    window.addEventListener('resize', remeasure, { passive: true });
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && mainRef.current) {
+      ro = new ResizeObserver(() => remeasure());
+      ro.observe(mainRef.current);
     }
 
-    // Biome chapters
-    const chapters = [
-      { id: 'hero', index: 0, color: BIOME_COLORS.hero },
-      { id: 'about', index: 1, color: BIOME_COLORS.about },
-      { id: 'projects', index: 2, color: BIOME_COLORS.projects },
-      { id: 'opensource', index: 3, color: BIOME_COLORS.opensource },
-      { id: 'skills', index: 4, color: BIOME_COLORS.skills },
-      { id: 'experience', index: 5, color: BIOME_COLORS.experience },
-      { id: 'achievements', index: 6, color: '#161426' },
-      { id: 'contact', index: 7, color: BIOME_COLORS.contact },
-    ];
-
-    const triggers = chapters.map((ch) => {
-      const el = document.getElementById(ch.id);
-      if (!el) return null;
-
-      return ScrollTrigger.create({
-        trigger: el,
-        start: 'top center',
-        end: 'bottom center',
-        onEnter: () => {
-          setActiveChapter(ch.index);
-          if (containerRef.current) {
-            gsap.to(containerRef.current, {
-              backgroundColor: ch.color,
-              duration: 0.8,
-              ease: 'power2.out'
-            });
-          }
-        },
-        onEnterBack: () => {
-          setActiveChapter(ch.index);
-          if (containerRef.current) {
-            gsap.to(containerRef.current, {
-              backgroundColor: ch.color,
-              duration: 0.8,
-              ease: 'power2.out'
-            });
-          }
-        }
-      });
-    }).filter(Boolean);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(remeasure);
+    }
 
     return () => {
-      if (heroTrigger) heroTrigger.kill();
-      triggers.forEach(t => t.kill());
-      ScrollTrigger.getAll().forEach(t => t.kill());
-
-      if (lenis) {
-        lenis.destroy();
-        window.__lenis = null;
-      }
+      ctx.revert();
+      window.removeEventListener('scroll', syncScrollState);
+      window.removeEventListener('resize', remeasure);
+      if (ro) ro.disconnect();
     };
-  }, [loading, error]);
+  }, [remeasure, syncScrollState, loading]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#12131A] flex flex-col items-center justify-center gap-4 text-white">
-        <div className="w-12 h-12 bg-[#2D3042] border-2 border-black flex items-center justify-center text-2xl animate-spin">
-          ⛏️
-        </div>
-        <div className="font-pixel text-base tracking-wider text-[#00F0FF]">
-          Generating Voxel Chunks...
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-[#12131A] flex flex-col items-center justify-center px-4 text-center">
-        <div className="mc-panel p-8 max-w-md space-y-4">
-          <div className="text-4xl text-rose-500">⚠️</div>
-          <h2 className="text-lg font-pixel font-bold text-white">Realm Connection Offline</h2>
-          <p className="text-xs text-zinc-400 font-mono leading-relaxed">{error}</p>
-          <button 
-            type="button"
-            onClick={loadData}
-            className="mc-button mc-button-primary mx-auto"
-          >
-            <span>Respawn / Reconnect</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const skills = publicContent?.skills || [];
+  const ossCount = Array.isArray(openSource?.contributions)
+    ? openSource.contributions.length
+    : Array.isArray(openSource)
+      ? openSource.length
+      : 0;
 
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen bg-[#13151F] text-zinc-100 antialiased selection:bg-[#00F0FF]/30 selection:text-[#00F0FF] overflow-x-hidden relative transition-colors duration-700"
-    >
-      {/* Accessible Skip to Content Link (Vercel & Anthropic Guidelines) */}
-      <a
-        href="#projects"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 mc-button mc-button-primary px-3 py-1.5 font-pixel text-xs text-white"
+    <MotionConfig reducedMotion="user">
+      <div
+        ref={rootRef}
+        className="relative min-h-screen text-[#243E32]"
+        style={{ backgroundColor: CHAPTERS[0].bgColor }}
       >
-        Skip to Crafted Work
-      </a>
-      {/* ================= PERSISTENT LAZY-LOADED 3D VOXEL CANVAS ================= */}
-      <Suspense fallback={null}>
-        <WorldCanvas
-          scrollProgress={scrollProgress}
-          chapter={activeChapter}
-          isNight={isNight}
-          quality={quality}
-          exploreMode={exploreMode}
-          projects={projects}
-          onSelectProject={(p) => setSelectedProject(p)}
+        {!quickView && (
+          <ExperienceCanvas
+            activeChapter={activeChapter}
+            arrivedChapter={arrivedChapter}
+            onArrivedChapterChange={(ch) => {
+              setArrivedChapter(ch);
+              setScreenMinimized(false);
+            }}
+            onDisplayBoundsChange={setDisplayBounds}
+            chapterFloatRef={chapterFloatRef}
+            profile={profile}
+            publicContent={publicContent}
+            projects={projects}
+            skills={skills}
+            openSource={openSource}
+            loading={loading}
+            activeSkillCategory={activeSkillCategory}
+            mailSent={mailSent}
+            onSelectProject={setSelectedProject}
+            onSelectSkillCategory={setActiveSkillCategory}
+            onMailSent={() => setMailSent(true)}
+            reducedMotion={reducedMotion}
+          />
+        )}
+
+        <Navbar
+          activeChapter={activeChapter}
+          resumeUrl={profile?.resume_url || ''}
+          mapOpen={mapOpen}
+          onToggleMap={() => setMapOpen((prev) => !prev)}
+          quickView={quickView}
+          onToggleQuickView={() => {
+            setQuickView((prev) => !prev);
+            setMapOpen(false);
+          }}
         />
-      </Suspense>
-
-      {/* ================= WORLD CONTROLS (MINIMAP, DAY/NIGHT, QUALITY, EXPLORE) ================= */}
-      <WorldControls
-        exploreMode={exploreMode}
-        onToggleExplore={setExploreMode}
-        isNight={isNight}
-        onToggleNight={handleToggleNight}
-        quality={quality}
-        onChangeQuality={handleChangeQuality}
-        onOpenTerminal={() => setTerminalOpen(true)}
-        activeChapter={activeChapter}
-      />
-
-      {/* ================= MINECRAFT TOP HUD ================= */}
-      <MinecraftHUD 
-        profile={profileData?.profile} 
-        currentChapter={activeChapter}
-        prCount={openSourceData?.contributions?.length || 3}
-        projectCount={projects.length || 6}
-      />
-
-      {/* ================= MINECRAFT ADVANCEMENT TOAST ================= */}
-      <MinecraftAdvancement 
-        prCount={openSourceData?.contributions?.length || 3}
-      />
-
-      {/* ================= EDITORIAL SECTIONS (DOM OVERLAY) ================= */}
-      <main className="relative z-10 pb-36 sm:pb-44">
-        
-        {/* Chapter 0: Hero Section (Overworld Voxel Showcase) */}
-        <Hero 
-          profile={profileData?.profile} 
-          projectCount={projects.length}
-          prCount={openSourceData?.contributions?.length || 3}
-          scrollProgress={scrollProgress}
+        <TownMap
+          open={mapOpen && !quickView}
+          activeChapter={activeChapter}
+          arrivedChapter={arrivedChapter}
+          onClose={() => setMapOpen(false)}
         />
 
-        {/* Chapter 1: About Me / The Architect's Lore */}
-        <AboutSection 
-          profile={profileData?.profile}
-          projectCount={projects.length}
-          prCount={openSourceData?.contributions?.length || 3}
-          education={contentData?.education || []}
+        {/* On desktop (lg+) in Explore Town mode, chapters 1..6 act as clean scroll anchors; in Quick View or mobile (< lg), full readable HTML sections are shown */}
+        <main ref={mainRef} className={`relative z-10 overflow-x-clip ${quickView ? 'pointer-events-auto pt-20' : 'pointer-events-none'}`}>
+          {!quickView && (
+            <div className="pointer-events-auto">
+              <HeroSection profile={profile} />
+            </div>
+          )}
+
+          {!quickView && (
+            <div className="hidden lg:block">
+              {CHAPTERS.filter((c) => c.id !== 'hero').map((ch) => (
+                <section
+                  key={ch.id}
+                  id={ch.anchor}
+                  data-chapter={ch.id}
+                  aria-label={ch.district}
+                  className="min-h-[100svh] w-full pointer-events-none"
+                />
+              ))}
+            </div>
+          )}
+
+          <div className={`${quickView ? 'block' : 'lg:hidden'} pointer-events-auto`}>
+            <AboutSection
+              profile={profile}
+              publicContent={publicContent}
+              projectCount={projects.length}
+              ossCount={ossCount}
+            />
+            <ProjectsSection
+              projects={projects}
+              loading={loading}
+              onSelectProject={setSelectedProject}
+              onFilterChange={remeasure}
+            />
+            <SkillsSection
+              skills={skills}
+              projects={projects}
+              activeCategory={activeSkillCategory}
+              onSelectCategory={setActiveSkillCategory}
+              onSelectProject={setSelectedProject}
+            />
+            <OpenSourceSection openSource={openSource} loading={loading} />
+            <BlogSection publicContent={publicContent} profile={profile} />
+            <ContactSection profile={profile} onMailSent={() => setMailSent(true)} />
+          </div>
+        </main>
+
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
         />
 
-        {/* Chapter 2: Crafted Systems & Artifacts (Projects) */}
-        <Projects 
-          projects={projects} 
-          onSelectProject={(p) => setSelectedProject(p)} 
-        />
-
-        {/* Chapter 3: Upstream Realm & CNCF Open Source PRs */}
-        <OpenSourceSection openSourceData={openSourceData} />
-
-        {/* Chapter 4: Brewing Stand & Technical Radar (Skills) + Interactive Crafting Table */}
-        <SkillsRadar
-          skills={contentData?.skills || profileData?.skills || []}
-          projects={projects}
-          onSelectProject={(p) => setSelectedProject(p)}
-        />
-
-        {/* Chapter 5: Journey & Experience Timeline */}
-        <ExperienceTimeline experiences={profileData?.experiences || contentData?.experiences || []} />
-
-        {/* Advancements, Honors & Credentials */}
-        <EducationAchievements 
-          achievements={contentData?.achievements || []}
-          hackathons={contentData?.hackathons || []}
-          certifications={contentData?.certifications || []}
-        />
-
-        {/* Chapter 6: Redstone Signal Transmission (Contact) */}
-        <ContactSection profile={profileData?.profile} />
-      </main>
-
-      {/* ================= MINECRAFT 9-SLOT HOTBAR NAVIGATION ================= */}
-      <MinecraftHotbar 
-        activeChapter={activeChapter}
-        onSelectChapter={(idx) => setActiveChapter(idx)}
-        resumeUrl={profileData?.profile?.resume_url}
-      />
-
-      {/* Bedrock Layer Footer */}
-      <Footer profile={profileData?.profile} />
-
-      {/* Project Detail Modal */}
-      {selectedProject && (
-        <ProjectModal 
-          project={selectedProject} 
-          onClose={() => setSelectedProject(null)} 
-        />
-      )}
-
-      {/* Developer Terminal Console */}
-      <TerminalConsole
-        open={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
-        profile={profileData?.profile}
-        projects={projects}
-        skills={contentData?.skills || profileData?.skills || []}
-        openSourceData={openSourceData}
-      />
-
-    </div>
+        {!quickView && (
+          <FocusedSectionOverlay
+            arrivedChapter={arrivedChapter}
+            displayBounds={displayBounds}
+            minimized={screenMinimized}
+            onToggleMinimize={() => setScreenMinimized((prev) => !prev)}
+            profile={profile}
+            publicContent={publicContent}
+            projects={projects}
+            skills={skills}
+            openSource={openSource}
+            loading={loading}
+            activeSkillCategory={activeSkillCategory}
+            onSelectSkillCategory={setActiveSkillCategory}
+            onSelectProject={setSelectedProject}
+            onFilterChange={remeasure}
+            onMailSent={() => setMailSent(true)}
+          />
+        )}
+      </div>
+    </MotionConfig>
   );
 }

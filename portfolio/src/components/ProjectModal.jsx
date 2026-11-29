@@ -1,130 +1,103 @@
-import React, { useEffect } from 'react';
-import { X, ExternalLink, Code2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, ExternalLink } from 'lucide-react';
 import { GithubIcon } from './Icons';
-import { sound } from '../utils/audio';
+import useModal from '../hooks/useModal';
 
 export default function ProjectModal({ project, onClose }) {
-  useEffect(() => {
-    sound.playDing();
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        sound.playClick();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  const dialogRef = useModal(!!project);
+  const [imageError, setImageError] = useState(false);
 
   if (!project) return null;
 
-  const handleClose = () => {
-    sound.playClick();
-    onClose();
-  };
-
   const metrics = project.metrics || {};
   const tags = Array.isArray(project.tags) ? project.tags : [];
+  const repoUrl = project.repo_url || project.github_url;
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
+      onCancel={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-project-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={handleClose}
+      className="craft-dialog"
+      onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto mc-panel p-6 sm:p-8 flex flex-col space-y-6 shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#161917] border border-[#292E2A] rounded-lg p-6 sm:p-8 flex flex-col space-y-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-black">
-          <div className="flex items-center gap-2">
-            <span className="badge-tag bg-[#1E2030] text-[#00F0FF] border-[#00F0FF]/40 font-pixel">
-              {project.category || 'Engineering'}
-            </span>
-            {project.featured && (
-              <span className="badge-tag bg-[#3A2207] text-[#F59E0B] border-[#F59E0B]/50 font-pixel">
-                ★ Legendary Artifact
-              </span>
-            )}
-          </div>
+        <div className="flex items-center justify-between pb-4 border-b border-[#292E2A]">
+          <span className="text-xs font-mono text-[#A8C5AD]">
+            {project.category || 'Software Engineering'}
+          </span>
 
           <button
             type="button"
-            onClick={handleClose}
-            className="w-8 h-8 mc-slot text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            aria-label="Close recipe modal"
+            onClick={onClose}
+            className="w-10 h-10 rounded-md border border-[#292E2A] bg-[#111411] text-[#A1AAA3] hover:text-[#F4F5F2] flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close project details"
           >
             <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Project Cover Image */}
-        {project.cover_image ? (
-          <div className="relative h-60 sm:h-72 -mx-6 sm:-mx-8 overflow-hidden bg-black border-y-2 border-black">
+        <div className="aspect-[16/10] overflow-hidden rounded-md bg-[#111411] border border-[#292E2A]">
+          {project.cover_image && !imageError ? (
             <img
               src={project.cover_image}
               alt={project.title}
               decoding="async"
+              onError={() => setImageError(true)}
               className="w-full h-full object-cover"
             />
-          </div>
-        ) : (
-          <div className="h-44 -mx-6 sm:-mx-8 flex flex-col items-center justify-center bg-[#151724] border-y-2 border-black p-6 text-center">
-            <Code2 size={36} className="text-[#00F0FF] mb-2 opacity-80" aria-hidden="true" />
-            <span className="text-lg font-pixel font-bold text-white">{project.title}</span>
-          </div>
-        )}
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+              <span className="text-xs font-mono text-[#7D877F]">{project.category || 'Engineering'}</span>
+              <span className="text-lg font-display font-semibold text-[#F4F5F2] mt-1">{project.title}</span>
+            </div>
+          )}
+        </div>
 
-        {/* Project Title & Description */}
         <div className="space-y-2">
-          <h2 id="modal-project-title" className="text-xl sm:text-2xl font-bold font-pixel text-white">
+          <h2 id="modal-project-title" className="text-2xl font-semibold text-[#F4F5F2]">
             {project.title}
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
+          <p className="text-sm text-[#A1AAA3] leading-relaxed">
             {project.description}
           </p>
         </div>
 
-        {/* Architecture Details */}
         {project.content && (
-          <div className="space-y-2 p-4 bg-[#121420] border-2 border-black shadow-[inset_2px_2px_0px_#08090E]">
-            <h4 className="text-xs font-pixel font-bold text-[#F59E0B] uppercase tracking-wider">
-              ✦ System Architecture & Implementation Recipe
-            </h4>
-            <div className="text-xs text-zinc-300 leading-relaxed whitespace-pre-line font-mono">
+          <div className="space-y-2 p-4 rounded-md bg-[#111411] border border-[#292E2A]">
+            <h3 className="text-xs font-mono text-[#D1BA96]">
+              Architecture &amp; Implementation
+            </h3>
+            <div className="text-xs text-[#A1AAA3] leading-relaxed whitespace-pre-line font-mono">
               {project.content}
             </div>
           </div>
         )}
 
-        {/* Metrics Grid */}
         {Object.keys(metrics).length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {Object.entries(metrics).map(([key, value], mIdx) => (
-              <div key={mIdx} className="mc-slot w-full h-auto py-2 px-3 text-center flex-col">
-                <div className="text-base font-pixel font-bold text-[#00F0FF]">{String(value)}</div>
-                <div className="text-[9px] uppercase font-pixel text-zinc-400 mt-0.5">
-                  {key.replace(/_/g, ' ')}
-                </div>
+              <div key={mIdx} className="p-3 rounded-md bg-[#111411] border border-[#292E2A] text-center">
+                <span className="block font-mono text-base font-semibold text-[#F4F5F2]">{value}</span>
+                <span className="block text-[11px] text-[#7D877F] mt-0.5">{key}</span>
               </div>
             ))}
           </div>
         )}
 
-        {/* Tech Stack Tags */}
         {tags.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-xs font-pixel font-bold text-zinc-400 uppercase tracking-wider">
-              Crafting Ingredients & Protocols
-            </h4>
+            <h3 className="text-xs font-mono text-[#7D877F]">Technologies</h3>
             <div className="flex flex-wrap gap-1.5">
-              {tags.map((tag, tIdx) => (
+              {tags.map((tag, idx) => (
                 <span
-                  key={tIdx}
-                  className="badge-tag bg-[#161826] text-[#00F0FF] font-pixel text-xs"
+                  key={idx}
+                  className="text-xs font-mono px-2.5 py-1 rounded bg-[#111411] text-[#A1AAA3] border border-[#292E2A]"
                 >
                   {tag}
                 </span>
@@ -133,32 +106,21 @@ export default function ProjectModal({ project, onClose }) {
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t-2 border-black">
-          {project.repo_url && (
-            <a
-              href={project.repo_url}
-              target="_blank"
-              rel="noreferrer"
-              className="mc-button text-xs"
-            >
-              <GithubIcon size={14} />
-              <span>GitHub Repo</span>
+        <div className="pt-4 border-t border-[#292E2A] flex flex-wrap gap-3">
+          {repoUrl && (
+            <a href={repoUrl} target="_blank" rel="noreferrer" className="btn-secondary">
+              <GithubIcon size={15} />
+              <span>View Source</span>
             </a>
           )}
           {project.live_url && (
-            <a
-              href={project.live_url}
-              target="_blank"
-              rel="noreferrer"
-              className="mc-button mc-button-primary text-xs"
-            >
-              <ExternalLink size={14} />
-              <span>Launch Live System</span>
+            <a href={project.live_url} target="_blank" rel="noreferrer" className="btn-primary">
+              <ExternalLink size={15} />
+              <span>Launch Live Demo</span>
             </a>
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

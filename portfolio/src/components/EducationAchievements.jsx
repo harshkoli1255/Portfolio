@@ -3,62 +3,39 @@ import { ExternalLink } from 'lucide-react';
 
 export default function EducationAchievements({ achievements = [], hackathons = [], certifications = [] }) {
   const allItems = [
-    ...achievements.map(a => ({ ...a, type: 'Advancement' })),
-    ...hackathons.map(h => ({ ...h, type: 'Tournament' })),
-    ...certifications.map(c => ({ ...c, type: 'Credential' }))
+    ...achievements.map((a) => ({ ...a, type: 'Recognition' })),
+    ...hackathons.map((h) => ({ ...h, type: 'Hackathon' })),
+    ...certifications.map((c) => ({ ...c, type: 'Certification' })),
   ];
 
   if (allItems.length === 0) return null;
 
   return (
-    <section id="achievements" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
-      
-      {/* Section Header */}
-      <div className="max-w-2xl mb-14">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#261E08] border border-[#F59E0B]/40 text-xs font-pixel text-[#F59E0B]">
-          <span>🏆 Chapter 06 // Advancements & Credentials</span>
-        </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-pixel mt-3 leading-tight">
-          Recognitions, hackathons & credentials
+    <section className="py-16 sm:py-24 px-6 max-w-[1200px] mx-auto border-t border-[#292E2A]">
+      <div className="max-w-2xl mb-10 space-y-2">
+        <p className="text-xs font-mono text-[#A8C5AD]">Credentials</p>
+        <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F5F2] leading-tight">
+          Recognitions &amp; Certifications
         </h2>
-        <p className="text-zinc-300 text-sm sm:text-base mt-3 leading-relaxed font-sans">
-          Verified certifications, competitive hackathon placements, and technical honors.
-        </p>
       </div>
 
-      {/* Grid of Compact Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="border-t border-[#292E2A] divide-y divide-[#292E2A]">
         {allItems.map((item, idx) => (
-          <div
+          <article
             key={`cred-${item.type}-${item.id || idx}-${idx}`}
-            className="surface-card p-6 flex flex-col justify-between space-y-4"
+            className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="badge-tag text-[10px] font-pixel text-[#F59E0B] bg-[#2E2007]">
-                  ★ {item.type}
-                </span>
-                {item.date && (
-                  <span className="text-[11px] font-mono text-zinc-400">
-                    {item.date}
-                  </span>
-                )}
+            <div className="space-y-1 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <span className="text-[#D1BA96]">{item.type}</span>
+                {item.issuer && <span className="text-[#A8C5AD]">{item.issuer}</span>}
+                {item.date && <span className="text-[#7D877F]">{item.date}</span>}
               </div>
-
-              <h3 className="font-pixel text-sm sm:text-base font-bold text-white leading-snug">
-                {item.title || item.name}
+              <h3 className="text-base font-medium text-[#F4F5F2]">
+                {item.title || item.name || item.project_name}
               </h3>
-
-              {item.issuer && (
-                <p className="text-xs text-[#00F0FF] font-pixel">
-                  {item.issuer}
-                </p>
-              )}
-
               {item.description && (
-                <p className="text-xs text-zinc-300 leading-relaxed font-sans line-clamp-3">
-                  {item.description}
-                </p>
+                <p className="text-sm text-[#A1AAA3] leading-relaxed">{item.description}</p>
               )}
             </div>
 
@@ -67,16 +44,15 @@ export default function EducationAchievements({ achievements = [], hackathons = 
                 href={item.credential_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mc-button text-xs py-1 px-3 self-start"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1AAA3] hover:text-[#F4F5F2] flex-shrink-0"
               >
-                <span>Verify Credential</span>
-                <ExternalLink size={12} />
+                <span>Verify</span>
+                <ExternalLink size={12} aria-hidden="true" />
               </a>
             )}
-          </div>
+          </article>
         ))}
       </div>
-
     </section>
   );
 }
