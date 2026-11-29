@@ -12,11 +12,12 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174',
   'https://portfolio-harsh.vercel.app',
+  'https://portfolio-shrj.vercel.app',
   ...extraOrigins.filter((entry) => !entry.includes('*')),
 ]);
 
 const WILDCARD_ORIGIN_PATTERNS = [
-  /^https:\/\/portfolio-harsh(-[a-z0-9-]+)?\.vercel\.app$/i,
+  /^https:\/\/portfolio-[a-z0-9-]+\.vercel\.app$/i,
   ...extraOrigins
     .filter((entry) => entry.includes('*'))
     .map((pattern) => {

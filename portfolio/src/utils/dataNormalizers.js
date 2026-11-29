@@ -83,6 +83,48 @@ export function normalizeSkills(rawSkills) {
   return result;
 }
 
+export function normalizeProjectList(projects) {
+  if (!Array.isArray(projects)) return [];
+  return projects.map((p) => {
+    if (!p || typeof p !== 'object') return p;
+    const gh = String(p.github_url || '').toLowerCase();
+    const isJio = gh.includes('harshkoli1255/jiofibercli');
+    const isGlorax = gh.includes('harshfi/app');
+
+    let cover_image = p.cover_image || '';
+    let title = p.title || '';
+    let description = p.description || '';
+    let metrics = p.metrics && typeof p.metrics === 'object' ? { ...p.metrics } : {};
+
+    if (isJio && !cover_image) {
+      cover_image = '/projects/jiofibercli.webp';
+      metrics.preview_type = metrics.preview_type || 'visualization';
+    }
+
+    if (isGlorax) {
+      if (!title || title.trim().toUpperCase() === 'APP') {
+        title = 'GLORAX — Logistics Operations';
+      }
+      if (!cover_image) {
+        cover_image = '/projects/glorax-logistics.webp';
+        metrics.preview_type = metrics.preview_type || 'visualization';
+      }
+      if (!description || /hosted under harshfi\/APP/i.test(description)) {
+        description =
+          'A logistics operations platform designed for shipment monitoring, route visualization, vehicle tracking and journey management through an organized operations dashboard.';
+      }
+    }
+
+    return {
+      ...p,
+      title,
+      description,
+      cover_image,
+      metrics,
+    };
+  });
+}
+
 export function normalizeProjectCategory(project) {
   const raw = project?.category;
   if (typeof raw === 'string' && raw.trim()) {

@@ -33,6 +33,7 @@ import {
   getOpenSourceData,
   getPublicContent,
 } from './services/api';
+import { normalizeProjectList } from './utils/dataNormalizers';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -133,7 +134,7 @@ export default function App() {
       }
       if (projRes.status === 'fulfilled') {
         const list = projRes.value?.projects || projRes.value || [];
-        setProjects(Array.isArray(list) ? list : []);
+        setProjects(normalizeProjectList(Array.isArray(list) ? list : []));
       }
       if (ossRes.status === 'fulfilled') {
         setOpenSource(ossRes.value || []);
