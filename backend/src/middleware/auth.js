@@ -2,11 +2,17 @@ const db = require('../db');
 const crypto = require('node:crypto');
 
 // Allowed Origins for CORS and CSRF Protection
+const extraOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 const ALLOWED_ORIGINS = new Set([
   'http://localhost:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5173',
-  'http://127.0.0.1:5174'
+  'http://127.0.0.1:5174',
+  ...extraOrigins,
 ]);
 
 // Extract client IP address
