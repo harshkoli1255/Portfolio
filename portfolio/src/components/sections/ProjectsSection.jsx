@@ -101,7 +101,7 @@ export default function ProjectsSection({
             <div
               role="group"
               aria-label="Filter projects by category"
-              className="town-surface px-3 py-2 flex flex-wrap items-center gap-1.5"
+              className="town-surface px-3 py-2 flex flex-wrap items-center gap-1 isolate"
             >
               {categories.map((cat) => {
                 const active = cat === selectedCategory;
@@ -111,13 +111,17 @@ export default function ProjectsSection({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleCategoryClick(cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors town-focus min-h-[36px] cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[#244C3C] text-[#FBF8EE]'
-                        : 'text-[#243E32] hover:bg-[#243E32]/8'
-                    }`}
+                    className={`relative px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors town-focus min-h-[38px] cursor-pointer ${active ? 'text-[#FBF8EE]' : 'text-[#243E32] hover:bg-[#243E32]/6'
+                      }`}
                   >
-                    {cat}
+                    {active && (
+                      <motion.span
+                        layoutId="project-filter-pill"
+                        transition={FILTER_LAYOUT_SPRING}
+                        className="absolute inset-0 rounded-full bg-[#244C3C] z-0"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
                   </button>
                 );
               })}
@@ -206,108 +210,103 @@ export default function ProjectsSection({
               );
             })()}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredProjects.map((project, idx) => {
-              const archetype = getStructureArchetype(project);
-              const tags = Array.isArray(project.tags) ? project.tags.slice(0, 4) : [];
-              return (
-                <motion.article
-                  key={project.id ?? project.slug ?? idx}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.24, ease: EASE_OUT }}
-                  className="group flex flex-col rounded-2xl bg-[#FBF8EE]/94 border border-[#243E32]/12 shadow-[0_10px_28px_rgba(36,62,50,0.08)] overflow-hidden hover:border-[#243E32]/28 transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectProject?.(project)}
-                    aria-label={`Inspect ${project.title} project details`}
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#D6EBFA]/50 text-left town-focus cursor-pointer"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredProjects.map((project, idx) => {
+                const archetype = getStructureArchetype(project);
+                const tags = Array.isArray(project.tags) ? project.tags.slice(0, 4) : [];
+                return (
+                  <motion.article
+                    key={project.id ?? project.slug ?? idx}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                    className="group flex flex-col rounded-2xl bg-[#FBF8EE]/94 border border-[#243E32]/12 shadow-[0_10px_28px_rgba(36,62,50,0.08)] overflow-hidden hover:border-[#243E32]/28 transition-colors"
                   >
-                    <ProjectCover src={project.cover_image} title={project.title} project={project} />
-                  </button>
-
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#466155]">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#244C3C]">
-                        <Layers className="w-3.5 h-3.5 text-[#D45A45]" aria-hidden="true" />
-                        <span>{archetype.type}</span>
-                      </span>
-                      <span>{normalizeProjectCategory(project)}</span>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#D6EBFA]/50 text-left">
+                      <ProjectCover src={project.cover_image} title={project.title} project={project} />
                     </div>
 
-                    <h3 className="mt-2 font-display font-bold text-xl text-[#243E32]">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject?.(project)}
-                        className="text-left hover:text-[#D45A45] transition-colors town-focus rounded cursor-pointer"
-                      >
-                        {project.title}
-                      </button>
-                    </h3>
-
-                    <p className="mt-2 text-sm text-[#466155] leading-relaxed line-clamp-3 flex-1">
-                      {project.description}
-                    </p>
-
-                    {tags.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-0.5 rounded-full bg-[#F6F1E2] border border-[#243E32]/10 text-xs font-medium text-[#243E32]/85"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="mt-4 pt-3.5 border-t border-[#243E32]/10 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        {project.github_url ? (
-                          <a
-                            href={project.github_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${project.title} GitHub repository`}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#243E32] hover:text-[#D45A45] town-focus rounded py-1"
-                          >
-                            <GitHubIcon className="w-3.5 h-3.5" />
-                            <span>Source</span>
-                          </a>
-                        ) : null}
-                        {project.live_url ? (
-                          <a
-                            href={project.live_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${project.title} live demo`}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#4164AD] hover:text-[#D45A45] town-focus rounded py-1"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Live</span>
-                          </a>
-                        ) : null}
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-center justify-between gap-2 text-xs text-[#466155]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#244C3C]">
+                          <Layers className="w-3.5 h-3.5 text-[#D45A45]" aria-hidden="true" />
+                          <span>{archetype.type}</span>
+                        </span>
+                        <span>{normalizeProjectCategory(project)}</span>
                       </div>
 
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        transition={BUTTON_SPRING}
-                        onClick={() => onSelectProject?.(project)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#D45A45] hover:text-[#B84734] town-focus rounded py-1 cursor-pointer"
-                      >
-                        <span>Details</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </motion.button>
+                      <h3 className="mt-2 font-display font-bold text-xl text-[#243E32]">
+                        <button
+                          type="button"
+                          onClick={() => onSelectProject?.(project)}
+                          className="text-left hover:text-[#D45A45] transition-colors town-focus rounded cursor-pointer"
+                        >
+                          {project.title}
+                        </button>
+                      </h3>
+
+                      <p className="mt-2 text-sm text-[#466155] leading-relaxed line-clamp-3 flex-1">
+                        {project.description}
+                      </p>
+
+                      {tags.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2.5 py-0.5 rounded-full bg-[#F6F1E2] border border-[#243E32]/10 text-xs font-medium text-[#243E32]/85"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-4 pt-3.5 border-t border-[#243E32]/10 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          {project.github_url ? (
+                            <a
+                              href={project.github_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} GitHub repository`}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#243E32] hover:text-[#D45A45] town-focus rounded py-1"
+                            >
+                              <GitHubIcon className="w-3.5 h-3.5" />
+                              <span>Source</span>
+                            </a>
+                          ) : null}
+                          {project.live_url ? (
+                            <a
+                              href={project.live_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} live demo`}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#4164AD] hover:text-[#D45A45] town-focus rounded py-1"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Live</span>
+                            </a>
+                          ) : null}
+                        </div>
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.97 }}
+                          transition={BUTTON_SPRING}
+                          onClick={() => onSelectProject?.(project)}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#D45A45] hover:text-[#B84734] town-focus rounded py-1 cursor-pointer"
+                        >
+                          <span>Details</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </motion.button>
+                      </div>
                     </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </div>
+                  </motion.article>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
