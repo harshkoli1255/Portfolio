@@ -42,8 +42,8 @@ export const DISPLAY_SPECS = {
     screenH: 1.70,
   },
   5: {
-    id: 'blog',
-    title: 'Town Library — Interactive Reading Surface',
+    id: 'journey',
+    title: 'Hall of Milestones — My Journey',
     localPos: [0, 1.44, -1.78],
     worldPos: [-8.5, 1.44, -14.28],
     frameW: 3.16,

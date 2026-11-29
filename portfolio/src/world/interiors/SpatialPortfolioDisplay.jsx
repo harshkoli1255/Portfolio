@@ -8,6 +8,7 @@ import {
   Cpu,
   GitPullRequest,
   BookOpen,
+  Trophy,
   Mail,
   ArrowDown,
 } from 'lucide-react';
@@ -16,7 +17,7 @@ import AboutSection from '../../components/sections/AboutSection';
 import ProjectsSection from '../../components/sections/ProjectsSection';
 import SkillsSection from '../../components/sections/SkillsSection';
 import OpenSourceSection from '../../components/sections/OpenSourceSection';
-import BlogSection from '../../components/sections/BlogSection';
+import JourneySection from '../../components/sections/JourneySection';
 import ContactSection from '../../components/sections/ContactSection';
 import { EASE_OUT } from '../../experience/motionTokens';
 
@@ -24,8 +25,8 @@ const CHAPTER_META = {
   1: { index: '01 / 06', label: 'Developer Cottage', accent: '#D45A45', Icon: User, nextAnchor: 'work', nextLabel: 'Continue to Work' },
   2: { index: '02 / 06', label: 'Software Studio', accent: '#4164AD', Icon: Briefcase, nextAnchor: 'skills', nextLabel: 'Continue to Skills' },
   3: { index: '03 / 06', label: 'Engineering Workshop', accent: '#244C3C', Icon: Cpu, nextAnchor: 'open-source', nextLabel: 'Explore Open Source' },
-  4: { index: '04 / 06', label: 'Collaboration HQ', accent: '#244C3C', Icon: GitPullRequest, nextAnchor: 'blog', nextLabel: 'Visit the Library' },
-  5: { index: '05 / 06', label: 'Town Library', accent: '#B45309', Icon: BookOpen, nextAnchor: 'contact', nextLabel: 'Continue to Contact' },
+  4: { index: '04 / 06', label: 'Collaboration HQ', accent: '#244C3C', Icon: GitPullRequest, nextAnchor: 'journey', nextLabel: 'Continue to Journey' },
+  5: { index: '05 / 06', label: 'Hall of Milestones', accent: '#B45309', Icon: Trophy, nextAnchor: 'contact', nextLabel: 'Continue to Contact' },
   6: { index: '06 / 06', label: 'Town Post Office', accent: '#D45A45', Icon: Mail, nextAnchor: 'hero', nextLabel: 'Back to Town Overview' },
 };
 
@@ -308,7 +309,7 @@ function SpatialContent({
           <OpenSourceSection openSource={openSource} loading={loading} />
         )}
         {chapterIndex === 5 && (
-          <BlogSection publicContent={publicContent} profile={profile} />
+          <JourneySection publicContent={publicContent} />
         )}
         {chapterIndex === 6 && (
           <ContactSection profile={profile} onMailSent={onMailSent} />

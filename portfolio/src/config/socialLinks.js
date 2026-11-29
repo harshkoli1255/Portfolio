@@ -1,5 +1,5 @@
 export const SOCIAL_LINKS = {
   github: 'https://github.com/harshkoli1255',
   linkedin: 'https://www.linkedin.com/in/koliharsh/',
-  email: 'harsh@mirai.dev',
+  email: 'harshkoli1255@gmail.com',
 };

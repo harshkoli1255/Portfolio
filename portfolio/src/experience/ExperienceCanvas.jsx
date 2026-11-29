@@ -14,7 +14,7 @@ import {
   EngineeringWorkshopBuilding,
   PostOfficeBuilding,
   SoftwareStudioBuilding,
-  TownLibraryBuilding,
+  HallOfMilestonesBuilding,
 } from '../world/buildings/DedicatedBuildings';
 import ProjectBuilding from '../world/buildings/ProjectBuilding';
 import TownAtmosphere from '../world/props/TownAtmosphere';
@@ -244,7 +244,7 @@ export default function ExperienceCanvas({
             loading={loading}
           />
 
-          <TownLibraryBuilding
+          <HallOfMilestonesBuilding
             activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Map as MapIcon, LayoutList, Compass } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Map as MapIcon, LayoutList, Compass, Search, Sun, Moon } from 'lucide-react';
 import { CHAPTERS } from '../experience/ChapterRegistry';
 import { BUTTON_SPRING, NAV_SPRING } from '../experience/motionTokens';
 
@@ -11,6 +11,9 @@ export default function Navbar({
   onToggleMap,
   quickView = false,
   onToggleQuickView,
+  theme = 'day',
+  onToggleTheme,
+  onOpenCommandPalette,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const activeId = CHAPTERS[activeChapter]?.id || 'hero';
@@ -58,17 +61,46 @@ export default function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
+          {onOpenCommandPalette ? (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label="Open command palette"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#243E32]/15 text-xs font-semibold text-[#243E32] hover:bg-[#243E32]/6 transition-colors duration-150 town-focus min-h-[38px] cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden xl:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#243E32]/8 text-[#243E32]/75">
+                ⌘K
+              </kbd>
+            </button>
+          ) : null}
+
+          {quickView && onToggleTheme ? (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'day' ? 'Switch to Night theme' : 'Switch to Day theme'}
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#243E32]/15 text-[#243E32] hover:bg-[#243E32]/6 transition-colors duration-150 town-focus cursor-pointer"
+            >
+              {theme === 'day' ? (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Sun className="w-4 h-4 text-[#D45A45]" aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
+
           {onToggleQuickView ? (
             <button
               type="button"
               onClick={onToggleQuickView}
               aria-pressed={quickView}
               aria-label={quickView ? 'Switch to Explore Town 3D mode' : 'Switch to Quick View mode'}
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors duration-150 town-focus min-h-[38px] cursor-pointer ${
-                quickView
-                  ? 'bg-[#244C3C] border-[#244C3C] text-[#FBF8EE]'
-                  : 'border-[#243E32]/15 text-[#243E32] hover:bg-[#243E32]/6'
-              }`}
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors duration-150 town-focus min-h-[38px] cursor-pointer ${quickView
+                ? 'bg-[#244C3C] border-[#244C3C] text-[#FBF8EE]'
+                : 'border-[#243E32]/15 text-[#243E32] hover:bg-[#243E32]/6'
+                }`}
             >
               {quickView ? (
                 <Compass className="w-3.5 h-3.5" aria-hidden="true" />
@@ -166,6 +198,19 @@ export default function Navbar({
                   <span>Resume</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
+              ) : null}
+              {onToggleQuickView ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleQuickView();
+                    handleLinkClick();
+                  }}
+                  className="mt-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-[#244C3C] text-[#FBF8EE] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {quickView ? <Compass className="w-4 h-4" /> : <LayoutList className="w-4 h-4" />}
+                  <span>{quickView ? 'Explore Town (3D)' : 'Quick View'}</span>
+                </button>
               ) : null}
             </div>
           </motion.nav>

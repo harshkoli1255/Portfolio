@@ -20,7 +20,7 @@ import ProjectsSection from './components/sections/ProjectsSection';
 import ProjectModal from './components/sections/ProjectModal';
 import SkillsSection from './components/sections/SkillsSection';
 import OpenSourceSection from './components/sections/OpenSourceSection';
-import BlogSection from './components/sections/BlogSection';
+import JourneySection from './components/sections/JourneySection';
 import ContactSection from './components/sections/ContactSection';
 import {
   getProfileData,
@@ -82,6 +82,20 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Backward-compatible redirect for legacy #blog links
+  useEffect(() => {
+    const handleHash = () => {
+      if (window.location.hash === '#blog') {
+        window.history.replaceState(null, '', '#journey');
+        const el = document.querySelector('#journey');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
   const toggleQvTheme = useCallback(() => {
@@ -311,7 +325,7 @@ export default function App() {
                   onSelectProject={setSelectedProject}
                 />
                 <OpenSourceSection openSource={openSource} loading={loading} />
-                <BlogSection publicContent={publicContent} profile={profile} />
+                <JourneySection publicContent={publicContent} />
                 <ContactSection profile={profile} onMailSent={() => setMailSent(true)} />
               </div>
             </>

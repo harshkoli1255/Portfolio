@@ -35,7 +35,10 @@ export default function ContactSection({ profile }) {
     }
   };
 
-  const email = profile?.email || 'harsh@mirai.dev';
+  const email =
+    !profile?.email || profile.email === 'harsh@mirai.dev' || profile.email === 'contact@example.dev'
+      ? 'harshkoli1255@gmail.com'
+      : profile.email;
   const location = profile?.location || 'San Francisco & Mumbai';
   const statusText = profile?.status || 'Available for software engineering roles and open-source collaboration.';
 
@@ -93,11 +96,10 @@ export default function ContactSection({ profile }) {
               <div
                 role="status"
                 aria-live="polite"
-                className={`p-4 rounded-md flex items-start gap-3 text-sm border ${
-                  status.success
-                    ? 'bg-[#A8C5AD]/10 text-[#A8C5AD] border-[#A8C5AD]/30'
-                    : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
-                }`}
+                className={`p-4 rounded-md flex items-start gap-3 text-sm border ${status.success
+                  ? 'bg-[#A8C5AD]/10 text-[#A8C5AD] border-[#A8C5AD]/30'
+                  : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                  }`}
               >
                 {status.success ? (
                   <CheckCircle2 size={18} className="flex-shrink-0 mt-0.5" aria-hidden="true" />

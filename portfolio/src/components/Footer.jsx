@@ -12,7 +12,7 @@ export default function Footer({ profile, onNavigate }) {
     { path: '/work', label: 'Work' },
     { path: '/open-source', label: 'Open Source' },
     { path: '/skills', label: 'Skills' },
-    { path: '/blog', label: 'Blog' },
+    { path: '/journey', label: 'Journey' },
     { path: '/contact', label: 'Contact' },
   ];
 

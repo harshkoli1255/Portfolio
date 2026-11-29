@@ -23,7 +23,7 @@ function seedDatabase() {
         'Architecting high-performance digital systems, modern web experiences, and distributed engines.',
         'Welcome to my portfolio. You can configure this biography, personal identity, and all portfolio sections directly from the private admin dashboard.',
         'Global Remote',
-        'contact@example.dev',
+        'harshkoli1255@gmail.com',
         'https://github.com',
         'https://x.com',
         'https://www.linkedin.com/in/koliharsh/',

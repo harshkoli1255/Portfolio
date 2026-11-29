@@ -301,7 +301,10 @@ export function ContactInterface({ profile, onMailSent }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ type: 'idle', text: '' });
 
-  const email = profile?.email || 'harsh@mirai.dev';
+  const email =
+    !profile?.email || profile.email === 'harsh@mirai.dev' || profile.email === 'contact@example.dev'
+      ? 'harshkoli1255@gmail.com'
+      : profile.email;
   const github = profile?.github || 'https://github.com/harshkoli1255';
   const linkedin = profile?.linkedin || 'https://www.linkedin.com/in/koliharsh/';
 

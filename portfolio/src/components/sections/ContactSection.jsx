@@ -68,17 +68,13 @@ export default function ContactSection({ profile, onMailSent }) {
       aria-labelledby="contact-heading"
       className="relative z-10 pt-24 pb-12 sm:pt-32 sm:pb-16 px-5 sm:px-8 lg:px-12 scroll-mt-24"
     >
-      <div className="max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Open 5-column 3D stage for Sunset Square fountain, streetlamps & cottages */}
-          <div className="hidden lg:block lg:col-span-5 min-h-[400px]" aria-hidden="true" />
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26, ease: EASE_OUT }}
-            className="lg:col-span-7 town-surface p-6 sm:p-8"
-          >
+      <div className="max-w-4xl mx-auto w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.26, ease: EASE_OUT }}
+          className="town-surface p-6 sm:p-8"
+        >
             <p className="text-xs font-semibold uppercase tracking-wider text-[#D45A45]">
               Sunset Square
             </p>
@@ -234,7 +230,6 @@ export default function ContactSection({ profile, onMailSent }) {
               </div>
             </form>
           </motion.div>
-        </div>
 
         <footer className="mt-12 px-5 py-3 rounded-2xl bg-[#FBF8EE]/88 backdrop-blur-xs border border-[#243E32]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#243E32]/85">
           <p className="font-display font-semibold text-[#243E32]">

@@ -193,7 +193,7 @@ export function sanitizePublicProfile(rawProfile) {
       title: 'Developer & Open Source Contributor',
       github: 'https://github.com/harshkoli1255',
       linkedin: 'https://www.linkedin.com/in/koliharsh/',
-      email: 'harsh@mirai.dev',
+      email: 'harshkoli1255@gmail.com',
       location: '',
       tagline: '',
       avatar_url: '',
@@ -206,10 +206,14 @@ export function sanitizePublicProfile(rawProfile) {
   const tagline = String(rawProfile.tagline || '').trim();
   const rawLinkedin = String(rawProfile.linkedin || '').trim();
 
+  const rawEmail = String(rawProfile.email || '').trim();
+  const isObsoleteEmail = !rawEmail || rawEmail === 'harsh@mirai.dev' || rawEmail === 'contact@example.dev';
+
   return {
     ...rawProfile,
     name: rawProfile.name || 'Harsh Koli',
     title: rawProfile.title || 'Developer & Open Source Contributor',
+    email: isObsoleteEmail ? 'harshkoli1255@gmail.com' : rawEmail,
     linkedin:
       !rawLinkedin || /linkedin\.com\/in\/harshkoli\/?$/i.test(rawLinkedin)
         ? 'https://www.linkedin.com/in/koliharsh/'

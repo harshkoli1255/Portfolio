@@ -46,6 +46,7 @@ import AtmosphereLayer from './environment/AtmosphereLayer';
 import ProjectSkeletonGrid from '../common/ProjectSkeleton';
 import ProjectMediaFrame from '../projects/ProjectMediaFrame';
 import TechnologyDirectory from '../technologies/TechnologyDirectory';
+import JourneySection from '../sections/JourneySection';
 import { VERIFIED_PROFILE } from '../../data/profileData';
 import {
   CollaborationBridge,
@@ -239,7 +240,10 @@ export default function QuickViewPortfolio({
     });
   }, [contributions, ossStatusFilter, ossRepoFilter]);
 
-  const email = profile.email || 'harsh@mirai.dev';
+  const email =
+    !profile.email || profile.email === 'harsh@mirai.dev' || profile.email === 'contact@example.dev'
+      ? 'harshkoli1255@gmail.com'
+      : profile.email;
   const github = profile.github || 'https://github.com/harshkoli1255';
   const linkedin = profile.linkedin || 'https://www.linkedin.com/in/koliharsh/';
 
@@ -967,62 +971,18 @@ export default function QuickViewPortfolio({
         </ol>
       </section>
 
-      {/* 6. Developer Journal (Blog) */}
+      {/* 6. My Journey (Hall of Milestones) */}
       <section
-        id="blog"
-        aria-labelledby="qv-blog-heading"
+        id="journey"
+        aria-labelledby="journey-heading"
         className="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-10 py-12 md:py-16 border-t border-[var(--qv-border)]"
       >
         <LibraryGarden />
-        <p className="text-xs font-semibold tracking-wide text-[var(--qv-accent)]">Developer Journal</p>
-        <h2
-          id="qv-blog-heading"
-          className="mt-1 font-display font-bold text-[var(--qv-text)]"
-          style={{ fontSize: 'clamp(2rem, 3.6vw, 2.75rem)' }}
-        >
-          Developer journal.
-        </h2>
-
-        {blogs.length === 0 ? (
-          <div className="mt-6 rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <JournalBookIllustration />
-            <div className="space-y-2">
-              <h3 className="font-display font-bold text-lg text-[var(--qv-text)]">
-                I&apos;m preparing my next engineering notes.
-              </h3>
-              <p className="text-sm text-[var(--qv-muted)] max-w-xl">
-                Write-ups on observability, vector retrieval, and web systems will appear here once
-                published.
-              </p>
-              <a
-                href={github}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--qv-accent)] hover:underline town-focus rounded py-1"
-              >
-                <GitHubIcon className="w-3.5 h-3.5" />
-                <span>Explore code on GitHub</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-6 divide-y divide-[var(--qv-border)] rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] px-6">
-            {blogs.map((post) => (
-              <article key={post.id || post.slug || post.title} className="py-5">
-                {post.published_at && (
-                  <p className="text-xs font-mono text-[var(--qv-muted)]">{post.published_at}</p>
-                )}
-                <h3 className="mt-1 font-display font-bold text-xl text-[var(--qv-text)]">{post.title}</h3>
-                {(post.excerpt || post.description) && (
-                  <p className="mt-1.5 text-sm text-[var(--qv-muted)] leading-relaxed">
-                    {post.excerpt || post.description}
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
+        <JourneySection
+          publicContent={publicContent}
+          darkTheme={theme === 'night'}
+          embedded
+        />
       </section>
 
       {/* 7. Balanced Two-Column Contact */}

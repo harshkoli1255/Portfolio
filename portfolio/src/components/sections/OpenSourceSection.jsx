@@ -182,11 +182,10 @@ export default function OpenSourceSection({ openSource = [], loading = false }) 
                   aria-pressed={active}
                   onClick={() => setStatusFilter(f)}
                   style={active ? { color: '#FBF8EE' } : undefined}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors town-focus cursor-pointer min-h-[36px] ${
-                    active
-                      ? 'text-[#FBF8EE]'
-                      : 'bg-[#F6F1E2] text-[#243E32] border border-[#243E32]/15 hover:border-[#243E32]/30'
-                  }`}
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors town-focus cursor-pointer min-h-[36px] ${active
+                    ? 'text-[#FBF8EE]'
+                    : 'bg-[#F6F1E2] text-[#243E32] border border-[#243E32]/15 hover:border-[#243E32]/30'
+                    }`}
                 >
                   {active && (
                     <motion.span
@@ -206,18 +205,24 @@ export default function OpenSourceSection({ openSource = [], loading = false }) 
               <label htmlFor="oss-repo-select" className="text-xs font-semibold text-[#466155]">
                 Repository:
               </label>
-              <select
-                id="oss-repo-select"
-                value={repoFilter}
-                onChange={(e) => setRepoFilter(e.target.value)}
-                className="rounded-full bg-[#F6F1E2] border border-[#243E32]/15 px-3 py-1.5 text-xs font-medium text-[#243E32] town-focus cursor-pointer"
-              >
-                {repositories.map((repo) => (
-                  <option key={repo} value={repo}>
-                    {repo === 'all' ? 'All Repositories' : repo}
-                  </option>
-                ))}
-              </select>
+              <div className="relative inline-flex items-center">
+                <select
+                  id="oss-repo-select"
+                  value={repoFilter}
+                  onChange={(e) => setRepoFilter(e.target.value)}
+                  className="appearance-none rounded-full bg-[#F6F1E2] border border-[#243E32]/15 pl-3.5 pr-9 py-1.5 text-xs font-medium text-[#243E32] town-focus cursor-pointer"
+                >
+                  {repositories.map((repo) => (
+                    <option key={repo} value={repo}>
+                      {repo === 'all' ? 'All Repositories' : repo}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-[#466155] pointer-events-none absolute right-3"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           )}
         </div>
@@ -294,9 +299,8 @@ export default function OpenSourceSection({ openSource = [], loading = false }) 
                           >
                             <span>Summary</span>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                                isExpanded ? 'rotate-180' : ''
-                              }`}
+                              className={`w-3.5 h-3.5 transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''
+                                }`}
                               aria-hidden="true"
                             />
                           </button>

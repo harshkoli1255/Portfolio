@@ -398,7 +398,7 @@ export function CollaborationHQBuilding({
   );
 }
 
-export function TownLibraryBuilding({
+export function HallOfMilestonesBuilding({
   smoothFloatRef,
   activeChapter,
   arrivedChapter,
@@ -406,35 +406,60 @@ export function TownLibraryBuilding({
   profile,
 }) {
   const spec = DISPLAY_SPECS[5];
-  const bookColors = [TOWN_COLORS.terracotta, TOWN_COLORS.roofBlue, TOWN_COLORS.forest, TOWN_COLORS.sunshine];
+
+  const exteriorExtras = (
+    <group>
+      {/* Architectural Columns flanking the Hall of Milestones entrance */}
+      {[-1.35, 1.35].map((cx, i) => (
+        <mesh key={i} position={[cx, 1.18, 2.26]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.11, 0.13, 2.36, 12]} />
+          <meshStandardMaterial color="#FBF8EE" roughness={0.75} />
+        </mesh>
+      ))}
+      {/* Decorative Roof Exhibition Flags */}
+      {[-1.1, 1.1].map((fx, i) => (
+        <group key={i} position={[fx, 2.95, 0]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.025, 0.025, 0.72, 6]} />
+            <meshStandardMaterial color={TOWN_COLORS.wood} roughness={0.8} />
+          </mesh>
+          <mesh position={[0.16, 0.24, 0]} castShadow>
+            <boxGeometry args={[0.3, 0.18, 0.02]} />
+            <meshStandardMaterial color={i === 0 ? '#B45309' : TOWN_COLORS.terracotta} roughness={0.65} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
 
   return (
     <BuildingShell
       position={[-8.5, 0, -12.5]}
-      wallColor="#F6E9CE"
-      interiorColor="#FAF3E2"
+      wallColor="#FAF0D2"
+      interiorColor="#FAF5E6"
       floorColor="#D3B184"
-      roofColor={TOWN_COLORS.terracotta}
+      roofColor="#C87A2B"
       doorColor={TOWN_COLORS.wood}
       chapterIndex={5}
       smoothFloatRef={smoothFloatRef}
-      name="town-library"
+      name="hall-of-milestones"
+      exteriorExtras={exteriorExtras}
     >
-      {/* Library Reading Lectern & Side Book Stacks */}
+      {/* Museum Exhibition Runner Rug */}
+      <mesh position={[0, 0.09, -0.25]} receiveShadow>
+        <boxGeometry args={[3.2, 0.02, 2.2]} />
+        <meshStandardMaterial color="#EEDBB8" roughness={0.95} />
+      </mesh>
+
+      {/* Exhibition Display Bench & Pedestal */}
       <group position={[0, 0, -1.72]}>
         <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.3, 0.07, 0.72]} />
           <meshStandardMaterial color={TOWN_COLORS.wood} roughness={0.85} />
         </mesh>
-        {[-1.35, -1.05, 1.05, 1.35].map((bx, idx) => (
-          <mesh key={idx} position={[bx, 0.5, 0.1]} castShadow>
-            <boxGeometry args={[0.16, 0.26, 0.22]} />
-            <meshStandardMaterial color={bookColors[idx % bookColors.length]} roughness={0.75} />
-          </mesh>
-        ))}
       </group>
 
-      {/* Large Interactive Open-Book Reading Surface */}
+      {/* Large Interactive Hall of Milestones Display */}
       <LargePhysicalScreen
         position={spec.localPos}
         frameW={spec.frameW}
@@ -442,9 +467,9 @@ export function TownLibraryBuilding({
         screenW={spec.screenW}
         screenH={spec.screenH}
         variant="reading"
-        title="Technical Writing"
-        subtitle="Town Library"
-        accentColor="#D45A45"
+        title="Hall of Milestones"
+        subtitle="My Journey"
+        accentColor="#B45309"
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.wood}
         withStand
@@ -456,11 +481,37 @@ export function TownLibraryBuilding({
         profile={profile}
       />
 
-      <PottedPlant position={[-2.15, 0, -1.25]} />
-      <PottedPlant position={[2.15, 0, -1.25]} />
+      {/* Left Framed Certificate Plaque & Pedestal */}
+      <group position={[-2.15, 0, -1.35]}>
+        <mesh position={[0, 0.45, 0]} castShadow>
+          <boxGeometry args={[0.46, 0.9, 0.46]} />
+          <meshStandardMaterial color="#EFE3C8" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 1.05, 0]} castShadow>
+          <boxGeometry args={[0.36, 0.28, 0.05]} />
+          <meshStandardMaterial color="#B45309" roughness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Right Exhibition Stand */}
+      <group position={[2.15, 0, -1.35]}>
+        <mesh position={[0, 0.45, 0]} castShadow>
+          <boxGeometry args={[0.46, 0.9, 0.46]} />
+          <meshStandardMaterial color="#EFE3C8" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 1.04, 0]} castShadow>
+          <cylinderGeometry args={[0.14, 0.18, 0.26, 12]} />
+          <meshStandardMaterial color="#D45A45" roughness={0.55} />
+        </mesh>
+      </group>
+
+      <PottedPlant position={[-2.15, 0, 0.85]} />
+      <PottedPlant position={[2.15, 0, 0.85]} />
     </BuildingShell>
   );
 }
+
+export const TownLibraryBuilding = HallOfMilestonesBuilding;
 
 export function PostOfficeBuilding({
   smoothFloatRef,

@@ -10,7 +10,7 @@ const MAP_NODES = [
   { id: 'projects', x: 132, y: 92, color: '#4164AD', label: 'Project Ave' },
   { id: 'skills', x: 208, y: 112, color: '#4164AD', label: 'Workshop' },
   { id: 'open-source', x: 135, y: 58, color: '#244C3C', label: 'Bridge' },
-  { id: 'blog', x: 58, y: 46, color: '#D45A45', label: 'Library' },
+  { id: 'journey', x: 58, y: 46, color: '#B45309', label: 'Milestones' },
   { id: 'contact', x: 132, y: 24, color: '#D45A45', label: 'Sunset Sq' },
 ];
 
