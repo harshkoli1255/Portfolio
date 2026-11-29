@@ -8,6 +8,7 @@ import { DISPLAY_SPECS } from '../../experience/CameraFramingController';
 
 export function DeveloperCottageBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   profile,
   publicContent,
@@ -64,7 +65,9 @@ export function DeveloperCottageBuilding({
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.wood}
         chapterIndex={1}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         profile={profile}
         publicContent={publicContent}
         projects={projects}
@@ -102,6 +105,7 @@ export function DeveloperCottageBuilding({
 
 export function SoftwareStudioBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   projects = [],
   loading = false,
@@ -169,7 +173,9 @@ export function SoftwareStudioBuilding({
         frameColor={TOWN_COLORS.ink}
         withStand
         chapterIndex={2}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         projects={projects}
         loading={loading}
         onSelectProject={onSelectProject}
@@ -244,9 +250,11 @@ export function SoftwareStudioBuilding({
 
 export function EngineeringWorkshopBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   skills = [],
   projects = [],
+  openSource = [],
   activeCategory = null,
   onSelectCategory,
   onSelectProject,
@@ -304,9 +312,12 @@ export function EngineeringWorkshopBuilding({
         frameColor={TOWN_COLORS.ink}
         withStand
         chapterIndex={3}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         skills={skills}
         projects={projects}
+        openSource={openSource}
         activeSkillCategory={activeCategory}
         onSelectSkillCategory={onSelectCategory}
         onSelectProject={onSelectProject}
@@ -331,6 +342,7 @@ export function EngineeringWorkshopBuilding({
 
 export function CollaborationHQBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   openSource = [],
   loading = false,
@@ -363,7 +375,9 @@ export function CollaborationHQBuilding({
         bgColor="#FBF8EE"
         frameColor={TOWN_COLORS.woodLight}
         chapterIndex={4}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         openSource={openSource}
         loading={loading}
       />
@@ -386,6 +400,7 @@ export function CollaborationHQBuilding({
 
 export function TownLibraryBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   publicContent,
   profile,
@@ -434,7 +449,9 @@ export function TownLibraryBuilding({
         frameColor={TOWN_COLORS.wood}
         withStand
         chapterIndex={5}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         publicContent={publicContent}
         profile={profile}
       />
@@ -447,6 +464,7 @@ export function TownLibraryBuilding({
 
 export function PostOfficeBuilding({
   smoothFloatRef,
+  activeChapter,
   arrivedChapter,
   profile,
   onMailSent,
@@ -506,7 +524,9 @@ export function PostOfficeBuilding({
         frameColor={TOWN_COLORS.wood}
         withStand
         chapterIndex={6}
+        activeChapter={activeChapter}
         arrivedChapter={arrivedChapter}
+        smoothFloatRef={smoothFloatRef}
         profile={profile}
         onMailSent={onMailSent}
       />

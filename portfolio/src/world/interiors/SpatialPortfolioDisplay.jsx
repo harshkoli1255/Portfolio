@@ -1,7 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  User,
+  Briefcase,
+  Cpu,
+  GitPullRequest,
+  BookOpen,
+  Mail,
+  ArrowDown,
+} from 'lucide-react';
 import { TOWN_COLORS } from '../TownMaterials';
 import AboutSection from '../../components/sections/AboutSection';
 import ProjectsSection from '../../components/sections/ProjectsSection';
@@ -12,13 +21,21 @@ import ContactSection from '../../components/sections/ContactSection';
 import { EASE_OUT } from '../../experience/motionTokens';
 
 const CHAPTER_META = {
-  1: { index: '01 / 06', label: 'Developer Cottage', accent: '#D45A45', nextAnchor: 'work', nextLabel: 'Continue to Work' },
-  2: { index: '02 / 06', label: 'Software Studio', accent: '#4164AD', nextAnchor: 'skills', nextLabel: 'Continue to Skills' },
-  3: { index: '03 / 06', label: 'Engineering Workshop', accent: '#244C3C', nextAnchor: 'open-source', nextLabel: 'Explore Open Source' },
-  4: { index: '04 / 06', label: 'Collaboration HQ', accent: '#244C3C', nextAnchor: 'blog', nextLabel: 'Visit the Library' },
-  5: { index: '05 / 06', label: 'Town Library', accent: '#B45309', nextAnchor: 'contact', nextLabel: 'Continue to Contact' },
-  6: { index: '06 / 06', label: 'Town Post Office', accent: '#D45A45', nextAnchor: 'hero', nextLabel: 'Back to Town Overview' },
+  1: { index: '01 / 06', label: 'Developer Cottage', accent: '#D45A45', Icon: User, nextAnchor: 'work', nextLabel: 'Continue to Work' },
+  2: { index: '02 / 06', label: 'Software Studio', accent: '#4164AD', Icon: Briefcase, nextAnchor: 'skills', nextLabel: 'Continue to Skills' },
+  3: { index: '03 / 06', label: 'Engineering Workshop', accent: '#244C3C', Icon: Cpu, nextAnchor: 'open-source', nextLabel: 'Explore Open Source' },
+  4: { index: '04 / 06', label: 'Collaboration HQ', accent: '#244C3C', Icon: GitPullRequest, nextAnchor: 'blog', nextLabel: 'Visit the Library' },
+  5: { index: '05 / 06', label: 'Town Library', accent: '#B45309', Icon: BookOpen, nextAnchor: 'contact', nextLabel: 'Continue to Contact' },
+  6: { index: '06 / 06', label: 'Town Post Office', accent: '#D45A45', Icon: Mail, nextAnchor: 'hero', nextLabel: 'Back to Town Overview' },
 };
+
+function getJourneyStage(pct, loading) {
+  if (pct >= 100) return loading ? 'Preparing portfolio data...' : 'Ready';
+  if (pct >= 85) return 'Aligning and settling...';
+  if (pct >= 60) return 'Approaching the physical display...';
+  if (pct >= 30) return 'Entering the building...';
+  return 'Traveling toward the building...';
+}
 
 export function PhysicalFrame({
   frameW = 3.16,
@@ -63,6 +80,112 @@ export function DisplaySurface({ screenW = 2.98, screenH = 1.70, texture }) {
       <planeGeometry args={[screenW, screenH]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
+  );
+}
+
+export function StandbyDisplay({
+  chapterIndex,
+  pixelWidth,
+  pixelHeight,
+  smoothFloatRef,
+  isArrived,
+  loading,
+}) {
+  const meta = CHAPTER_META[chapterIndex] || CHAPTER_META[1];
+  const DestIcon = meta.Icon;
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    if (isArrived) {
+      setPercent(100);
+      return undefined;
+    }
+
+    let rafId = 0;
+    const tick = () => {
+      const f = smoothFloatRef?.current ?? 0;
+      const dist = Math.abs(chapterIndex - f);
+      const raw = Math.max(0, Math.min(1, 1 - dist));
+      const next = Math.min(99, Math.round(raw * 99));
+      setPercent((prev) => (prev === next ? prev : next));
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [chapterIndex, smoothFloatRef, isArrived]);
+
+  const stage = getJourneyStage(percent, loading);
+
+  return (
+    <motion.div
+      key="standby"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: EASE_OUT }}
+      style={{ width: `${pixelWidth}px`, height: `${pixelHeight}px` }}
+      data-standby-display={chapterIndex}
+      className="flex flex-col justify-between overflow-hidden rounded-[6px] bg-[#FBF8EE] text-[#243E32] p-12 select-none"
+    >
+      {/* Top Badge */}
+      <div className="flex items-center justify-between">
+        <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#F6F1E2] border border-[#243E32]/12">
+          <span
+            className="w-8 h-8 rounded-full flex items-center justify-center text-white"
+            style={{ backgroundColor: meta.accent }}
+          >
+            <DestIcon className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <span className="font-display font-bold text-base tracking-wide uppercase text-[#243E32]">
+            {meta.index} — {meta.label}
+          </span>
+        </div>
+
+        <span
+          className="font-mono font-bold text-3xl tabular-nums"
+          style={{ color: meta.accent }}
+        >
+          {percent}%
+        </span>
+      </div>
+
+      {/* Center Journey Stage & Progress Bar */}
+      <div className="max-w-2xl mx-auto w-full text-center space-y-6">
+        <p className="font-display font-bold text-4xl text-[#243E32] tracking-tight">
+          {stage}
+        </p>
+
+        <div
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${meta.label} scroll arrival progress`}
+          className="w-full h-4 rounded-full bg-[#243E32]/10 overflow-hidden p-0.5"
+        >
+          <motion.div
+            className="h-full rounded-full"
+            style={{ backgroundColor: meta.accent }}
+            animate={{ width: `${percent}%` }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+          />
+        </div>
+      </div>
+
+      {/* Bottom Scroll Prompt */}
+      <div className="flex flex-col items-center gap-1.5 text-[#466155]">
+        <span className="text-sm font-semibold tracking-wide">
+          Keep scrolling to explore
+        </span>
+        <motion.div
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ArrowDown className="w-5 h-5" style={{ color: meta.accent }} aria-hidden="true" />
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -111,8 +234,10 @@ function SpatialContent({
 
   return (
     <motion.div
+      key={`content-${chapterIndex}`}
       initial={{ opacity: 0, scale: 0.985 }}
       animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.28, ease: EASE_OUT }}
       style={{
         width: `${pixelWidth}px`,
@@ -140,8 +265,8 @@ function SpatialContent({
           </span>
         </div>
 
-        <span className="text-[11px] font-medium text-[#466155]">
-          Interactive Physical Display
+        <span className="text-[11px] font-medium text-[#244C3C] bg-[#244C3C]/10 px-2.5 py-0.5 rounded-full">
+          Ready · 100%
         </span>
       </div>
 
@@ -155,6 +280,8 @@ function SpatialContent({
           <AboutSection
             profile={profile}
             publicContent={publicContent}
+            projects={projects}
+            openSource={openSource}
             projectCount={projects.length}
             ossCount={ossCount}
           />
@@ -171,6 +298,7 @@ function SpatialContent({
           <SkillsSection
             skills={skills}
             projects={projects}
+            openSource={openSource}
             activeCategory={activeSkillCategory}
             onSelectCategory={onSelectSkillCategory}
             onSelectProject={onSelectProject}
@@ -216,7 +344,9 @@ export default function SpatialPortfolioDisplay({
   withStand = false,
   texture = null,
   chapterIndex = null,
+  activeChapter = 0,
   arrivedChapter = null,
+  smoothFloatRef = null,
   profile,
   publicContent,
   projects = [],
@@ -233,10 +363,12 @@ export default function SpatialPortfolioDisplay({
   const isDesktop = (size?.width || 1440) >= 1024;
   const isArrived =
     Boolean(chapterIndex) && arrivedChapter === chapterIndex && isDesktop;
+  const isApproaching =
+    Boolean(chapterIndex) &&
+    isDesktop &&
+    !isArrived &&
+    activeChapter === chapterIndex;
 
-  // Drei Html transform maps CSS pixels using ratio = distanceFactor / 400.
-  // With distanceFactor = 1, 1 world unit = 400 CSS pixels, so pixelWidth/Height
-  // match the physical screenW x screenH dimensions 1:1.
   const pixelWidth = Math.round(screenW * 400);
   const pixelHeight = Math.round(screenH * 400);
 

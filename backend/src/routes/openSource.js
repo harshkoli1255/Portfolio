@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { getDynamicContributions } = require('../services/githubContributionService');
 
 function formatContribution(c) {
   if (!c) return null;
@@ -13,33 +14,42 @@ function formatContribution(c) {
   };
 }
 
-// GET /api/open-source - Public: returns only published contributions & stats
-router.get('/', (req, res) => {
+// GET /api/open-source - Public: returns live cached GitHub contributions with DB fallback
+router.get('/', async (req, res) => {
   try {
-    const rows = db.prepare(`
-      SELECT * FROM open_source_contributions 
-      WHERE published = 1 
-      ORDER BY order_index ASC, id DESC
-    `).all();
+    const forceRefresh = req.query.refresh === 'true';
+    const live = await getDynamicContributions({ forceRefresh });
+    return res.json(live);
+  } catch (githubErr) {
+    try {
+      const rows = db.prepare(`
+        SELECT * FROM open_source_contributions 
+        WHERE published = 1 
+        ORDER BY order_index ASC, id DESC
+      `).all();
 
-    // Calculate verified stats from published contributions
-    const totalPublished = rows.length;
-    const uniqueOrgs = new Set(rows.map(r => r.org.toLowerCase())).size;
-    const mergedCount = rows.filter(r => r.status.toLowerCase() === 'merged').length;
-    const mergeRate = totalPublished > 0 ? Math.round((mergedCount / totalPublished) * 100) : 100;
+      const totalPublished = rows.length;
+      const uniqueOrgs = new Set(rows.map(r => r.org.toLowerCase())).size;
+      const mergedCount = rows.filter(r => r.status.toLowerCase() === 'merged').length;
+      const mergeRate = totalPublished > 0 ? Math.round((mergedCount / totalPublished) * 100) : 100;
 
-    res.json({
-      contributions: rows.map(formatContribution),
-      stats: {
-        totalContributions: totalPublished,
-        uniqueOrganizations: uniqueOrgs,
-        mergedCount,
-        mergeRate
-      }
-    });
-  } catch (err) {
-    console.error('Error fetching public open source:', err);
-    res.status(500).json({ error: 'Failed to fetch open source contributions' });
+      return res.json({
+        contributions: rows.map(formatContribution),
+        stats: {
+          totalContributions: totalPublished,
+          uniqueOrganizations: uniqueOrgs,
+          mergedCount,
+          mergeRate
+        },
+        lastUpdated: null,
+        isStale: true,
+        source: 'database-fallback',
+        warning: githubErr.message
+      });
+    } catch (err) {
+      console.error('Error fetching public open source:', err);
+      res.status(500).json({ error: 'Failed to fetch open source contributions' });
+    }
   }
 });
 

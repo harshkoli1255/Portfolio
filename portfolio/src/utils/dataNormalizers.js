@@ -116,7 +116,10 @@ export function normalizeOpenSource(rawData) {
     .map((item) => {
       const rawStatus = String(item.status || 'open').toLowerCase().trim();
       const status =
-        rawStatus === 'merged' || rawStatus === 'closed' || rawStatus === 'open'
+        rawStatus === 'merged' ||
+        rawStatus === 'closed' ||
+        rawStatus === 'draft' ||
+        rawStatus === 'open'
           ? rawStatus
           : 'open';
       return {
@@ -127,8 +130,12 @@ export function normalizeOpenSource(rawData) {
         prNumber: item.pr_number ?? null,
         prUrl: item.pr_url || item.url || '',
         language: item.language || '',
-        description: item.description || '',
-        date: item.date || '',
+        component: item.component || '',
+        description: item.summary || item.description || '',
+        date: item.merged_at || item.updated_at || item.created_at || item.date || '',
+        mergedAt: item.merged_at || null,
+        updatedAt: item.updated_at || null,
+        createdAt: item.created_at || null,
         status,
       };
     });

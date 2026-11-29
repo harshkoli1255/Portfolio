@@ -88,21 +88,6 @@
   backdrop-filter: none;
 }
 
-.focused-section-body section [aria-hidden='true'].hidden {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .focused-section-body > section .lg\:grid-cols-12 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .focused-section-body > section .lg\:col-span-5,
-  .focused-section-body > section .lg\:col-span-6,
-  .focused-section-body > section .lg\:col-span-7 {
-    grid-column: span 12 / span 12;
-  }
-}
-
 /* Quick View V3 Day & Night Theme Tokens */
 .qv-theme-day {
   --qv-bg: #F8F7F0;

@@ -180,6 +180,7 @@ export default function ExperienceCanvas({
 
           {/* 6 Dedicated Buildings with Position-Gated Diegetic Interfaces */}
           <DeveloperCottageBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             profile={profile}
@@ -189,6 +190,7 @@ export default function ExperienceCanvas({
           />
 
           <SoftwareStudioBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             projects={projects}
@@ -221,10 +223,12 @@ export default function ExperienceCanvas({
           </group>
 
           <EngineeringWorkshopBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             skills={skills}
             projects={projects}
+            openSource={openSource}
             activeCategory={activeSkillCategory}
             onSelectCategory={onSelectSkillCategory}
             onSelectProject={onSelectProject}
@@ -233,6 +237,7 @@ export default function ExperienceCanvas({
 
           <CollaborationBridge reducedMotion={reducedMotion} />
           <CollaborationHQBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             openSource={openSource}
@@ -240,6 +245,7 @@ export default function ExperienceCanvas({
           />
 
           <TownLibraryBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             publicContent={publicContent}
@@ -248,6 +254,7 @@ export default function ExperienceCanvas({
 
           <SunsetSquare lampIntensityRef={lampIntensityRef} windowGlowRef={windowGlowRef} />
           <PostOfficeBuilding
+            activeChapter={activeChapter}
             arrivedChapter={arrivedChapter}
             smoothFloatRef={smoothFloatRef}
             profile={profile}

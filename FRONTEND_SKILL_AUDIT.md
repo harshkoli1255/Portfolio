@@ -1,8 +1,6 @@
-# Frontend Skill Audit (`FRONTEND_SKILL_AUDIT.md`)
+# Frontend Skill Audit — Tiny Tech Town V8.2
 
-## Skills Applied
-1. **Anthropic Frontend Design** (`/Users/harshkoli/.gemini/config/skills/frontend-design/SKILL.md`): Applied to distinct per-chapter editorial layouts, typography hierarchy (`Bricolage Grotesque` + `Plus Jakarta Sans` + `IBM Plex Mono`), restraint on pill badges, and non-generic empty states.
-2. **UI/UX Pro Max** (`/Users/harshkoli/.gemini/config/skills/ui-ux-pro-max/SKILL.md` + `scripts/search.py --design-system`): Verified `4.5:1` contrast, `44×44px` touch targets, visible focus rings, `prefers-reduced-motion`, and clean chapter accent harmony over the Tiny Tech Town warm cream & forest green base.
-3. **Three.js & React Three Fiber** (`threejs-fundamentals`, `threejs-react-three-fiber`): Applied to `BuildingShell.jsx`, `DedicatedBuildings.jsx`, `TownTerrain.jsx`, `TownVegetation.jsx`, `TownAtmosphere.jsx`, and `CameraRig.jsx` with shared materials/geometries and zero per-frame allocations.
-4. **Vercel React Best Practices & Web Design Guidelines**: Applied to `useMemo` derived state, `AnimatePresence` stable keys, semantic HTML landmarks, and keyboard accessibility.
-5. **Webapp Testing (Playwright)**: Used for multi-viewport (`320px`–`1920px`) visual & functional verification.
+- **UI/UX Pro Max & Anthropic Frontend Design**: Applied to typography hierarchy, WCAG AA contrast (`#243E32` on `#FBF8EE`, `#F6F1E2` / `#C2D4C8` / `#82B8FF` on `#12261E`), semantic status badges (icon + color), and restrained interactive surfaces.
+- **Three.js & React Three Fiber**: Used `useFrame` `CanvasTexture` updates on `LargePhysicalScreen` for 60fps zero-churn scroll progress, and Drei `<Html transform distanceFactor={1}>` gated to `arrivedChapter === chapterIndex`.
+- **GSAP ScrollTrigger & Framer Motion**: Preserved strict separation — GSAP owns scroll-to-camera progression, Framer Motion owns UI tabs, filters, and card transitions.
+- **Anthropic Webapp Testing (Playwright)**: Verified live browser rendering, scroll progress, dynamic GitHub counts, Technology Directory filtering, Quick View light/dark themes, and mobile `390px` layout with `0` console errors.

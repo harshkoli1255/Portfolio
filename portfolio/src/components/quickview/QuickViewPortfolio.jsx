@@ -45,6 +45,8 @@ import {
 import AtmosphereLayer from './environment/AtmosphereLayer';
 import ProjectSkeletonGrid from '../common/ProjectSkeleton';
 import ProjectMediaFrame from '../projects/ProjectMediaFrame';
+import TechnologyDirectory from '../technologies/TechnologyDirectory';
+import { VERIFIED_PROFILE } from '../../data/profileData';
 import {
   CollaborationBridge,
   EngineeringDistrict,
@@ -406,23 +408,17 @@ export default function QuickViewPortfolio({
               Engineering systems that stay readable and reliable.
             </h2>
             <p className="text-base text-[var(--qv-muted)] leading-relaxed">
-              My work spans full-stack TypeScript and Next.js applications, LangChain vector
-              retrieval architectures, developer CLI utilities, and upstream OpenTelemetry
-              contributions across Go and JavaScript SDKs.
+              {VERIFIED_PROFILE.paragraphs[0]}
             </p>
-            {education.length > 0 && (
-              <div className="pt-2">
-                <p className="text-xs font-semibold text-[var(--qv-text)] mb-1">Education</p>
-                <ul className="space-y-1 text-sm text-[var(--qv-muted)]">
-                  {education.map((edu) => (
-                    <li key={edu.id || edu.institution}>
-                      <strong className="text-[var(--qv-text)]">{edu.degree || edu.title}</strong>
-                      {edu.institution ? ` — ${edu.institution}` : ''}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <p className="text-sm text-[var(--qv-muted)] leading-relaxed">
+              {VERIFIED_PROFILE.paragraphs[2]}
+            </p>
+            <div className="pt-2">
+              <p className="text-xs font-semibold text-[var(--qv-text)] mb-1">Education</p>
+              <p className="text-sm text-[var(--qv-muted)]">
+                <strong className="text-[var(--qv-text)]">{VERIFIED_PROFILE.education.degree}</strong> — {VERIFIED_PROFILE.education.institution} ({VERIFIED_PROFILE.education.period})
+              </p>
+            </div>
             {experiences.length > 0 && (
               <div className="pt-2">
                 <p className="text-xs font-semibold text-[var(--qv-text)] mb-1">Experience</p>
@@ -436,15 +432,26 @@ export default function QuickViewPortfolio({
                 </ul>
               </div>
             )}
-            <dl className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--qv-border)]">
+            <dl className="grid grid-cols-3 gap-4 pt-4 border-t border-[var(--qv-border)]">
               <div>
                 <dt className="text-xs text-[var(--qv-muted)]">Featured Projects</dt>
                 <dd className="font-display font-bold text-2xl text-[var(--qv-text)] mt-0.5">
-                  {projects.length}
+                  {projects.filter((p) => p.featured).length || projects.length}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--qv-muted)]">Selected Open Source PRs</dt>
+                <dt className="text-xs text-[var(--qv-muted)]">Collector Merged</dt>
+                <dd className="font-display font-bold text-2xl text-[var(--qv-text)] mt-0.5">
+                  {openSource?.stats?.collectorContrib?.merged ??
+                    contributions.filter(
+                      (c) =>
+                        c.repo?.toLowerCase() === 'open-telemetry/opentelemetry-collector-contrib' &&
+                        c.status === 'merged'
+                    ).length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--qv-muted)]">Upstream PRs</dt>
                 <dd className="font-display font-bold text-2xl text-[var(--qv-text)] mt-0.5">
                   {contributions.length}
                 </dd>
@@ -781,105 +788,16 @@ export default function QuickViewPortfolio({
         >
           Technologies &amp; systems.
         </h2>
-        <p className="mt-1.5 text-sm sm:text-base text-[var(--qv-muted)]">
-          Select any technology to inspect related projects and open-source contributions.
+        <p className="mt-1.5 mb-6 text-sm sm:text-base text-[var(--qv-muted)]">
+          Select any technology to inspect verified project usage and upstream open-source contributions.
         </p>
 
-        {groupedSkills.length === 0 ? (
-          <p className="mt-6 text-sm text-[var(--qv-muted)]">Skills directory unavailable.</p>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-            {groupedSkills.map((group) => {
-              const Icon = getCategoryIcon(group.category);
-              return (
-                <div
-                  key={group.category}
-                  className="rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] p-5"
-                >
-                  <div className="flex items-center gap-2 pb-3 border-b border-[var(--qv-border)]">
-                    <Icon className="w-4 h-4 text-[var(--qv-accent)]" aria-hidden="true" />
-                    <h3 className="font-display font-bold text-sm text-[var(--qv-text)]">
-                      {group.category}
-                    </h3>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {group.items.map((skill) => {
-                      const active = selectedSkill?.id === skill.id;
-                      return (
-                        <button
-                          key={skill.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() =>
-                            onSelectSkill?.(
-                              active ? null : { ...skill, category: group.category }
-                            )
-                          }
-                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors town-focus cursor-pointer ${
-                            active
-                              ? 'bg-[#244C3C] text-[#FFFDF6] border-[#244C3C]'
-                              : 'bg-[var(--qv-sage)] text-[var(--qv-text)] border-[var(--qv-border)] hover:border-[var(--qv-accent)]'
-                          }`}
-                        >
-                          {skill.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        <AnimatePresence>
-          {selectedSkill && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="mt-5 rounded-2xl bg-[var(--qv-sage)] border border-[var(--qv-border)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            >
-              <div>
-                <p className="text-xs font-semibold text-[var(--qv-accent)]">{selectedSkill.category}</p>
-                <p className="font-display font-bold text-lg text-[var(--qv-text)]">
-                  {selectedSkill.name}
-                </p>
-                <p className="text-xs text-[var(--qv-muted)] mt-0.5">
-                  {relatedProjects.length > 0 || relatedContributions.length > 0
-                    ? `Matched ${relatedProjects.length} ${relatedProjects.length === 1 ? 'project' : 'projects'} and ${relatedContributions.length} open-source ${relatedContributions.length === 1 ? 'PR' : 'PRs'}:`
-                    : 'Core capability across portfolio systems.'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {relatedProjects.map((proj) => (
-                  <button
-                    key={proj.id}
-                    type="button"
-                    onClick={() => onSelectProject?.(proj)}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#244C3C] text-[#FFFDF6] text-xs font-semibold hover:bg-[#1a382c] transition-colors cursor-pointer town-focus"
-                  >
-                    <span>{proj.title}</span>
-                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                ))}
-                {relatedContributions.map((pr) => (
-                  <a
-                    key={pr.id}
-                    href={pr.prUrl || '#open-source'}
-                    target={pr.prUrl ? '_blank' : undefined}
-                    rel={pr.prUrl ? 'noreferrer' : undefined}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[var(--qv-surface)] border border-[var(--qv-border)] text-[var(--qv-text)] text-xs font-semibold hover:border-[var(--qv-accent)] transition-colors town-focus"
-                  >
-                    <GitPullRequest className="w-3 h-3 text-[var(--qv-accent)]" aria-hidden="true" />
-                    <span>PR #{pr.prNumber}</span>
-                  </a>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <TechnologyDirectory
+          projects={projects}
+          openSource={openSource}
+          onSelectProject={onSelectProject}
+          darkTheme={theme === 'night'}
+        />
       </section>
 
       {/* 5. Interactive Open Source Explorer */}
@@ -905,7 +823,7 @@ export default function QuickViewPortfolio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {['all', 'merged', 'open'].map((f) => {
+            {['all', 'merged', 'open', 'closed', 'draft'].map((f) => {
               const active = ossStatusFilter === f;
               return (
                 <button
