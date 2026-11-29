@@ -50,50 +50,40 @@ function createScreenPreviewTexture({ title, subtitle, accentColor, bgColor, var
   ctx.font = 'bold 40px sans-serif';
   ctx.fillText(title, 56, 158);
 
-  // Stylized layout preview blocks matching each building's interface
-  const cardBg = 'rgba(246, 241, 226, 0.9)';
-  const borderCol = 'rgba(36, 62, 50, 0.14)';
+  // Intentional branded standby card during camera approach
+  ctx.fillStyle = '#F6F1E2';
+  ctx.strokeStyle = 'rgba(36, 62, 50, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(56, 198, 912, 310, 20);
+  ctx.fill();
+  ctx.stroke();
 
-  if (variant === 'widescreen' || variant === 'control-panel') {
-    for (let i = 0; i < 3; i += 1) {
-      const x = 56 + i * 312;
-      const y = 200;
-      ctx.fillStyle = cardBg;
-      ctx.strokeStyle = borderCol;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x, y, 288, 290, 18);
-      ctx.fill();
-      ctx.stroke();
+  ctx.fillStyle = accentColor || '#4164AD';
+  ctx.beginPath();
+  ctx.roundRect(88, 232, 180, 32, 16);
+  ctx.fill();
 
-      ctx.fillStyle = accentColor || '#4164AD';
-      ctx.beginPath();
-      ctx.roundRect(x + 20, y + 20, 248, 120, 12);
-      ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('STANDBY DISPLAY', 110, 253);
 
-      ctx.fillStyle = '#243E32';
-      ctx.fillRect(x + 20, y + 164, 180, 16);
-      ctx.fillStyle = 'rgba(36, 62, 50, 0.35)';
-      ctx.fillRect(x + 20, y + 194, 220, 12);
-      ctx.fillRect(x + 20, y + 216, 160, 12);
-    }
-  } else {
-    for (let i = 0; i < 3; i += 1) {
-      const y = 200 + i * 104;
-      ctx.fillStyle = cardBg;
-      ctx.strokeStyle = borderCol;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(56, y, 912, 84, 14);
-      ctx.fill();
-      ctx.stroke();
+  ctx.fillStyle = '#243E32';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(`Approaching ${title}...`, 88, 318);
 
-      ctx.fillStyle = accentColor || '#244C3C';
-      ctx.fillRect(80, y + 24, 140, 14);
-      ctx.fillStyle = 'rgba(36, 62, 50, 0.35)';
-      ctx.fillRect(80, y + 48, 520, 12);
-    }
-  }
+  ctx.fillStyle = '#466155';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('Interactive portfolio interface activates upon camera arrival.', 88, 360);
+
+  ctx.fillStyle = accentColor || '#4164AD';
+  ctx.beginPath();
+  ctx.roundRect(88, 412, 260, 8, 4);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(36, 62, 50, 0.12)';
+  ctx.beginPath();
+  ctx.roundRect(360, 412, 420, 8, 4);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

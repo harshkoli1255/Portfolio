@@ -1,18 +1,21 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { createGableRoofGeometry, createRoundedWallGeometry, TOWN_COLORS } from '../TownMaterials';
 
 export default function ProjectBuilding({
   structure,
+  isHovered = false,
+  exteriorInteractive = true,
+  onHoverChange,
   onSelectProject,
   windowGlowRef,
   reducedMotion = false,
 }) {
   const { project, archetype, height, width, depth, position, rotationY } = structure;
-  const [hovered, setHovered] = useState(false);
   const groupRef = useRef();
   const winMatRef = useRef();
+  const wallMatRef = useRef();
 
   const wallGeo = useMemo(
     () => createRoundedWallGeometry(width, height, depth, 0.12),
@@ -23,16 +26,26 @@ export default function ProjectBuilding({
     [width, depth]
   );
 
+  useEffect(() => {
+    return () => {
+      wallGeo.dispose();
+      roofGeo.dispose();
+    };
+  }, [wallGeo, roofGeo]);
+
   useFrame((_, delta) => {
     if (!reducedMotion && groupRef.current) {
-      const targetScale = hovered ? 1.05 : 1;
+      const targetScale = isHovered ? 1.05 : 1;
       const s = groupRef.current.scale.x;
       const next = s + (targetScale - s) * Math.min(1, delta * 10);
       groupRef.current.scale.setScalar(next);
     }
     if (winMatRef.current) {
       winMatRef.current.emissiveIntensity =
-        (hovered ? 0.9 : 0.25) + (windowGlowRef?.current ?? 0.2) * 0.9;
+        (isHovered ? 0.95 : 0.25) + (windowGlowRef?.current ?? 0.2) * 0.9;
+    }
+    if (wallMatRef.current) {
+      wallMatRef.current.emissiveIntensity = isHovered ? 0.12 : 0;
     }
   });
 
@@ -42,22 +55,32 @@ export default function ProjectBuilding({
       position={position}
       rotation={[0, rotationY, 0]}
       onPointerOver={(e) => {
+        if (!exteriorInteractive) return;
         e.stopPropagation();
-        setHovered(true);
+        onHoverChange?.(true);
         document.body.style.cursor = 'pointer';
       }}
-      onPointerOut={() => {
-        setHovered(false);
+      onPointerOut={(e) => {
+        if (!exteriorInteractive) return;
+        e.stopPropagation();
+        onHoverChange?.(false);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
+        if (!exteriorInteractive) return;
         e.stopPropagation();
         onSelectProject?.(project);
       }}
     >
       {/* Main building walls */}
       <mesh geometry={wallGeo} castShadow receiveShadow>
-        <meshStandardMaterial color={archetype.color} roughness={0.84} />
+        <meshStandardMaterial
+          ref={wallMatRef}
+          color={archetype.color}
+          emissive={archetype.accent}
+          emissiveIntensity={0}
+          roughness={0.84}
+        />
       </mesh>
 
       {/* Architectural roof */}
@@ -131,15 +154,19 @@ export default function ProjectBuilding({
         <meshStandardMaterial color={archetype.accent} roughness={0.8} />
       </mesh>
 
-      {/* Hover signboard */}
-      {hovered && (
+      {/* Hover signboard — strictly gated to exterior overview & active hover */}
+      {isHovered && exteriorInteractive && (
         <Html
-          position={[0, height + 1.1, 0]}
+          position={[0, height + 1.15, 0]}
           center
           distanceFactor={12}
+          zIndexRange={[10, 0]}
           style={{ pointerEvents: 'none' }}
         >
-          <div className="px-3 py-1.5 rounded-full bg-[#FBF8EE]/95 border border-[#243E32]/20 shadow-md whitespace-nowrap">
+          <div
+            data-building-tooltip={project.slug || project.id}
+            className="px-3 py-1.5 rounded-full bg-[#FBF8EE]/95 border border-[#243E32]/20 shadow-md whitespace-nowrap"
+          >
             <p className="text-xs font-display font-bold text-[#243E32]">{project.title}</p>
             <p className="text-[10px] text-[#466155]">{archetype.type}</p>
           </div>

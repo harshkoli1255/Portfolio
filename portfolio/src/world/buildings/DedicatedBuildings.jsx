@@ -122,20 +122,36 @@ export function SoftwareStudioBuilding({
       smoothFloatRef={smoothFloatRef}
       name="software-studio"
     >
-      {/* Wide Studio Desk beneath the Large Widescreen Monitor */}
+      {/* Studio Acoustic Woven Rug */}
+      <mesh position={[0, 0.09, -0.25]} receiveShadow>
+        <boxGeometry args={[3.4, 0.02, 2.3]} />
+        <meshStandardMaterial color="#DCE6EF" roughness={0.95} />
+      </mesh>
+
+      {/* Wide Studio Workstation Desk beneath the Large Widescreen Monitor */}
       <group position={[0, 0, -1.72]}>
         <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
-          <boxGeometry args={[3.4, 0.07, 0.72]} />
+          <boxGeometry args={[3.5, 0.07, 0.76]} />
           <meshStandardMaterial color={TOWN_COLORS.woodLight} roughness={0.82} />
         </mesh>
-        <mesh position={[-1.55, 0.17, 0]} castShadow>
-          <boxGeometry args={[0.08, 0.34, 0.6]} />
+        <mesh position={[-1.6, 0.17, 0]} castShadow>
+          <boxGeometry args={[0.08, 0.34, 0.62]} />
           <meshStandardMaterial color={TOWN_COLORS.wood} roughness={0.85} />
         </mesh>
-        <mesh position={[1.55, 0.17, 0]} castShadow>
-          <boxGeometry args={[0.08, 0.34, 0.6]} />
+        <mesh position={[1.6, 0.17, 0]} castShadow>
+          <boxGeometry args={[0.08, 0.34, 0.62]} />
           <meshStandardMaterial color={TOWN_COLORS.wood} roughness={0.85} />
         </mesh>
+        {/* Keyboard & Mouse */}
+        <mesh position={[-0.08, 0.39, 0.18]} castShadow>
+          <boxGeometry args={[0.52, 0.02, 0.18]} />
+          <meshStandardMaterial color="#FBF8EE" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.32, 0.39, 0.18]} castShadow>
+          <boxGeometry args={[0.09, 0.025, 0.13]} />
+          <meshStandardMaterial color="#FBF8EE" roughness={0.7} />
+        </mesh>
+        <DeskLamp position={[-1.45, 0.38, 0.05]} />
       </group>
 
       {/* Large Widescreen Project Explorer Monitor */}
@@ -160,18 +176,68 @@ export function SoftwareStudioBuilding({
         onFilterChange={onFilterChange}
       />
 
-      {/* Flanking Exhibition Project Pedestals */}
-      <group position={[-2.15, 0, -1.45]}>
-        <mesh position={[0, 0.45, 0]} castShadow>
-          <boxGeometry args={[0.48, 0.9, 0.48]} />
-          <meshStandardMaterial color="#E6F2FB" roughness={0.7} />
+      {/* Left Server / Compute Rack & Exhibition Pedestal */}
+      <group position={[-2.18, 0, -1.52]}>
+        <mesh position={[0, 0.62, 0]} castShadow>
+          <boxGeometry args={[0.52, 1.24, 0.46]} />
+          <meshStandardMaterial color="#243E32" roughness={0.72} />
         </mesh>
-        <mesh position={[0, 1.02, 0]} castShadow>
-          <boxGeometry args={[0.3, 0.22, 0.3]} />
-          <meshStandardMaterial color={TOWN_COLORS.roofBlue} roughness={0.5} />
+        {[0.35, 0.65, 0.95].map((ly, idx) => (
+          <mesh key={idx} position={[0.16, ly, 0.24]}>
+            <boxGeometry args={[0.08, 0.03, 0.01]} />
+            <meshStandardMaterial
+              color={idx === 1 ? '#38BDF8' : '#9CCB81'}
+              emissive={idx === 1 ? '#38BDF8' : '#9CCB81'}
+              emissiveIntensity={0.8}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Left Wall Shelving & Framed Project Artwork */}
+      <group position={[-2.52, 1.38, -0.35]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.15, 0.78, 0.05]} />
+          <meshStandardMaterial color={TOWN_COLORS.woodLight} roughness={0.84} />
+        </mesh>
+        <mesh position={[0, 0, 0.032]}>
+          <boxGeometry args={[0.98, 0.62, 0.01]} />
+          <meshStandardMaterial color="#DCE8F4" roughness={0.6} />
         </mesh>
       </group>
-      <PottedPlant position={[2.15, 0, -1.35]} />
+
+      {/* Right Wall Shelving & Framed Project Artwork */}
+      <group position={[2.52, 1.38, -0.35]} rotation={[0, -Math.PI / 2, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.15, 0.78, 0.05]} />
+          <meshStandardMaterial color={TOWN_COLORS.woodLight} roughness={0.84} />
+        </mesh>
+        <mesh position={[0, 0, 0.032]}>
+          <boxGeometry args={[0.98, 0.62, 0.01]} />
+          <meshStandardMaterial color="#FBE1A0" roughness={0.6} />
+        </mesh>
+      </group>
+
+      {/* Right Technical Bookshelf */}
+      <group position={[2.15, 0, -1.52]}>
+        <mesh position={[0, 0.56, 0]} castShadow>
+          <boxGeometry args={[0.62, 1.12, 0.34]} />
+          <meshStandardMaterial color={TOWN_COLORS.wood} roughness={0.85} />
+        </mesh>
+        {[-0.16, 0, 0.16].map((bx, i) => (
+          <mesh key={i} position={[bx, 0.86, 0.04]} castShadow>
+            <boxGeometry args={[0.1, 0.22, 0.18]} />
+            <meshStandardMaterial
+              color={[TOWN_COLORS.roofBlue, TOWN_COLORS.terracotta, TOWN_COLORS.forest][i]}
+              roughness={0.75}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Indoor Studio Plants */}
+      <PottedPlant position={[-2.15, 0, 0.85]} scale={1.1} />
+      <PottedPlant position={[2.15, 0, 0.85]} scale={1.1} />
     </BuildingShell>
   );
 }

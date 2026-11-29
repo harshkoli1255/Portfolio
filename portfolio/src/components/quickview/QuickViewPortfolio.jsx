@@ -44,7 +44,7 @@ import {
 } from './QuickViewIllustrations';
 import AtmosphereLayer from './environment/AtmosphereLayer';
 import ProjectSkeletonGrid from '../common/ProjectSkeleton';
-import { getInteractiveProjectPreview } from './previews/ProjectPreviewRegistry';
+import ProjectMediaFrame from '../projects/ProjectMediaFrame';
 import {
   CollaborationBridge,
   EngineeringDistrict,
@@ -239,7 +239,7 @@ export default function QuickViewPortfolio({
 
   const email = profile.email || 'harsh@mirai.dev';
   const github = profile.github || 'https://github.com/harshkoli1255';
-  const linkedin = profile.linkedin || 'https://linkedin.com/in/harshkoli';
+  const linkedin = profile.linkedin || 'https://www.linkedin.com/in/koliharsh/';
 
   const handleCopyEmail = async () => {
     try {
@@ -523,51 +523,54 @@ export default function QuickViewPortfolio({
         className="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-10 py-12 md:py-16 border-t border-[var(--qv-border)]"
       >
         <ProjectDistrict />
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-[#4164AD]">Selected Work</p>
-            <h2
-              id="qv-work-heading"
-              className="mt-1 font-display font-bold text-[var(--qv-text)]"
-              style={{ fontSize: 'clamp(2rem, 3.6vw, 2.75rem)' }}
-            >
-              Selected work.
-            </h2>
-            <p className="mt-1.5 text-sm sm:text-base text-[var(--qv-muted)] max-w-xl">
-              Production web platforms, AI retrieval pipelines, and developer tools.
-            </p>
-          </div>
-
-          {categories.length > 1 && (
-            <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-1.5 isolate">
-              {categories.map((cat) => {
-                const active = cat === selectedCategory;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors town-focus cursor-pointer min-h-[38px] ${
-                      active
-                        ? 'text-[#FFFDF6] border-transparent'
-                        : 'bg-[var(--qv-surface)] text-[var(--qv-text)] border-[var(--qv-border)] hover:border-[var(--qv-accent)]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="qv-work-filter-pill"
-                        transition={FILTER_LAYOUT_SPRING}
-                        className="absolute inset-0 rounded-full bg-[#244C3C] z-0"
-                      />
-                    )}
-                    <span className="relative z-10">{cat}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-wide text-[var(--qv-link)]">Selected Work</p>
+          <h2
+            id="qv-work-heading"
+            className="font-display font-bold text-[var(--qv-text)]"
+            style={{ fontSize: 'clamp(2rem, 3.6vw, 2.75rem)' }}
+          >
+            Selected work.
+          </h2>
+          <p className="text-sm sm:text-base text-[var(--qv-muted)] max-w-2xl">
+            Production web platforms, AI voice examination, authentication systems, and developer tools.
+          </p>
         </div>
+
+        {categories.length > 1 && (
+          <div
+            role="group"
+            aria-label="Filter projects by category"
+            className="mt-5 pb-4 border-b border-[var(--qv-border)] flex flex-wrap gap-2 isolate"
+          >
+            {categories.map((cat) => {
+              const active = cat === selectedCategory;
+              const label = cat === 'All' ? 'All Projects' : cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors town-focus cursor-pointer min-h-[38px] ${
+                    active
+                      ? 'text-[#FFFDF6] border-transparent'
+                      : 'bg-[var(--qv-surface)] text-[var(--qv-text)] border-[var(--qv-border)] hover:border-[var(--qv-accent)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="qv-work-filter-pill"
+                      transition={FILTER_LAYOUT_SPRING}
+                      className="absolute inset-0 rounded-full bg-[#244C3C] z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {loading ? (
           <ProjectSkeletonGrid />
@@ -576,24 +579,25 @@ export default function QuickViewPortfolio({
         ) : (
           <div className="mt-8 space-y-8">
             {featuredProject && (
-              <article className="group rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-                <div className="lg:col-span-6 flex flex-col bg-[var(--qv-pastel-blue)]">
-                  <div className="px-4 py-2.5 border-b border-[var(--qv-border)] flex items-center gap-1.5 bg-[var(--qv-surface)]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#D45A45]" aria-hidden="true" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FBE1A0]" aria-hidden="true" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#9CCB81]" aria-hidden="true" />
-                    <span className="ml-2 text-[11px] font-mono text-[var(--qv-muted)] truncate">
-                      {featuredProject.live_url || featuredProject.github_url || featuredProject.slug}
-                    </span>
-                  </div>
-                  <div className="aspect-[16/10] overflow-hidden flex-1">
-                    <ProjectImageFrame src={featuredProject.cover_image} title={featuredProject.title} project={featuredProject} />
-                  </div>
+              <motion.article
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -2 }}
+                transition={{ duration: 0.24, ease: EASE_OUT }}
+                className="group rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] hover:border-[var(--qv-link)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm hover:shadow-md transition-all"
+              >
+                <div className="lg:col-span-6">
+                  <ProjectMediaFrame
+                    project={featuredProject}
+                    aspectClass="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px]"
+                    darkTheme={theme === 'night'}
+                    onInspect={onSelectProject}
+                  />
                 </div>
                 <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5">
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-[#4164AD]">Featured Project</span>
+                      <span className="font-semibold text-[var(--qv-link)]">Featured Project</span>
                       <span className="text-[var(--qv-muted)]">
                         {normalizeProjectCategory(featuredProject)}
                       </span>
@@ -635,7 +639,7 @@ export default function QuickViewPortfolio({
                           href={featuredProject.live_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#4164AD] hover:underline town-focus rounded py-1"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--qv-link)] hover:underline town-focus rounded py-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Live Demo</span>
@@ -652,85 +656,110 @@ export default function QuickViewPortfolio({
                     </button>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             )}
 
             {gridProjects.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {gridProjects.map((project, idx) => (
-                  <motion.article
-                    key={project.id ?? project.slug ?? idx}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.24, ease: EASE_OUT }}
-                    className="group rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] overflow-hidden flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="aspect-[16/10] bg-[var(--qv-pastel-blue)] overflow-hidden">
-                        <ProjectImageFrame src={project.cover_image} title={project.title} project={project} />
-                      </div>
-                      <div className="p-5 sm:p-6">
-                        <div className="flex items-center justify-between gap-2 text-xs text-[var(--qv-muted)]">
-                          <span>{normalizeProjectCategory(project)}</span>
-                        </div>
-                        <h3 className="mt-1.5 font-display font-bold text-xl text-[var(--qv-text)]">
-                          {project.title}
-                        </h3>
-                        <p className="mt-2 text-sm text-[var(--qv-muted)] leading-relaxed line-clamp-3">
-                          {project.description}
-                        </p>
-                        {Array.isArray(project.tags) && project.tags.length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {project.tags.slice(0, 4).map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2.5 py-0.5 rounded-full bg-[var(--qv-bg)] border border-[var(--qv-border)] text-[11px] font-medium text-[var(--qv-text)]"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="px-5 sm:px-6 py-4 border-t border-[var(--qv-border)] flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        {project.github_url && (
-                          <a
-                            href={project.github_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--qv-text)] hover:text-[var(--qv-accent)] town-focus rounded py-1"
-                          >
-                            <GitHubIcon className="w-3.5 h-3.5" />
-                            <span>Source</span>
-                          </a>
-                        )}
-                        {project.live_url && (
-                          <a
-                            href={project.live_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#4164AD] hover:underline town-focus rounded py-1"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Live</span>
-                          </a>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject?.(project)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--qv-accent)] hover:text-[var(--qv-text)] transition-colors town-focus cursor-pointer rounded py-1"
+                <AnimatePresence mode="popLayout">
+                  {gridProjects.map((project, idx) => {
+                    const isOddOrphan =
+                      gridProjects.length % 2 !== 0 && idx === gridProjects.length - 1;
+                    return (
+                      <motion.article
+                        key={project.id ?? project.slug ?? idx}
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        whileHover={{ y: -3 }}
+                        transition={{ duration: 0.24, ease: EASE_OUT }}
+                        className={`group rounded-2xl bg-[var(--qv-surface)] border border-[var(--qv-border)] hover:border-[var(--qv-link)] overflow-hidden shadow-sm hover:shadow-md transition-all ${
+                          isOddOrphan
+                            ? 'md:col-span-2 grid grid-cols-1 md:grid-cols-12'
+                            : 'flex flex-col justify-between'
+                        }`}
                       >
-                        <span>Details</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </motion.article>
-                ))}
+                        <div className={isOddOrphan ? 'md:col-span-6' : ''}>
+                          <ProjectMediaFrame
+                            project={project}
+                            aspectClass={
+                              isOddOrphan
+                                ? 'aspect-[16/10] md:aspect-auto md:h-full min-h-[220px]'
+                                : 'aspect-[16/10]'
+                            }
+                            darkTheme={theme === 'night'}
+                            onInspect={onSelectProject}
+                          />
+                        </div>
+                        <div
+                          className={`p-5 sm:p-6 flex flex-col justify-between flex-1 ${
+                            isOddOrphan ? 'md:col-span-6' : ''
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 text-xs text-[var(--qv-muted)]">
+                              <span>{normalizeProjectCategory(project)}</span>
+                            </div>
+                            <h3 className="mt-1.5 font-display font-bold text-xl text-[var(--qv-text)]">
+                              {project.title}
+                            </h3>
+                            <p className="mt-2 text-sm text-[var(--qv-muted)] leading-relaxed line-clamp-3">
+                              {project.description}
+                            </p>
+                            {Array.isArray(project.tags) && project.tags.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {project.tags.slice(0, 4).map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="px-2.5 py-0.5 rounded-full bg-[var(--qv-bg)] border border-[var(--qv-border)] text-[11px] font-medium text-[var(--qv-text)]"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-5 pt-4 border-t border-[var(--qv-border)] flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              {project.github_url && (
+                                <a
+                                  href={project.github_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--qv-text)] hover:text-[var(--qv-accent)] town-focus rounded py-1"
+                                >
+                                  <GitHubIcon className="w-3.5 h-3.5" />
+                                  <span>Source</span>
+                                </a>
+                              )}
+                              {project.live_url && (
+                                <a
+                                  href={project.live_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--qv-link)] hover:underline town-focus rounded py-1"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>Live</span>
+                                </a>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onSelectProject?.(project)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--qv-link)] hover:underline town-focus rounded py-1 cursor-pointer"
+                            >
+                              <span>Case Study</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
             )}
           </div>

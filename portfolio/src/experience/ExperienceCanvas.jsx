@@ -71,7 +71,17 @@ export default function ExperienceCanvas({
 }) {
   const [contextLost, setContextLost] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [hoveredProjectId, setHoveredProjectId] = useState(null);
   const [webglSupported] = useState(() => isWebGLAvailable());
+
+  const exteriorInteractive = arrivedChapter === null && activeChapter === 0;
+
+  useEffect(() => {
+    if (!exteriorInteractive) {
+      setHoveredProjectId(null);
+      document.body.style.cursor = 'auto';
+    }
+  }, [exteriorInteractive]);
 
   const ambientRef = useRef();
   const hemiRef = useRef();
@@ -113,6 +123,10 @@ export default function ExperienceCanvas({
           frameloop={isHidden ? 'never' : reducedMotion ? 'demand' : 'always'}
           camera={{ position: CHAPTERS[0].cameraPos, fov: 45, near: 0.15, far: 120 }}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+          onPointerMissed={() => {
+            setHoveredProjectId(null);
+            document.body.style.cursor = 'auto';
+          }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener(
               'webglcontextlost',
@@ -184,15 +198,26 @@ export default function ExperienceCanvas({
           />
 
           <group name="project-avenue">
-            {townStructures.map((structure) => (
-              <ProjectBuilding
-                key={structure.project.id ?? structure.project.slug ?? structure.seed}
-                structure={structure}
-                onSelectProject={onSelectProject}
-                windowGlowRef={windowGlowRef}
-                reducedMotion={reducedMotion}
-              />
-            ))}
+            {townStructures.map((structure) => {
+              const pKey = structure.project.id ?? structure.project.slug ?? structure.seed;
+              return (
+                <ProjectBuilding
+                  key={pKey}
+                  structure={structure}
+                  isHovered={exteriorInteractive && hoveredProjectId === pKey}
+                  exteriorInteractive={exteriorInteractive}
+                  onHoverChange={(nextHovered) => {
+                    setHoveredProjectId((prev) => {
+                      if (nextHovered) return pKey;
+                      return prev === pKey ? null : prev;
+                    });
+                  }}
+                  onSelectProject={onSelectProject}
+                  windowGlowRef={windowGlowRef}
+                  reducedMotion={reducedMotion}
+                />
+              );
+            })}
           </group>
 
           <EngineeringWorkshopBuilding

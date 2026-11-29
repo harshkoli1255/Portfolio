@@ -102,3 +102,30 @@
     grid-column: span 12 / span 12;
   }
 }
+
+/* Quick View V3 Day & Night Theme Tokens */
+.qv-theme-day {
+  --qv-bg: #F8F7F0;
+  --qv-surface: #FFFDF6;
+  --qv-text: #244C3C;
+  --qv-muted: #52675B;
+  --qv-border: #DCE1D5;
+  --qv-accent: #D45A45;
+  --qv-link: #4164AD;
+  --qv-pastel-blue: #DCE8F4;
+  --qv-sage: #E4EBDD;
+  --qv-gold: #FBE1A0;
+}
+
+.qv-theme-night {
+  --qv-bg: #12261E;
+  --qv-surface: #1A352A;
+  --qv-text: #F6F1E2;
+  --qv-muted: #C2D4C8;
+  --qv-border: #2C5142;
+  --qv-accent: #E57A66;
+  --qv-link: #82B8FF;
+  --qv-pastel-blue: #1D3B32;
+  --qv-sage: #234538;
+  --qv-gold: #FBE1A0;
+}

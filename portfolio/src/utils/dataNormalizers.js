@@ -185,7 +185,7 @@ export function sanitizePublicProfile(rawProfile) {
       name: 'Harsh Koli',
       title: 'Developer & Open Source Contributor',
       github: 'https://github.com/harshkoli1255',
-      linkedin: 'https://linkedin.com/in/harshkoli',
+      linkedin: 'https://www.linkedin.com/in/koliharsh/',
       email: 'harsh@mirai.dev',
       location: '',
       tagline: '',
@@ -197,11 +197,16 @@ export function sanitizePublicProfile(rawProfile) {
   const isStockAvatar = avatar.includes('photo-1534528741775-53994a69daeb');
   const location = String(rawProfile.location || '').trim();
   const tagline = String(rawProfile.tagline || '').trim();
+  const rawLinkedin = String(rawProfile.linkedin || '').trim();
 
   return {
     ...rawProfile,
     name: rawProfile.name || 'Harsh Koli',
     title: rawProfile.title || 'Developer & Open Source Contributor',
+    linkedin:
+      !rawLinkedin || /linkedin\.com\/in\/harshkoli\/?$/i.test(rawLinkedin)
+        ? 'https://www.linkedin.com/in/koliharsh/'
+        : rawLinkedin,
     tagline: tagline === 'Principal Engineer & Systems Architect' ? '' : tagline,
     location: location === 'San Francisco & Mumbai' || location === 'Global Remote' ? '' : location,
     avatar_url: isStockAvatar ? '' : avatar,

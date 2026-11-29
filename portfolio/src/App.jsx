@@ -274,7 +274,7 @@ export default function App() {
             />
           ) : (
             <>
-              <div className="pointer-events-auto">
+              <div className="pointer-events-none">
                 <HeroSection profile={profile} />
               </div>
 

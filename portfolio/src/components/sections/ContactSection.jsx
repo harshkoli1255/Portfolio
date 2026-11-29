@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Send, CheckCircle2, AlertCircle, Copy, Check, Clock } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../BrandIcons';
+import { SOCIAL_LINKS } from '../../config/socialLinks';
 import { postContactMessage } from '../../services/api';
 import { BUTTON_SPRING, EASE_OUT } from '../../experience/motionTokens';
 
@@ -19,9 +20,12 @@ export default function ContactSection({ profile, onMailSent }) {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  const email = profile?.email || 'harsh@mirai.dev';
-  const github = profile?.github || 'https://github.com/harshkoli1255';
-  const linkedin = profile?.linkedin || 'https://linkedin.com/in/harshkoli';
+  const email = profile?.email || SOCIAL_LINKS.email;
+  const github = profile?.github || SOCIAL_LINKS.github;
+  const linkedin =
+    !profile?.linkedin || /linkedin\.com\/in\/harshkoli\/?$/i.test(profile.linkedin)
+      ? SOCIAL_LINKS.linkedin
+      : profile.linkedin;
 
   const handleCopyEmail = async () => {
     try {

@@ -13,6 +13,34 @@ import FitnessPreview from './FitnessPreview';
 import ProjectFallbackPreview from './ProjectFallbackPreview';
 
 /**
+ * Returns true if the project has a dedicated interactive demonstration.
+ */
+export function hasInteractiveDemo(project) {
+  if (!project) return false;
+  const slug = String(project.slug || '').toLowerCase();
+  const title = String(project.title || '').toLowerCase();
+  const identity = `${slug} ${title}`;
+  const haystack = `${identity} ${(project.tags || []).join(' ')} ${project.description || ''}`.toLowerCase();
+
+  return (
+    identity.includes('attendify') ||
+    identity.includes('viva') ||
+    identity.includes('mern-auth') ||
+    identity.includes('auth') ||
+    identity.includes('airbnb') ||
+    identity.includes('quiz') ||
+    haystack.includes('jio') ||
+    haystack.includes('fiber') ||
+    haystack.includes('cli') ||
+    haystack.includes('weather') ||
+    haystack.includes('rag') ||
+    haystack.includes('campus') ||
+    haystack.includes('smartplate') ||
+    haystack.includes('fitfuel')
+  );
+}
+
+/**
  * Maps any project (by slug, title, or tags) to its dedicated interactive preview.
  */
 export function getInteractiveProjectPreview(project) {

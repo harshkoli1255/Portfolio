@@ -303,7 +303,7 @@ export function ContactInterface({ profile, onMailSent }) {
 
   const email = profile?.email || 'harsh@mirai.dev';
   const github = profile?.github || 'https://github.com/harshkoli1255';
-  const linkedin = profile?.linkedin || 'https://linkedin.com/in/harshkoli';
+  const linkedin = profile?.linkedin || 'https://www.linkedin.com/in/koliharsh/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

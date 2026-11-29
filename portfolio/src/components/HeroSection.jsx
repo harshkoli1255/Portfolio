@@ -19,9 +19,9 @@ export default function HeroSection({ profile }) {
       id="hero"
       data-chapter="hero"
       aria-label="Welcome to Tiny Tech Town"
-      className="relative z-10 min-h-[100svh] flex flex-col items-center justify-start pt-24 sm:pt-28 pb-24 px-5 sm:px-8 lg:px-12 scroll-mt-24"
+      className="relative z-10 min-h-[100svh] flex flex-col items-center justify-start pt-24 sm:pt-28 pb-24 px-5 sm:px-8 lg:px-12 scroll-mt-24 pointer-events-none"
     >
-      <div className="max-w-3xl mx-auto w-full text-center flex flex-col items-center">
+      <div className="max-w-3xl mx-auto w-full text-center flex flex-col items-center pointer-events-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
