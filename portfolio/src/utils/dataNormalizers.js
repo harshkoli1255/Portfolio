@@ -197,7 +197,7 @@ export function sanitizePublicProfile(rawProfile) {
       location: '',
       tagline: '',
       avatar_url: '',
-      resume_url: '',
+      resume_url: '/Harsh_Koli_Resume.pdf',
     };
   }
   const avatar = String(rawProfile.avatar_url || '');
@@ -221,5 +221,6 @@ export function sanitizePublicProfile(rawProfile) {
     tagline: tagline === 'Principal Engineer & Systems Architect' ? '' : tagline,
     location: location === 'San Francisco & Mumbai' || location === 'Global Remote' ? '' : location,
     avatar_url: isStockAvatar ? '' : avatar,
+    resume_url: String(rawProfile.resume_url || '').trim() || '/Harsh_Koli_Resume.pdf',
   };
 }
