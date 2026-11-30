@@ -39,21 +39,51 @@ export default function JourneySection({
     );
   }, [publicContent]);
 
-  const hackathons = useMemo(
-    () =>
-      verifiedAdminRecords.filter((r) =>
-        /hackathon|event|sprint/i.test(`${r.category || ''} ${r.title || ''} ${r.organization || ''}`)
-      ),
-    [verifiedAdminRecords]
-  );
+  const hackathons = useMemo(() => {
+    const rawHacks = Array.isArray(publicContent?.hackathons)
+      ? publicContent.hackathons.filter(
+          (h) => h && !h.is_demo && !/^\[sample\]/i.test(String(h.project_name || h.hackathon || ''))
+        )
+      : [];
+    const normalizedHacks = rawHacks.map((h) => ({
+      id: `hack-${h.id}`,
+      title: h.project_name || h.hackathon,
+      organization: h.hackathon,
+      date: h.date,
+      description: [h.award, h.description].filter(Boolean).join(' — '),
+      proof_url: h.link || '',
+      category: 'Hackathons',
+    }));
+    const fromAchievements = verifiedAdminRecords.filter((r) =>
+      /hackathon|event|sprint/i.test(`${r.category || ''} ${r.title || ''} ${r.organization || ''}`)
+    );
+    return [...normalizedHacks, ...fromAchievements];
+  }, [publicContent, verifiedAdminRecords]);
 
-  const certifications = useMemo(
-    () =>
-      verifiedAdminRecords.filter((r) =>
-        /cert|credential|course/i.test(`${r.category || ''} ${r.title || ''} ${r.organization || ''}`)
-      ),
-    [verifiedAdminRecords]
-  );
+  const certifications = useMemo(() => {
+    const rawCerts = Array.isArray(publicContent?.certifications)
+      ? publicContent.certifications.filter(
+          (c) => c && !c.is_demo && !/^\[sample\]/i.test(String(c.name || ''))
+        )
+      : [];
+    const normalizedCerts = rawCerts.map((c) => ({
+      id: `cert-${c.id}`,
+      title: c.name,
+      organization: c.issuer,
+      date: c.issue_date,
+      description: c.credential_id ? `Credential ID: ${c.credential_id}` : '',
+      proof_url:
+        c.credential_url ||
+        (c.credential_id === 'DvnHg9CpbHPZg76Go'
+          ? '/certificates/deloitte-cyber-job-simulation.pdf'
+          : ''),
+      category: 'Certifications',
+    }));
+    const fromAchievements = verifiedAdminRecords.filter((r) =>
+      /cert|credential|course/i.test(`${r.category || ''} ${r.title || ''} ${r.organization || ''}`)
+    );
+    return [...normalizedCerts, ...fromAchievements];
+  }, [publicContent, verifiedAdminRecords]);
 
   const awards = useMemo(
     () =>

@@ -59,6 +59,11 @@ export function measureSectionAnchors(mainEl) {
 
 let activeScrollCancel = null;
 
+/** Returns true while a scripted navbar/map/continue scroll is actively running. */
+export function isProgrammaticScrollActive() {
+  return activeScrollCancel !== null;
+}
+
 /**
  * Interruptible cinematic scroll for Explore Town scripted navigation.
  * Immediately yields control if the user scrolls, touches, or presses navigation keys.

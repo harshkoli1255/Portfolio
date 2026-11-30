@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CHAPTERS } from './ChapterRegistry';
+import { isProgrammaticScrollActive } from './ScrollDirector';
 import {
   DISPLAY_SPECS,
   computeFocusedCameraPose,
@@ -114,11 +115,14 @@ export default function CameraRig({
     const maxIdx = CHAPTERS.length - 1;
     const targetFloat = THREE.MathUtils.clamp(chapterFloatRef.current || 0, 0, maxIdx);
 
+    const isProgrammatic = isProgrammaticScrollActive();
+
     if (reducedMotion) {
       currentFloat.current = targetFloat;
     } else {
-      // Silky cinematic damping (~4.2) for smooth acceleration & deceleration without losing responsiveness
-      const damp = 1 - Math.exp(-4.2 * Math.min(delta, 0.1));
+      // Slower, more cinematic damping (2.9) for manual scrolling; preserve 4.2 for programmatic navbar jumps
+      const posRate = isProgrammatic ? 4.2 : 2.9;
+      const damp = 1 - Math.exp(-posRate * Math.min(delta, 0.1));
       currentFloat.current = THREE.MathUtils.lerp(currentFloat.current, targetFloat, damp);
     }
 
@@ -178,7 +182,8 @@ export default function CameraRig({
     if (reducedMotion) {
       smoothedLook.current.copy(tempLook);
     } else {
-      const lookDamp = 1 - Math.exp(-6.2 * Math.min(delta, 0.1));
+      const lookRate = isProgrammatic ? 6.2 : 4.5;
+      const lookDamp = 1 - Math.exp(-lookRate * Math.min(delta, 0.1));
       smoothedLook.current.lerp(tempLook, lookDamp);
     }
     camera.lookAt(smoothedLook.current);

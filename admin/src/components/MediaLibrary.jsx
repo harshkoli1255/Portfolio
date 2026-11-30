@@ -309,7 +309,7 @@ export default function MediaLibrary({ showToast }) {
                     <span>{copiedUrl === item.url ? 'Copied' : 'Copy Path'}</span>
                   </button>
 
-                  {item.source === 'upload' && (
+                  {(item.source === 'upload' || item.source === 'cloudinary') && (
                     <button
                       type="button"
                       onClick={() => handleDelete(item)}
@@ -340,7 +340,7 @@ export default function MediaLibrary({ showToast }) {
                 {copiedUrl === selectedAsset.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedUrl === selectedAsset.url ? 'Copied' : 'Copy Path'}
               </Button>
-              {selectedAsset.source === 'upload' ? (
+              {(selectedAsset.source === 'upload' || selectedAsset.source === 'cloudinary') ? (
                 <Button
                   variant="danger"
                   size="sm"

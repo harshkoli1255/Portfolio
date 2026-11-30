@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { requireAuth } = require('../middleware/auth');
 const { Profile, Project, MediaAsset, getNextId } = require('../db');
 const { logActivity } = require('../utils/activityLogger');
+const { isCloudinaryConfigured, uploadFileToCloudinary } = require('../utils/cloudinary');
 
 const uploadBaseDir = path.resolve(__dirname, '../../uploads');
 const imagesDir = path.join(uploadBaseDir, 'images');
@@ -71,13 +72,32 @@ router.post('/image', requireAuth, uploadImage.single('image'), async (req, res)
     return res.status(400).json({ error: 'No image file uploaded' });
   }
 
-  const relativeUrl = `/uploads/images/${req.file.filename}`;
+  let finalUrl = `/uploads/images/${req.file.filename}`;
+  let storage = 'local';
+
+  if (isCloudinaryConfigured()) {
+    try {
+      const uploaded = await uploadFileToCloudinary(req.file.path, {
+        folder: 'portfolio/images',
+        resourceType: 'image',
+        mimeType: req.file.mimetype || 'image/png',
+        originalName: req.file.originalname || req.file.filename,
+      });
+      finalUrl = uploaded.url;
+      storage = 'cloudinary';
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    } catch (cloudErr) {
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(502).json({ error: cloudErr.message || 'Cloudinary upload failed' });
+    }
+  }
+
   try {
     const id = await getNextId('media_assets');
     await MediaAsset.create({
       id,
       filename: req.file.filename,
-      url: relativeUrl,
+      url: finalUrl,
       original_name: req.file.originalname || req.file.filename,
       mime_type: req.file.mimetype || 'image/png',
       size: req.file.size || 0,
@@ -87,7 +107,7 @@ router.post('/image', requireAuth, uploadImage.single('image'), async (req, res)
       action: 'media.upload_image',
       entity_type: 'media',
       entity_id: req.file.filename,
-      summary: `Uploaded image "${req.file.originalname || req.file.filename}"`,
+      summary: `Uploaded image "${req.file.originalname || req.file.filename}" (${storage})`,
       actor: req.admin?.username || 'admin',
     });
   } catch (e) {
@@ -97,8 +117,9 @@ router.post('/image', requireAuth, uploadImage.single('image'), async (req, res)
   res.json({
     success: true,
     filename: req.file.filename,
-    url: relativeUrl,
-    size: req.file.size
+    url: finalUrl,
+    size: req.file.size,
+    storage,
   });
 });
 
@@ -108,15 +129,33 @@ router.post('/resume', requireAuth, uploadResume.single('resume'), async (req, r
     return res.status(400).json({ error: 'No PDF file uploaded' });
   }
 
-  const relativeUrl = `/uploads/resumes/${req.file.filename}`;
+  let finalUrl = `/uploads/resumes/${req.file.filename}`;
+  let storage = 'local';
+
+  if (isCloudinaryConfigured()) {
+    try {
+      const uploaded = await uploadFileToCloudinary(req.file.path, {
+        folder: 'portfolio/resumes',
+        resourceType: 'raw',
+        mimeType: 'application/pdf',
+        originalName: req.file.originalname || req.file.filename,
+      });
+      finalUrl = uploaded.url;
+      storage = 'cloudinary';
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    } catch (cloudErr) {
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(502).json({ error: cloudErr.message || 'Cloudinary upload failed' });
+    }
+  }
 
   try {
-    await Profile.updateOne({ id: 1 }, { $set: { resume_url: relativeUrl } });
+    await Profile.updateOne({ id: 1 }, { $set: { resume_url: finalUrl } });
     const id = await getNextId('media_assets');
     await MediaAsset.create({
       id,
       filename: req.file.filename,
-      url: relativeUrl,
+      url: finalUrl,
       original_name: req.file.originalname || req.file.filename,
       mime_type: 'application/pdf',
       size: req.file.size || 0,
@@ -126,7 +165,7 @@ router.post('/resume', requireAuth, uploadResume.single('resume'), async (req, r
       action: 'resume.upload',
       entity_type: 'resume',
       entity_id: req.file.filename,
-      summary: `Replaced active resume with "${req.file.originalname || req.file.filename}"`,
+      summary: `Replaced active resume with "${req.file.originalname || req.file.filename}" (${storage})`,
       actor: req.admin?.username || 'admin',
     });
   } catch (e) {
@@ -136,8 +175,9 @@ router.post('/resume', requireAuth, uploadResume.single('resume'), async (req, r
   res.json({
     success: true,
     filename: req.file.filename,
-    url: relativeUrl,
-    size: req.file.size
+    url: finalUrl,
+    size: req.file.size,
+    storage,
   });
 });
 
@@ -195,7 +235,22 @@ router.get('/media', requireAuth, async (req, res) => {
     const staticProjectsDir = path.resolve(__dirname, '../../../portfolio/public/projects');
     const staticResumeFile = path.resolve(__dirname, '../../../portfolio/public/Harsh_Koli_Resume.pdf');
 
+    const cloudAssets = assetDocs
+      .filter((m) => /^https?:\/\//i.test(m.url || ''))
+      .map((m) => ({
+        filename: m.filename,
+        url: m.url,
+        kind: m.kind || 'image',
+        source: 'cloudinary',
+        size: m.size || 0,
+        created_at: m.created_at || new Date().toISOString(),
+        alt_text: m.alt_text || '',
+        original_name: m.original_name || m.filename,
+        usedBy: usageMap.get(m.url) || [],
+      }));
+
     const items = [
+      ...cloudAssets,
       ...collectDir(imagesDir, '/uploads/images', 'image', 'upload'),
       ...collectDir(staticProjectsDir, '/projects', 'image', 'static'),
       ...collectDir(resumesDir, '/uploads/resumes', 'resume', 'upload'),
@@ -229,14 +284,19 @@ router.get('/media', requireAuth, async (req, res) => {
 router.delete('/media', requireAuth, async (req, res) => {
   try {
     const { url, force = false } = req.body || {};
-    if (!url || typeof url !== 'string' || !url.startsWith('/uploads/')) {
-      return res.status(400).json({ error: 'Only uploaded files under /uploads/ can be deleted' });
+    const isCloudUrl = typeof url === 'string' && /^https:\/\/res\.cloudinary\.com\//i.test(url);
+    const isLocalUpload = typeof url === 'string' && url.startsWith('/uploads/');
+    if (!url || (!isLocalUpload && !isCloudUrl)) {
+      return res.status(400).json({ error: 'Only uploaded files under /uploads/ or Cloudinary can be deleted' });
     }
 
-    const cleanRel = url.replace(/^\/uploads\//, '');
-    const resolved = path.resolve(uploadBaseDir, cleanRel);
-    if (!resolved.startsWith(uploadBaseDir + path.sep)) {
-      return res.status(403).json({ error: 'Invalid media path' });
+    let resolved = null;
+    if (isLocalUpload) {
+      const cleanRel = url.replace(/^\/uploads\//, '');
+      resolved = path.resolve(uploadBaseDir, cleanRel);
+      if (!resolved.startsWith(uploadBaseDir + path.sep)) {
+        return res.status(403).json({ error: 'Invalid media path' });
+      }
     }
 
     const [referencedProjects, profile] = await Promise.all([
@@ -256,15 +316,16 @@ router.delete('/media', requireAuth, async (req, res) => {
       });
     }
 
-    if (fs.existsSync(resolved)) {
+    if (resolved && fs.existsSync(resolved)) {
       fs.unlinkSync(resolved);
     }
+    const assetName = resolved ? path.basename(resolved) : url.split('/').pop();
     await MediaAsset.deleteOne({ url });
     await logActivity({
       action: 'media.delete',
       entity_type: 'media',
-      entity_id: path.basename(resolved),
-      summary: `Deleted uploaded asset "${path.basename(resolved)}"`,
+      entity_id: assetName,
+      summary: `Deleted uploaded asset "${assetName}"`,
       actor: req.admin?.username || 'admin',
     });
 

@@ -317,7 +317,7 @@ export default function App() {
         trigger: mainRef.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1.35,
+        scrub: 1.48,
         onUpdate: () => syncScrollState(),
       });
     }, mainRef);
@@ -443,7 +443,7 @@ export default function App() {
                     id={ch.anchor}
                     data-chapter={ch.id}
                     aria-label={ch.district}
-                    className="min-h-[220svh] w-full pointer-events-none"
+                    className="min-h-[300svh] w-full pointer-events-none"
                   />
                 ))}
               </div>
